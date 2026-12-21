@@ -9,8 +9,16 @@ Statuses are updated only when supporting evidence is committed.
 
 ## Next steps
 
-1. Finish the NDL-H001 state-of-the-art audit ([literature](papers/NDL-H001_literature.md)).
-2. Preregister the INV-01 experimental design, with refutation criteria fixed in advance.
-3. Implement INV-01.
+| Step | Work | Status |
+|------|------|--------|
+| INV-01.01 | Full-text reading and synthesis of 12 papers ([synthesis](papers/NDL-H001_synthesis.md)) | Done |
+| INV-01.02 | Statistical originality audit of certified sparse interaction recovery | Next |
+| INV-01.03 | Walsh and Möbius foundations | Pending |
+| INV-01.04 | Benchmark with planted interactions (incl. linear/sigmoid output controls) | Pending |
+| INV-01.05 | Reproduction of Epistatic Circuits and SPEX | Pending |
+| INV-01.06 | Check of the reproducibility issues found in the synthesis | Pending |
+| INV-01.07 | Preregistration of H001 v3, refutation criteria fixed in advance | Pending |
+| INV-01.08 | Own method | Pending |
+| INV-01.09 | Independent validation and publication | Pending |
 
 Later investigations are added only when work on them starts.

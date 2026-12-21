@@ -120,10 +120,19 @@ Other papers:
 - Shapley-interaction estimators with confidence intervals (e.g. KernelSHAP-IQ, SVARM-IQ in shapiq).
 - Stability selection / knockoffs for sparse regression.
 - Sparse Fourier / group-testing recovery with statistical guarantees.
+- Multiple testing for support recovery, sequential support recovery, and simultaneous (anytime-valid) confidence sequences — outside mechanistic interpretability, where certifying the support of a sparse expansion may already be solved.
+
+**Relevance threshold δ.** With finite samples, a coefficient that is exactly 0 cannot in general be told apart, with uniform guarantees, from one that is arbitrarily small. The certified support must therefore be defined as {S : |c_S| ≥ δ} for a δ fixed in advance, with coefficients in (0, δ) allowed to stay uncertified.
 
 ## 6. Proposed INV-01 experiments (CPU scale, in order)
 
-1. **Exact baseline on our own network.** INV-00's 2-4-1 XOR network has n = 4 hidden neurons. Enumerate all 16 ablation configurations, compute the exact Möbius and Walsh spectra under zero and mean ablation, and compare.
+0. **Separate mechanism interactions from metric-induced ones.** In the 2-4-1 network, masking hidden neuron i gives the logit z(m) = d + Σᵢ mᵢ hᵢ vᵢ (zero ablation; mean ablation is also additive), so z has **no** interactions. p(m) = σ(z(m)) does, purely through the output nonlinearity. Every algorithm is therefore run on a model ladder, and each result says which metric it uses:
+   - additive model, linear output — negative control (no interactions in any metric);
+   - additive model, sigmoid output — interactions induced by the output only;
+   - several hidden layers — interactions computed by the network;
+   - functions with a known spectrum — exact check of recovery;
+   - GPT-2 small — validation on a real model.
+1. **Exact baseline on our own network.** INV-00's 2-4-1 XOR network has n = 4 hidden neurons. Enumerate all 16 ablation configurations, compute the exact Möbius and Walsh spectra under zero and mean ablation, on both the logit and the probability, and compare.
 2. **Planted ground truth.** Construct pseudo-Boolean functions and small MLPs with known sparse spectra: additive, AND, OR-redundant, XOR, order-3, dense small terms, and noise. Measure support recovery, coefficient error and false discoveries against the number of interventions for:
    - exhaustive enumeration;
    - centered Monte Carlo;
