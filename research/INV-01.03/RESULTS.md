@@ -45,13 +45,13 @@ Evaluations of v per estimate: U-statistic **300**; finite differences **120,000
 
 ## Confidence sequences (lab 09)
 
-- The CS is evaluated on a 1000-point grid and widened by one grid cell on each side; see lab 09 for why.
+- The CS is computed on a 1001-point grid with a conservative cell rule. K⁺ is nonincreasing and K⁻ nondecreasing in m, so a cell is discarded only if a lower bound on the capital inside it reaches 1/α. No interval assumption is needed. The notebook asserts the monotonicity at every step.
 - Miscoverage at any time over 1000 steps:
-  - betting CS: **0.030** (guarantee ≤ 0.05);
+  - betting CS: **0.027** (guarantee ≤ 0.05);
   - a classical 95 % interval recomputed at every step: **0.517**.
 - **Three-way decision** (δ = 0.1, Bonferroni over 5 coefficients, budget 2·10⁴):
-  - θ = 0.30 → relevant at t = 54;
-  - θ = 0.12 → relevant at t = 4119;
-  - θ = 0.02 → negligible at t = 321;
-  - θ = 0.00 → negligible at t = 224;
+  - θ = 0.30 → relevant at t = 53;
+  - θ = 0.12 → relevant at t = 3757;
+  - θ = 0.02 → negligible at t = 327;
+  - θ = 0.00 → negligible at t = 229;
   - θ = δ = 0.10 → undetermined (budget exhausted), as predicted.

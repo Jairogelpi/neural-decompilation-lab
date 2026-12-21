@@ -16,4 +16,6 @@
 - **Lab 10 is a partial reconstruction, not a reproduction.** Part (a) follows the abstract's random-sample estimator. Part (b) is our own version of the Chebyshev-node idea, not Bogdanov–Taschin's algorithm.
 - **The XOR network is a single 4-neuron model:** its sign-flip count (lab 03) is an illustration, not a frequency.
 - **Lab 07's starred columns use the full table** (exact g and E[v²]) to show bias. The practical estimators count all their evaluations and estimate E[v²] from them.
-- **The confidence sequence uses a finite grid.** Bounds are widened by one cell (0.001) on each side. This is valid if the hedged-capital CS is an interval, which we cite from memory and have not checked against Waudby-Smith & Ramdas.
+- **The confidence sequence uses a finite grid.**
+  - Waudby-Smith & Ramdas (arXiv 2010.09686, Thm 3) prove the interval property only for the *max* hedged process. For the *sum* we use, they report it only empirically.
+  - The grid rule therefore relies on monotonicity instead. This is our derivation from Thm 3's conditions (m-independent bets, clipping at c/m and c/(1−m)), with no published proof. The notebook asserts the monotonicity numerically.
