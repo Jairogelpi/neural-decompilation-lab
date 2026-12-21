@@ -15,7 +15,7 @@ Investigate whether relevant neural interactions can be recovered with a reduced
 | Certifying circuits / causal claims | Investigated in 2026 (Certified Circuits, Certified Interventional Fidelity) |
 | Interaction recovery with certified error bounds | Candidate gap, not yet shown to be open |
 
-See [the literature review](../papers/NDL-H001_literature.md).
+See [the literature review](../papers/NDL-H001_literature.md) and [the synthesis](../papers/NDL-H001_synthesis.md). The synthesis refines the remaining gap to **certified sparse interaction recovery** (support-level guarantees with abstention). That gap is not yet shown to be open.
 
 ## Version 1 (superseded) — Limits of single-neuron ablation
 

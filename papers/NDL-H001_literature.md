@@ -12,6 +12,8 @@ Last checked: 2026-12-21. Epistatic Circuits, Are We Recovering Mechanisms? and 
 | Are We Recovering Mechanisms? Objective-Level Recovery Gaps in Mechanistic Interpretability (Geng et al.) | arXiv Oct 2026 | [arXiv:2610.02098](https://arxiv.org/abs/2610.02098) | Faithfulness metrics misrank circuits (EAP, EAP-IG, ACDC, Edge-SP) | Verified in the full text. See details below. |
 | MIB: A Mechanistic Interpretability Benchmark (Mueller et al.) | ICML 2025, PMLR 267 | [arXiv:2504.13151](https://arxiv.org/abs/2504.13151) | Benchmark for circuit and causal-variable localization | Verified |
 
+Full-text notes for each work are in [notes/](notes/), and the cross-paper synthesis is in [NDL-H001_synthesis.md](NDL-H001_synthesis.md).
+
 ## Verified details
 
 ### Epistatic Circuits
