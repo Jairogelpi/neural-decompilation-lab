@@ -45,6 +45,7 @@ MPOINT_GRID = sorted(set(np.unique(np.logspace(2, 5, 30).astype(int)).tolist()))
 P2 = dict(mode="E", s2=5, s3=2, e_tail=0.006, dense=0.0)
 P3 = dict(mode="E", s2=5, s3=2, e_tail=0.006, dense=0.002)
 MAX_WORKERS, RSS_CAP_MB, RAM_MARGIN_MB = 6, 2048, 512
+BUDGET_SEEDS = range(95, 100)                     # tuning seeds used to measure the budget (A01)
 PEAK_LIGHT_MB, PEAK_LASSO_MB = 750, 1400          # measured peaks (Addendum 3) plus margin
 
 
@@ -93,8 +94,12 @@ def available_mb():
 _LIMITER = None
 
 
+ENV = None
+
+
 def _init_worker():
-    global _LIMITER
+    global _LIMITER, ENV
+    ENV = environment()
     from threadpoolctl import threadpool_limits
     _LIMITER = threadpool_limits(limits=1)
 
@@ -104,9 +109,25 @@ def blas_threads():
     return max([p["num_threads"] for p in threadpool_info()] or [1])
 
 
+def environment():
+    """Effective versions and git commit (A05)."""
+    import platform
+    import subprocess
+    import scipy
+    import sklearn
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=HERE, capture_output=True, text=True).stdout.strip())
+    except OSError:
+        commit, dirty = None, None
+    return dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
+                sklearn=sklearn.__version__, commit=commit, dirty=dirty)
+
+
 def version_hash(tuning=None):
+    """Records hash: generating code + pinned requirements (+ tuning.json). analyze.py has its own hash."""
     h = hashlib.sha256()
-    for p in (HERE / "bench.py", HERE / "run_benchmark.py"):
+    for p in (HERE / "bench.py", HERE / "run_benchmark.py", HERE.parents[1] / "requirements.txt"):
         h.update(p.read_bytes())
     if tuning is not None:
         h.update(json.dumps(tuning, sort_keys=True).encode())
@@ -148,11 +169,19 @@ def fmeta(f):
 
 
 def support_pr(theta_hat, th, k):
-    """Precision / recall of the top-k |θ̂| (order 1-2, constant excluded) against the planted support."""
+    """ORACLE-k diagnostic: precision / recall of the top-k |θ̂| (order 1-2, constant excluded), where k is the
+    true support size. Uses privileged information; not a discovery method (A05.4)."""
     est, true = np.abs(theta_hat[1:]), np.abs(th[1:]) > 0
     top = np.zeros_like(true); top[np.argsort(-est)[:k]] = True
     tp = int((top & true).sum())
     return tp / max(1, top.sum()), tp / max(1, true.sum())
+
+
+def bonferroni_support(theta_hat, sd, M, n, alpha=0.05):
+    """Non-oracle support rule: |θ̂_S| > z_{1-α/(2N₂)}·sd/√M (plug-in sd of v·χ_S = √mean v²). Uncertified."""
+    from scipy.stats import norm
+    z = norm.ppf(1 - alpha / (2 * b.n2(n)))
+    return np.abs(theta_hat[1:]) > z * sd / math.sqrt(M)
 
 
 def nz_pr(coefs, th):
@@ -222,13 +251,17 @@ def t_q3(cfg, seed, tuning):
     cnt = b.Counter(f, track_unique=True)
     X = b.masks(mask_stream(seed, mech, n), max(cfg["budgets"]), n); v = cnt(X)
     g, done, clk = b.GramU(n), 0, Clock()
-    out = dict(fmeta(f), est=[], prec=[], rec=[], times=[])
+    out = dict(fmeta(f), est=[], oracle_k_prec=[], oracle_k_rec=[], bonf_prec=[], bonf_rec=[], times=[])
     if cfg.get("lasso"):
-        out.update(lasso_est={}, lasso_prec={}, lasso_rec={}, lasso_diag={}, ols_est={}, lasso_times={})
+        out.update(lasso_est={}, lasso_prec={}, lasso_rec={}, lasso_diag={}, ols_est={}, lasso_times={},
+                   lasso_single_times={}, lasso_single_est={})
     for M in cfg["budgets"]:
         g.update(X[done:M], v[done:M]); done = M
         out["est"].append(g.tail()); out["times"].append(clk.lap())
-        p, r = support_pr(b.theta_hat_vector(g), th, k); out["prec"].append(p); out["rec"].append(r)
+        thv = b.theta_hat_vector(g)
+        p, r = support_pr(thv, th, k); out["oracle_k_prec"].append(p); out["oracle_k_rec"].append(r)
+        p, r = nz_pr(bonferroni_support(thv, math.sqrt(g.sv2 / g.m), M, n).astype(float), th)
+        out["bonf_prec"].append(p); out["bonf_rec"].append(r)
         if cfg.get("lasso"):
             lc = Clock()
             fits, diag = b.lasso_fit(X[:M], v[:M], LASSO_ALPHAS)
@@ -237,7 +270,11 @@ def t_q3(cfg, seed, tuning):
             out["lasso_est"][str(M)] = b.fit_tail(ev2, icpt, coefs)
             out["lasso_prec"][str(M)], out["lasso_rec"][str(M)] = nz_pr(coefs, th)
             out["lasso_diag"][str(M)] = diag
-            out["lasso_times"][str(M)] = lc.lap()
+            out["lasso_times"][str(M)] = lc.lap()                  # whole path (used for the estimate)
+            sc = Clock()                                            # cost of the selected baseline alone (A02)
+            ((_, si, sco),), _ = b.lasso_fit(X[:M], v[:M], [tuning["lasso_alpha_E"][str(M)]])
+            out["lasso_single_times"][str(M)] = sc.lap()
+            out["lasso_single_est"][str(M)] = b.fit_tail(ev2, si, sco)
             if M >= b.n2(n):
                 oi, oc = b.ols_fit(X[:M], v[:M]); out["ols_est"][str(M)] = b.fit_tail(ev2, oi, oc)
     out.update(evals=cnt.evals, unique=cnt.unique)
@@ -388,7 +425,7 @@ def _run(task):
     clk = Clock()
     rec = globals()[fn_name](cfg, seed, tuning)
     rec.update(block=block, config=ci, seed=seed, version=version, task_time=clk.lap(),
-               peak_rss_mb=peak_rss_mb(), blas_threads=blas_threads())
+               peak_rss_mb=peak_rss_mb(), blas_threads=blas_threads(), env=ENV)
     return rec
 
 
@@ -552,7 +589,8 @@ def main():
         print(json.dumps(summarize_tuning(), indent=1))
     elif a.phase == "budget":
         tuning = json.loads((RESULTS / "tuning.json").read_text())
-        run_tasks(make_tasks(eval_blocks(), lambda R: [98, 99], tuning, a.blocks), RESULTS / "budget", a.workers, fresh=True)
+        run_tasks(make_tasks(eval_blocks(), lambda R: list(BUDGET_SEEDS)[:R], tuning, a.blocks), RESULTS / "budget",
+                  a.workers, fresh=True)
     else:
         if not a.approved:
             sys.exit("evaluation seeds need review approval: re-run with --approved once tests, tuning.json and the budget are approved")

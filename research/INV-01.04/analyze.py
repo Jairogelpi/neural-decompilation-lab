@@ -199,14 +199,21 @@ def q3(src, tuning):
         m = cfg["mech"]
         res = dict(s2=m["s2"], s3=m["s3"], e_tail=m["e_tail"], R=len(rs), budgets=rb.SMALL,
                    ustat_rmse=np.sqrt(((est - truth[:, None]) ** 2).mean(0)).tolist(),
-                   mc_precision=np.mean([r["prec"] for r in rs], 0).tolist(), mc_recall=np.mean([r["rec"] for r in rs], 0).tolist())
+                   mc_oracle_k_precision=np.mean([r["oracle_k_prec"] for r in rs], 0).tolist(),
+                   mc_oracle_k_recall=np.mean([r["oracle_k_rec"] for r in rs], 0).tolist(),
+                   oracle_k_note="top-k with k = true support size: privileged information, diagnostic only",
+                   mc_bonferroni_precision=np.mean([r["bonf_prec"] for r in rs], 0).tolist(),
+                   mc_bonferroni_recall=np.mean([r["bonf_rec"] for r in rs], 0).tolist())
         if cfg.get("lasso"):
             Ms = [str(M) for M in rb.SMALL]
             le = np.array([[r["lasso_est"][M] for M in Ms] for r in rs])
             res.update(lasso_rmse=np.sqrt(((le - truth[:, None]) ** 2).mean(0)).tolist(),
                        lasso_precision=np.mean([[r["lasso_prec"][M] for M in Ms] for r in rs], 0).tolist(),
                        lasso_recall=np.mean([[r["lasso_rec"][M] for M in Ms] for r in rs], 0).tolist(),
-                       lasso_convergence_warnings=int(sum(r["lasso_diag"][M]["convergence_warnings"] for r in rs for M in Ms)))
+                       lasso_convergence_warnings=int(sum(r["lasso_diag"][M]["convergence_warnings"] for r in rs for M in Ms)),
+                       lasso_cpu_path=np.mean([[r["lasso_times"][M]["cpu_s"] for M in Ms] for r in rs], 0).tolist(),
+                       lasso_cpu_selected_alpha=np.mean([[r["lasso_single_times"][M]["cpu_s"] for M in Ms] for r in rs], 0).tolist(),
+                       lasso_cost_note="cost comparisons use lasso_cpu_selected_alpha; the estimate comes from the path fit")
             om = [M for M in Ms if M in rs[0]["ols_est"]]
             oe = np.array([[r["ols_est"][M] for M in om] for r in rs])
             res["ols_rmse"] = {M: float(v) for M, v in zip(om, np.sqrt(((oe - truth[:, None]) ** 2).mean(0)))}
@@ -404,6 +411,20 @@ def pr7(src):
                          sigmoid_prob_energy=lad["additive_sigmoid/prob"]["energy_above_1"])
 
 
+def provenance(src):
+    """A05: analysis hash, current environment, and the record versions / environments found in src."""
+    import hashlib
+    versions, envs = set(), set()
+    for p in Path(src).glob("*.jsonl"):
+        for line in p.read_text().splitlines():
+            r = json.loads(line)
+            versions.add(r.get("version"))
+            envs.add(json.dumps(r.get("env"), sort_keys=True))
+    return dict(analysis_hash=hashlib.sha256((HERE / "analyze.py").read_bytes()).hexdigest()[:12],
+                analysis_env=rb.environment(), record_versions=sorted(v for v in versions if v),
+                record_envs=[json.loads(e) for e in sorted(envs)])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=str(rb.RESULTS / "eval"))
@@ -421,7 +442,7 @@ def main(argv=None):
         Pr1=dict(pr_from_cells(cells.get("Pr1", []), "the U-statistic"), rate_fit=rate_fit(q1)),
         Pr2=dict(pr_from_cells(cells.get("Pr2", []), f"Chebyshev D={tuning['cheb_D']}")),
         Pr3=pr3(cert_v, src, tuning), Pr4=pr4(q5o), Pr5=pr5(q5o, km, tuning), Pr6=pr6(src), Pr7=p7,
-        source=str(src), tuning_version=tuning.get("version"))
+        source=str(src), tuning_version=tuning.get("version"), provenance=provenance(src))
     for name, obj in (("q1.json", q1), ("q3.json", q3o), ("q4.json", q4(src)), ("q5.json", q5o), ("control.json", ctrl),
                       ("verdicts.json", verdicts)):
         (out / name).write_text(json.dumps(obj, indent=1, default=lambda x: jf(x) if isinstance(x, float) else str(x)))
