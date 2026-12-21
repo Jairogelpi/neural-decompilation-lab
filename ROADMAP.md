@@ -12,7 +12,7 @@ Statuses are updated only when supporting evidence is committed.
 | Step | Work | Status |
 |------|------|--------|
 | INV-01.01 | Full-text reading and synthesis of 12 papers ([synthesis](papers/NDL-H001_synthesis.md)) | Done |
-| INV-01.02 | Statistical originality audit of certified sparse interaction recovery ([preliminary](papers/NDL-H001_originality.md)) | In progress |
+| INV-01.02 | Statistical originality audit of certified sparse interaction recovery ([bibliographic](papers/NDL-H001_originality.md), [mathematical](papers/NDL-H001_math_audit.md)) | In progress |
 | INV-01.03 | Walsh and Möbius foundations | Pending |
 | INV-01.04 | Benchmark with planted interactions (incl. linear/sigmoid output controls) | Pending |
 | INV-01.05 | Reproduction of Epistatic Circuits and SPEX | Pending |
