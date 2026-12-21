@@ -459,7 +459,7 @@ def load(dir_, block):
 def argmin_first(scores, order):
     """Smallest score; ties (within 1e-12 relative) go to the first key in order."""
     best = min(scores.values())
-    return next(k for k in order if k in scores and scores[k] <= best * (1 + 1e-12) + 1e-300)
+    return next(k for k in order if k in scores and scores[k] - best <= 1e-12 * abs(best))
 
 
 def summarize_tuning():
@@ -519,6 +519,7 @@ def summarize_tuning():
                for r in load(d, blk) for dg in r["diag"].values())
     out["lasso_convergence_warnings"] = conv
     out["edge_optima"] = edge_report(out)
+    out["records_version"] = sorted({r["version"] for blk in tb for r in load(d, blk)})
     out["version"] = version_hash(None)
     (RESULTS / "tuning.json").write_text(json.dumps(out, indent=2))
     (RESULTS / "tuning_scores.json").write_text(json.dumps(dict(fd=fd_tab, bound=bound_tab, cheb=cheb_tab, cheb_D=cheb_score,
