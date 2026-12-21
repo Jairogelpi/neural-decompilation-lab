@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Neural Decompilation Lab"
+abstract: "Independent research on neural decompilation, mechanistic interpretability, causal discovery and verifiable program extraction."
+type: software
+authors:
+  - family-names: "Gelpi Moreno"
+    given-names: "Jairo"
+repository-code: "https://github.com/Jairogelpi/neural-decompilation-lab"
+license: Apache-2.0
+date-released: "2026-12-21"
