@@ -190,3 +190,157 @@ The betting CS on a grid uses the cell rule of INV-01.03 lab 09. Its argument is
 - λ_i = √(2 log(2/α)/(σ̂²_{i−1}·i·log(i+1))) uses only past data and i, not m.
 - c = 0.5.
 - The data are scaled to [0, 1] by y = (vχ_S + B)/(2B), with B = 1 ≥ max|v| (the ℓ₁ certificate).
+
+---
+
+## Addendum 1 — 2026-12-21 (before any run)
+
+This addendum answers the review of commit 5534925. Sections 1–10 and Appendix A above are kept unchanged. Where they disagree with this addendum, **the addendum applies**. No benchmark code has been written and no evaluation experiment has run.
+
+**Appendix A.** Approved, conditional on the code meeting its hypotheses. The benchmark asserts them at run time (see A1.6).
+
+### A1.1 Labels at the exact threshold (corrects §1 and §5)
+
+| True value | Correct label |
+|------------|---------------|
+| \|θ_S\| > δ | relevant |
+| \|θ_S\| < δ | negligible |
+| \|θ_S\| = δ | none: only abstention ("undetermined") is correct |
+
+The certified rule is strict:
+- **relevant** iff the confidence set is disjoint from [−δ, δ];
+- **negligible** iff it lies inside (−δ, δ).
+
+So at |θ| = δ every label is an error, and P5 measures exactly this.
+
+### A1.2 Certified decision without a grid (replaces the grid CS in the benchmark)
+
+Lemma 1 lets each decision be made from the capital at **two points**. Notation:
+- y = (vχ_S + 1)/2 ∈ [0, 1];
+- d± = (1 ± δ)/2 are the images of ±δ;
+- level α' = α/N₂ (Bonferroni).
+
+Decisions:
+- **relevant (+):** ½K_t⁺(d₊) ≥ 1/α'. Then every m ≤ d₊ has M_t(m) ≥ ½K_t⁺(m) ≥ ½K_t⁺(d₊) ≥ 1/α'.
+- **relevant (−):** ½K_t⁻(d₋) ≥ 1/α'.
+- **negligible:** ½K_t⁻(d₊) ≥ 1/α' **and** ½K_t⁺(d₋) ≥ 1/α'.
+
+**Validity.** On the event {∀t: M_t(m*) < 1/α'}, which has probability ≥ 1 − α' by Ville, no wrong label is ever given. This follows from Lemma 1 alone, with no grid and no interval property. Bonferroni over N₂ coefficients gives FWER ≤ α.
+- The rule is slightly more conservative than the full hedged CS, because each side uses only half of the capital.
+- The 1001-point grid CS stays in INV-01.03 as a teaching tool. It is not used in INV-01.04.
+
+### A1.3 Q4 split into two tests (corrects §4 "Detection")
+
+| Test | Null | Reject when | False positives measured at |
+|------|------|-------------|-----------------------------|
+| Presence | E_{>2} = 0 | batch lower bound > 0 | E_{>2} = 0 |
+| Relevance | E_{>2} ≤ η | batch lower bound > η | E_{>2} = η (boundary) and E_{>2} = 0.0015 |
+
+- **Power:** presence is measured at every E_{>2} > 0; relevance at E_{>2} ∈ {0.006, 0.012}.
+- **Batch t:** 20 batches, one-sided t lower bound at level α. This is an **approximate fixed-sample reference**, with no exact level-α guarantee for bounded functions. Its empirical size is reported and judged with the rule of A1.4. It is never described as a guarantee.
+- There is no anytime-valid version (open question).
+
+### A1.4 Coverage verdicts (corrects §8 and Pr3)
+
+Each cell gets one of three verdicts, from the Wilson 95 % interval [L, U] of the empirical FWER:
+
+| Verdict | Condition |
+|---------|-----------|
+| evidence of conservative coverage | U < α |
+| evidence of violation | L > α, at the multiplicity-adjusted level below |
+| inconclusive | otherwise |
+
+- A Wilson interval that contains α is **not** evidence of violation.
+- **Multiplicity:** violation claims are tested at level 0.05/C, where C is the number of cells assessed for that method. The interval is a Wilson interval at 1 − 0.05/C.
+- **Pr3 confirmed:** no cell of the certified method shows violation, **and** LASSO-Walsh (as a δ-classifier) shows violation in at least one mode-A cell.
+- **Pr3 refuted:** the certified method shows violation in any cell.
+- **Pr3 inconclusive:** otherwise.
+- The simulation does not replace the mathematical guarantee; it checks that the implementation meets its hypotheses.
+
+### A1.5 The full U-statistic is computed exactly for every budget (corrects §4 and Pr1)
+
+Since Σ_{i,j} v_i v_j K₂(x_i ⊕ x_j) = Σ_{|S|≤2} A_S², with A_S = Σ_i v_i χ_S(x_i):
+
+    U = mean(v²) − ( Σ_{|S|≤2} A_S² − N₂ Σ_i v_i² ) / (m(m−1)).
+
+- The order-2 sums A_S are the off-diagonal entries of the Gram matrix Sᵀ diag(v) S, where S is the ±1 mask matrix.
+- Cost is O(m·n²), streamed in chunks with O(n²) memory. The identity was checked numerically against the direct O(m²n) formula on m = 300, n = 10.
+- **So the block estimator of §4 is not used.**
+
+Variances, for the record (Hoeffding decomposition):
+- full: Var U_M = 4σ₁²/M + 2σ₂²/(M(M−1));
+- blocks of size b (not used): Var Ū = 4σ₁²/M + 2σ₂²/(M(b−1)), whose second-order term decays like 1/M rather than 1/M².
+
+**Pr1 applies to the full estimator only.** If a block estimator is ever needed, it gets its own prediction, with the second term ∝ σ₂²/(M·b).
+
+A side result of the identity: the U-statistic is exactly the sum over |S| ≤ 2 of the unbiased estimators (A_S² − Σ v_i²)/(m(m−1)) of θ_S². This is recorded as a fact; it is not part of any prediction.
+
+### A1.6 Metrics, defined at the right level (corrects §2 and §6)
+
+- **(a) Budget to reach an aggregate RMSE (Q1, Q2).**
+  - RMSE(M) = √((1/R) Σ_r (Ê_r(M) − E_r)²) is computed at each budget level over the R repetitions.
+  - M_ε is found by log–log interpolation between adjacent levels. If RMSE(M_max) > ε, M_ε is reported as "> M_max"; this censoring applies to the curve, not to individual runs.
+  - The CI comes from a paired bootstrap over repetitions (the whole curve is recomputed in each resample).
+- **(b) P(|Ê − E| ≤ ε) at each M**, per method.
+- **(c) Evaluations to complete a certified classification (Q5).** This is per run, right-censored at that run's M_max. Results report the fraction completed and the Kaplan–Meier median.
+- **Nested budgets.** Within one repetition, smaller budgets use the first M masks of the same sequence, so a single pass gives the whole curve. Estimates at different M within a run are therefore correlated. CIs always resample whole repetitions.
+- **Runtime assertions.** At every update the benchmark asserts:
+  - monotonicity of K⁺/K⁻;
+  - that λ depends only on past data;
+  - that y ∈ [0, 1];
+  - that ℓ₁ ≤ 1.
+
+### A1.7 Paired comparisons (corrects §8)
+
+- In each repetition, all methods see the same planted function (same seed). Methods that use the same query type also share the same mask sequence.
+- "A beats B" requires that the 95 % paired-bootstrap CI of the **difference** (in RMSE at equal M, or in log M_ε) excludes 0 at two consecutive budgets. Overlap of marginal CIs is no longer used.
+- Pr6 uses the paired-bootstrap CI of the difference between the two methods' RMSE ratios.
+
+### A1.8 Computational limits per method (fixed now)
+
+**Machine.**
+- 12 logical CPUs, 15.7 GB RAM; only 1.5 GB was free when this was measured.
+- **Caps per worker:** RAM ≤ 2 GB, at most 6 workers.
+- Masks are held in chunks of 10⁵ × n int8 and never stored whole.
+
+| Method | Memory | Feasible where | Infeasible (recorded, not run) |
+|--------|--------|----------------|--------------------------------|
+| Planted evaluation | O(chunk) | all n, all M | — |
+| U-statistic (Gram identity) | O(n²) | all n, all M | — |
+| Finite differences, Chebyshev | O(chunk) | all n, all M | — |
+| Dense design for OLS/LASSO (float64) | M·N₂·8 B ≤ 2 GB, so M ≤ 2.5·10⁸/N₂ | n ≤ 32: M ≤ 10⁵; n = 64: M ≤ 10⁵; n = 128: M ≤ 10⁴ | n = 32 at M = 10⁶; n = 64 at M = 10⁶; n = 128 at M ≥ 10⁵; all of n ≥ 256 |
+| OLS (also needs M ≥ N₂) | as above | as above, M ≥ N₂ | n = 64 at M < 2081; n = 128 at M < 8257 |
+| Certified two-point CS | O(N₂) | n ≤ 64 (N₂ ≤ 2081) | n ≥ 128 (time; not planned) |
+| Exhaustive FWHT | 2ⁿ | n ≤ 16 | n > 16 |
+
+- **LASSO-Walsh** uses scikit-learn's coordinate descent (scikit-learn to be pinned in requirements.txt), only for n ≤ 64 as in the table.
+- **Planned use:** LASSO-Walsh only at n = 32 (Q3, Pr6, Pr3's LASSO cell).
+- **Reduced budgets, chosen to fit the time:**
+  - finite differences and Chebyshev run at n ∈ {6, 32, 256, 1000} only (their cost does not depend on n);
+  - the Q3, Q4 and Q5 M_point searches use M ≤ 10⁵;
+  - P5 runs are capped at M = 10⁵.
+
+### A1.9 Estimated total (evaluation seeds; tuning adds ≈ 30 %)
+
+The unit costs were measured on this machine with random data, not with benchmark runs:
+- 8.4 µs per evaluated mask (110 planted terms, n = 1000);
+- 4.9·10⁻⁵ s per mask for the Gram update at n = 1000, scaling with n²;
+- 7.1 s per 10⁴ steps of the two-point CS at N₂ = 8257.
+
+| Block | Runs | Evaluations | CPU hours |
+|-------|------|-------------|-----------|
+| Q1/Q2 U-statistic (8 values of n, nested to 10⁶) | 1,600 | 1.6·10⁹ | 6.7 |
+| Q1/Q2 finite differences + Chebyshev (4 values of n) | 3,200 | 3.2·10⁹ | 7.5 |
+| Q3 sweeps, U-statistic (14 configs, M ≤ 10⁵) | 2,800 | 2.8·10⁸ | 0.7 |
+| Q3/Pr6 LASSO arm (n = 32) | 1,000 | 1.1·10⁸ | 3.1 |
+| Q4 detection (6 configs, R = 500) | 3,000 | 3.0·10⁸ | 0.7 |
+| Q5 certified (8 configs, R = 500, ≈ 2·10⁴ steps each, assumed) | 4,000 | 8.0·10⁷ | 1.3 |
+| P5 threshold (capped at 10⁵) | 500 | 5.0·10⁷ | 0.7 |
+| Q5 M_point search | 4,000 | 4.0·10⁸ | 0.9 |
+| **Total (evaluation)** | **20,100** | **6.0·10⁹** | **21.5** |
+| **With tuning seeds** | | | **≈ 28** |
+
+- **Wall time:** about 5 h with 6 workers, provided about 12 GB of RAM is free.
+- **Peak memory:** below 2 GB per worker by construction. The largest single object is the 10⁵ × 1000 chunk as float32 (0.4 GB).
+- **Largest uncertainty:** the number of steps Q5 needs to finish. If it is 10× larger, Q5 costs about 13 CPU hours.
+- **Abort rule:** if the tuning phase shows that any block will exceed 3× its estimate, the benchmark stops and its budget is revised in a new dated addendum before evaluation seeds are used.
