@@ -13,7 +13,7 @@
 ## Limits
 
 - **Rates are only checked empirically,** for the stated n, m and ρ. They are not proofs.
-- **Lab 10 (b) is our reconstruction** of the Chebyshev-node idea, not Bogdanov–Taschin's exact algorithm.
+- **Lab 10 is a partial reconstruction, not a reproduction.** Part (a) follows the abstract's random-sample estimator. Part (b) is our own version of the Chebyshev-node idea, not Bogdanov–Taschin's algorithm.
 - **The XOR network is a single 4-neuron model:** its sign-flip count (lab 03) is an illustration, not a frequency.
-- **E[v²] and g(0) are given exactly** in some columns of lab 07. A real experiment must estimate them too.
-- **The confidence sequence uses a finite grid,** so its bounds are accurate to about 0.001.
+- **Lab 07's starred columns use the full table** (exact g and E[v²]) to show bias. The practical estimators count all their evaluations and estimate E[v²] from them.
+- **The confidence sequence uses a finite grid.** Bounds are widened by one cell (0.001) on each side. This is valid if the hedged-capital CS is an interval, which we cite from memory and have not checked against Waudby-Smith & Ramdas.

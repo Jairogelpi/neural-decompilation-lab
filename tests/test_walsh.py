@@ -80,6 +80,11 @@ def test_tail_ustat_unbiased():
     assert abs(np.mean(reps) - true) < 4 * np.std(reps) / np.sqrt(len(reps))
 
 
+def test_hamming_matches_broadcast():
+    x = np.random.default_rng(3).integers(0, 2, (40, 9))
+    np.testing.assert_array_equal(w.hamming(x, x), (x[:, None, :] != x[None, :, :]).sum(-1))
+
+
 def test_correlated_sampling_rate():
     x = np.zeros((200_000, 1), dtype=int)
     for rho in (-0.5, 0.4):

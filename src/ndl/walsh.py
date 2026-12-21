@@ -73,6 +73,12 @@ def correlated(x, rho, rng):
     return x ^ (rng.random(x.shape) < (1 - rho) / 2)
 
 
+def hamming(x, y):
+    """Pairwise Hamming distances between rows of 0/1 arrays x (m, n) and y (k, n), using O(m·k) memory."""
+    x = np.asarray(x, dtype=np.int64); y = np.asarray(y, dtype=np.int64)
+    return x @ (1 - y).T + (1 - x) @ y.T
+
+
 def krawtchouk2(h, n):
     """K₂(z) = Σ_{|S|≤2} χ_S(z) as a function of the Hamming weight h = |z|."""
     s = n - 2 * np.asarray(h, dtype=float)
@@ -84,20 +90,26 @@ def krawtchouk2(h, n):
 def tail_ustat(x, v):
     """Unbiased U-statistic: mean(v²) − mean_{i≠j} v_i v_j K₂(x_i ⊕ x_j), from i.i.d. uniform samples."""
     x = np.asarray(x); v = np.asarray(v, dtype=float); m, n = x.shape
-    h = (x[:, None, :] != x[None, :, :]).sum(-1)
-    k = v[:, None] * v[None, :] * krawtchouk2(h, n)
+    k = v[:, None] * v[None, :] * krawtchouk2(hamming(x, x), n)  # O(m²) memory
     w_low = (k.sum() - np.trace(k)) / (m * (m - 1))
     return float(np.mean(v ** 2) - w_low)
 
 
-def stab_mc(f, n, rho, m, rng):
-    """Monte Carlo estimate of Stab_ρ from m correlated pairs (chosen queries)."""
+def stab_mc(f, n, rho, m, rng, return_sq=False):
+    """Monte Carlo estimate of Stab_ρ from m correlated pairs (2m evaluations of f).
+    With return_sq, also returns mean f(x)², an estimate of E[v²] from the same evaluations."""
     x = rng.integers(0, 2, (m, n))
-    return float(np.mean(f(x) * f(correlated(x, rho, rng))))
+    fx = f(x)
+    g = float(np.mean(fx * f(correlated(x, rho, rng))))
+    return (g, float(np.mean(fx ** 2))) if return_sq else g
 
 
 def tail_finite_diff(g_minus, g0, g_plus, ev2, rho):
-    """Ẽ_{>2} = E[v²] − W₀ − W̃₁ − W̃₂ from Stab at (−ρ, 0, ρ); bias ≤ ρ² E[v²] per level."""
+    """Ẽ_{>2} = E[v²] − W₀ − W̃₁ − W̃₂ from Stab at (−ρ, 0, ρ).
+
+    Biased downwards even with exact inputs: Ẽ_{>2} = E_{>2} − Σ_{k≥3} ρ^{k−1 or k−2} W_k ≤ E_{>2}
+    (odd k leak into W̃₁, even k into W̃₂). Not a valid upper bound on the omitted energy.
+    """
     w1 = (g_plus - g_minus) / (2 * rho)
     w2 = (g_plus + g_minus - 2 * g0) / (2 * rho ** 2)
     return ev2 - g0 - w1 - w2

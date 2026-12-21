@@ -15,7 +15,7 @@ Ten short notebooks (in Spanish). Each one derives a result, implements it with 
 | 01.03.07 | [tail_estimators](INV_01_03_07_tail_estimators.ipynb) | Three E_{>2} estimators on planted spectra |
 | 01.03.08 | [rates](INV_01_03_08_rates.ipynb) | Empirical check of the predicted rates |
 | 01.03.09 | [confidence_sequences](INV_01_03_09_confidence_sequences.ipynb) | Betting confidence sequences; three-way decision |
-| 01.03.10 | [bogdanov_taschin](INV_01_03_10_bogdanov_taschin.ipynb) | W₁ estimation, random samples and Chebyshev nodes (our reconstruction) |
+| 01.03.10 | [bogdanov_taschin](INV_01_03_10_bogdanov_taschin.ipynb) | W₁ estimation, random samples and Chebyshev nodes (partial reconstruction, not a reproduction) |
 
 ## Reproduce
 

@@ -2,7 +2,7 @@
 
 Values printed by the notebooks (seeded; `tests/test_inv0103_notebooks.py` checks that they reproduce).
 
-## Exact identities (tests/test_walsh.py, 18 tests)
+## Exact identities (tests/test_walsh.py, 19 tests)
 
 - FWHT = definition; both inverses are exact; Parseval holds.
 - OR → Möbius (0, 10, 10, −10), Walsh (7.5, −2.5, −2.5, −2.5).
@@ -17,16 +17,19 @@ Values printed by the notebooks (seeded; `tests/test_inv0103_notebooks.py` check
 
 ## Tail estimators (lab 07, n = 10, ρ = 0.3, 30 repetitions)
 
-| Function | E_{>2} | U-statistic (m = 300) | Upper bound | Finite diff., exact g | Finite diff., 2·10⁴ pairs/point |
-|----------|--------|-----------------------|-------------|-----------------------|---------------------------------|
-| additive | 0 | −0.0016 ± 0.027 | 0.072 | 0.0000 | 0.0010 ± 0.023 |
-| + pairs | 0 | 0.0006 ± 0.032 | 0.130 | 0.0000 | −0.0058 ± 0.033 |
-| + order 3 | 0.0225 | 0.0238 ± 0.028 | 0.153 | 0.0205 | 0.0150 ± 0.029 |
-| + dense | 0.0357 | 0.0423 ± 0.030 | 0.166 | 0.0333 | 0.0336 ± 0.037 |
+Evaluations of v per estimate: U-statistic **300**; finite differences **120,000** (3 points × 2·10⁴ pairs × 2). Both estimate E[v²] from their own evaluations. The columns marked * use the full table (exact g and E[v²]), so they show bias and are not practical estimators.
 
-- Both estimators are unbiased or nearly unbiased.
-- At these budgets their standard deviation (≈ 0.03) is as large as the signal.
-- The upper bound is valid but loose by a factor of 5 to 10.
+| Function | E_{>2} | U-statistic | Upper bound* | Finite diff.* | Finite diff., estimated |
+|----------|--------|-------------|--------------|---------------|-------------------------|
+| additive | 0 | −0.0016 ± 0.027 | 0.072 | 0.0000 | 0.0009 ± 0.023 |
+| + pairs | 0 | 0.0006 ± 0.032 | 0.130 | 0.0000 | −0.0051 ± 0.034 |
+| + order 3 | 0.0225 | 0.0238 ± 0.028 | 0.153 | 0.0205 | 0.0151 ± 0.029 |
+| + dense | 0.0357 | 0.0423 ± 0.030 | 0.166 | 0.0333 | 0.0340 ± 0.038 |
+
+- **U-statistic:** unbiased. With m = 300 its standard deviation (≈ 0.03) is as large as the signal.
+- **Finite differences:** biased **downwards** even with exact g (0.0205 < 0.0225, the gap being ρ²W₃), so they cannot serve as an upper bound on omitted energy.
+  - With 400× more evaluations than the U-statistic they are no more precise at n = 10. Their only advantage is that their cost does not grow with n.
+- **Stability upper bound:** valid, but 5–10× loose.
 
 ## Rates (labs 08, 10)
 
@@ -36,18 +39,19 @@ Values printed by the notebooks (seeded; `tests/test_inv0103_notebooks.py` check
   - log–log slope of the sd vs ρ: −1.93 (predicted −2);
   - slope of the exact bias: +2.00 (predicted +2);
   - together these support the ≈ 1/ε⁴ cost derived in the audit.
-- **Chebyshev interpolation (lab 10 b), n = 12:**
-  - With exact g, the W₂ error falls from 5.9·10⁻² (D = 2) to 6.4·10⁻⁵ (D = 8).
-  - With 2·10⁴ pairs per node, the W₂ standard deviation is 0.018 (D = 4) and 0.041 (D = 8): lower bias, more variance.
+- **Chebyshev interpolation (lab 10 b, our partial reconstruction, not a reproduction of Bogdanov–Taschin), n = 12:**
+  - With exact g, the W₂ error falls from 5.9·10⁻² (D = 2) to 8.1·10⁻⁵ (D = 8).
+  - With 2·10⁴ pairs per node, the W₂ standard deviation is 0.018 (D = 4) and 0.047 (D = 8): lower bias, more variance.
 
 ## Confidence sequences (lab 09)
 
+- The CS is evaluated on a 1000-point grid and widened by one grid cell on each side; see lab 09 for why.
 - Miscoverage at any time over 1000 steps:
-  - betting CS: **0.033** (guarantee ≤ 0.05);
+  - betting CS: **0.030** (guarantee ≤ 0.05);
   - a classical 95 % interval recomputed at every step: **0.517**.
 - **Three-way decision** (δ = 0.1, Bonferroni over 5 coefficients, budget 2·10⁴):
-  - θ = 0.30 → relevant at t = 53;
-  - θ = 0.12 → relevant at t = 3463;
-  - θ = 0.02 → negligible at t = 317;
-  - θ = 0.00 → negligible at t = 208;
+  - θ = 0.30 → relevant at t = 54;
+  - θ = 0.12 → relevant at t = 4119;
+  - θ = 0.02 → negligible at t = 321;
+  - θ = 0.00 → negligible at t = 224;
   - θ = δ = 0.10 → undetermined (budget exhausted), as predicted.
