@@ -539,3 +539,52 @@ The bootstrap uses B = 2000, resampling whole repetitions (seeds) jointly across
 - **Budget in evaluations.** One chosen-query task runs 5 methods × 5 separate budgets. The projected total is therefore ≈ 8.6·10⁹ evaluations, not 6.0·10⁹ (+44 %). The new budget measurement (Addendum 5) reports evaluations per block.
 - **Correction to §1/§3 and Addendum 2.4: the ℓ₁ bound.** max|v| ≤ ℓ₁ always holds for any Walsh expansion, by the triangle inequality. Independent supports only make it attainable (equality). For OR on k = 3, ℓ₁ = 1.75 is a valid but loose bound, since max|v| = 1. P4 stays control-only, analysed from its exact table.
 - **Correction to §3 (P4).** AND is Möbius-sparse (1 non-zero coefficient). **OR is not**: it has 2ᵏ − 1 non-zero Möbius coefficients (7 for k = 3, as `gate_sparsity` shows). Both are Walsh-dense.
+
+## Addendum 5 — 2026-12-21 (re-tuning and budget under Addendum 4; no evaluation seeds used)
+
+**Tuning.**
+- Seeds 0–99 (LASSO: 0–19); records version `1dc85e3785d8`; 2,036 s wall time.
+- The RAM guard admitted only 2 workers for the light pool (2.2 GB free at launch).
+- A bug in the tie-break (`argmin_first` failed on negative scores, i.e. log RMSE) was fixed **after** the tasks ran. The fix touches only the summary function, not the task code, so the records were summarised again without re-running. `tuning.json` stores both `records_version` and the code `version`.
+- **Frozen values:**
+  - finite differences ρ = 0.9, 0.8, 0.7, 0.5, 0.3 for M = 10²…10⁶;
+  - Chebyshev r = 1.0 for every D and M, with **D = 4**;
+  - stability bound ρ = 0.99 (0.95 at M = 10³);
+  - LASSO α_E = 3·10⁻⁵, 10⁻³, 10⁻⁴, 3·10⁻⁵ for M = 10²…10⁵;
+  - LASSO α_cls = 10⁻² at every M. This value is a **tie**: zero wrong labels, resolved to the largest α by A4.4.
+- **M_point:**
+  - n = 6/10/16 → 329; n = 32/64 → 417;
+  - s₂ = 0 → 204; s₂ = 1 → 259; s₂ = 6 → 529;
+  - n = 32 at α = 0.01 → 529.
+- There were no LASSO ConvergenceWarnings with max_iter = 20,000.
+- **Optima still at an edge** (`edge_optima`):
+  - Chebyshev r = 1.0 and bound ρ = 0.99 are at, or next to, the natural limit ρ ≤ 1, so these grids cannot be widened further in a meaningful way;
+  - finite differences ρ = 0.9 at M = 10² only;
+  - LASSO α_cls = 10⁻², which is the tie rule, not an optimum.
+
+**Budget.**
+- The measurement ran every evaluation configuration on seeds 98–99, with one fresh process per task, for exact per-task peaks; it took 483 s.
+- Raw records are in `results/budget/`, and the summary in `results/budget.json`.
+- The CPU figures below are process_time; wall-clock is in budget.json.
+
+| Block | Runs | Evaluations | CPU-h | A1.9 CPU-h | Ratio | Peak RSS |
+|---|---|---|---|---|---|---|
+| Q1/Q2 U-statistic | 1,800 | 1.80·10^9 | 12.01 | 6.7 | 1.79 | 0.52 GB |
+| Q1/Q2 chosen queries | 1,000 | 5.56·10^9 | 7.21 | 7.5 | 0.96 | 0.50 GB |
+| Q3 (U-stat + LASSO + OLS) | 2,400 | 2.40·10^8 | 3.97 | 3.8 | 1.04 | 1.25 GB |
+| Q4 | 2,500 | 2.78·10^8 | 1.71 | 0.7 | 2.45 | 0.09 GB |
+| Q5 certified | 4,500 | 1.35·10^7 | 1.67 | 1.3 | 1.28 | 0.66 GB |
+| P5 | 500 | 2.00·10^6 | 0.2 | 0.7 | 0.29 | 0.19 GB |
+| Q5 point | 4,500 | 4.50·10^8 | 0.29 | 0.9 | 0.32 | 0.13 GB |
+| Pr3 LASSO/OLS classifier | 500 | 5.00·10^7 | 1.82 | — | — | 1.25 GB |
+| **Total** | **17,701** | **8.39·10^9** | **28.88** | **21.5** | **1.34** | |
+
+- **Abort rule:** no block exceeds 3× its estimate. Q4 (2.45×) is the closest. Total CPU is 1.34× the A1.9 estimate, mostly because of the longer U-statistic and LASSO paths.
+- **Evaluations:** 8.4·10⁹ in total, against 6.0·10⁹ in A1.9. The difference comes from the chosen-query block (5.6·10⁹, since 5 methods × 5 separate budgets).
+- **Certification cost**, exact vs executed, on seeds 98–99. The exact instant is 1,033–3,702 evaluations, while the executed count is 2,000–4,000. At the centre (n = 32) the runs gave 1,918 / 2,000 and 2,098 / 4,000. So chunking can roughly double the observed cost, as the audit warned, and A4.2 keeps the two apart.
+- **BLAS:** every worker reported exactly 1 BLAS thread.
+- **Wall time:** ≈ 29 CPU-h. At the measured peaks (≤ 0.7 GB light, 1.3 GB LASSO) this means:
+  - ≈ 6 h with 6 light workers (needs ≈ 5 GB free) followed by the LASSO pool (≈ 5.8 CPU-h on 1 worker);
+  - ≈ 15 h with 2 light workers.
+- **Pipeline check.** `analyze.py` was run on these 2-seed budget records as a check that it works end to end (CI test `test_analysis_runs_on_budget_records`). With R = 2 its verdicts carry no information. They are not results and are not reported.
+- Evaluation stays blocked until review (`--approved`).
