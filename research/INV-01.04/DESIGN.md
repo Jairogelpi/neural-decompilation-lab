@@ -744,3 +744,26 @@ Evaluation stays blocked until review (`--approved`).
 | Budget | 26.91 CPU-h (29.51 at the slowest seed), 8.39·10⁹ evaluations, ≈ 9.65 h with 6 light workers and then 1 LASSO worker |
 
 **During the run** there are no changes to code, seeds, hyperparameters or criteria, and no commits. The stop conditions are those of A4.8 (process peak above 2 GB, more than 1 BLAS thread). The final analysis runs only if the manifest confirms the 17,701 records. All results are published, including refuted, inconclusive and censored ones.
+
+## Addendum 9 — 2026-12-22 (the evaluation moves to Google Colab; recorded before any evaluation seed is used)
+
+**Why.** The laptop named in Addendum 8 was on battery, and the run needs about 10 h. The local launcher was stopped while waiting for power: it created no records and used no evaluation seed.
+
+**What changes:** only the machine. The run uses a Colab CPU runtime (Linux) through `colab_eval.ipynb`.
+
+**What does not change:**
+- The notebook checks out commit `000a9e8` (the one with Addendum 8), and every record stores that commit. This addendum and the notebook come later and change no code.
+- Records version `118ce6670629`, `tuning.json`, seeds, verdict rules, stop conditions, Python 3.14.10 and the pinned libraries are those of Addendum 8.
+
+**Sessions and resuming.**
+- Colab may end a session before the run finishes. Complete records are copied to Google Drive every minute, and a new session continues from that copy.
+- A last line cut short by an interruption is dropped, and its task runs again with the same seed. No complete record is dropped or repeated.
+- `SESSIONS.txt` keeps one line per session: start time, CPU model, vCPUs, workers, free RAM, environment and number of records so far.
+- Workers: the smaller of 6 and the number of vCPUs, subject to the RAM admission of A4.8.
+
+**Consequences.**
+- **CPU and wall times are not comparable with the budget of Addendum 6**, which was measured on the laptop. If sessions get different CPUs, times are not comparable between records either. Times are descriptive, and no prediction uses them.
+- Results may differ from a Windows run in the last floating-point digits. The manifest checks library versions and the commit, not the CPU or the operating system.
+- The wall time is unknown until the machine is assigned. The 9.65 h of Addendum 6 does not apply.
+
+The notebook's saving and resuming functions were tested locally. The whole notebook has not been run on Colab before the evaluation.
