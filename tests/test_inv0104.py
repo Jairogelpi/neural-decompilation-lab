@@ -349,7 +349,8 @@ def test_task_records_carry_metadata_and_timing():
     cfg = dict(rb.eval_blocks()["q3"][2][0]); cfg["budgets"] = [100, 1000]
     tun = {"lasso_alpha_E": {"100": 1e-3, "1000": 1e-3}}
     rec = rb.t_q3(cfg, 566, tun)
-    for k in ("truth", "l1", "levels", "meta", "unique", "evals", "times", "lasso_diag", "ols_est"):
+    for k in ("truth", "l1", "levels", "meta", "unique", "evals", "times", "lasso_diag", "ols_est", "oracle_k_prec",
+              "bonf_prec", "lasso_single_times", "lasso_single_est"):
         assert k in rec
     assert "1000" in rec["ols_est"] and "100" not in rec["ols_est"]       # OLS only when M ≥ N₂
     assert set(rec["times"][0]) == {"wall_s", "cpu_s"}
@@ -366,3 +367,23 @@ def test_analysis_runs_on_budget_records(tmp_path):
     assert all(v[f"Pr{i}"]["verdict"] in ("confirmed", "refuted", "inconclusive") for i in range(1, 8))
     for name in ("q1.json", "q3.json", "q4.json", "q5.json", "control.json", "verdicts.json"):
         assert (tmp_path / name).exists()
+    prov = v["provenance"]
+    assert len(prov["analysis_hash"]) == 12 and prov["analysis_env"]["sklearn"] and prov["record_versions"]
+
+
+def test_records_hash_covers_requirements(tmp_path, monkeypatch):
+    h1 = rb.version_hash(None)
+    req = ROOT / "requirements.txt"
+    fake = tmp_path / "requirements.txt"; fake.write_text(req.read_text() + "\n# changed\n")
+    monkeypatch.setattr(rb, "HERE", tmp_path / "a" / "b")
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    for p in ("bench.py", "run_benchmark.py"):
+        (tmp_path / "a" / "b" / p).write_bytes((D / p).read_bytes())
+    assert rb.version_hash(None) != h1
+
+
+def test_bonferroni_support_is_not_oracle():
+    th = np.zeros(b.n2(6)); th[1] = 0.3
+    est = th.copy(); est[2] = 1e-4
+    sel = rb.bonferroni_support(est, 0.3, 10_000, 6)
+    assert sel[0] and not sel[1:].any()
