@@ -11,7 +11,7 @@ All values are produced by `run_experiment.py` (NumPy 2.5.5, Python 3.14). They 
 | (1,0) | 1 | 0.99489 |
 | (1,1) | 0 | 0.00814 |
 
-Accuracy 100%; final cross-entropy 0.0055.
+Accuracy 100%. Cross-entropy at the last epoch is 0.0055, measured before that epoch's parameter update (`final_loss` in the JSON).
 
 Hidden activations (rows: inputs, columns: neurons 0–3):
 

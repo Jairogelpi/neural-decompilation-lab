@@ -9,5 +9,4 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -r requirements.txt
-      - run: python research/INV-00/run_experiment.py
       - run: pytest -q

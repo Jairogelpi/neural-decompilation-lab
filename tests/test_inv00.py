@@ -26,7 +26,27 @@ def test_matches_notebook():
 
 
 def test_matches_committed_results():
+    # CI must not regenerate results/ before this test, or it compares a file with itself.
     saved = json.loads((INV00 / "results" / "inv00_results.json").read_text())
+    for k in ("W", "b", "V", "d"):
+        np.testing.assert_allclose(RES["params"][k], saved["params"][k], atol=1e-8)
     for key in ("probabilities", "hidden_activations"):
         np.testing.assert_allclose(RES[key], saved[key], atol=1e-8)
-    assert [a["accuracy"] for a in RES["ablations"]] == [a["accuracy"] for a in saved["ablations"]]
+    for new, old in zip(RES["ablations"], saved["ablations"]):
+        assert new["accuracy"] == old["accuracy"]
+        np.testing.assert_allclose(new["probabilities"], old["probabilities"], atol=1e-8)
+
+
+def test_original_notebook_outputs(capsys):
+    """Execute the notebook's code cells and compare printed text with its stored outputs."""
+    import matplotlib
+    matplotlib.use("Agg")
+    nb = json.loads((INV00 / "INV_00.ipynb").read_text(encoding="utf-8"))
+    cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    ns = {}
+    for c in cells:
+        exec("".join(c["source"]), ns)
+    got = capsys.readouterr().out.splitlines()
+    want = "".join("".join(o["text"]) for c in cells for o in c.get("outputs", []) if "text" in o).splitlines()
+    skip = lambda line: line.startswith("NumPy:")  # the version differs from Colab by design
+    assert [l for l in got if not skip(l)] == [l for l in want if not skip(l)]
