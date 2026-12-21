@@ -129,7 +129,7 @@ def version_hash(tuning=None):
     """Records hash: generating code + pinned requirements (+ tuning.json). analyze.py has its own hash."""
     h = hashlib.sha256()
     for p in (HERE / "bench.py", HERE / "run_benchmark.py", HERE.parents[1] / "requirements.txt"):
-        h.update(p.read_bytes())
+        h.update(p.read_bytes().replace(b"\r\n", b"\n"))       # same hash on Windows and Linux checkouts
     if tuning is not None:
         h.update(json.dumps(tuning, sort_keys=True).encode())
     return h.hexdigest()[:12]
@@ -404,6 +404,10 @@ def eval_blocks():
     }
 
 
+def eval_seeds(R):
+    return range(b.EVAL_SEED_START, b.EVAL_SEED_START + R)
+
+
 def tuning_blocks():
     A = dict(mode="A", s2=3)
     return {
@@ -494,6 +498,13 @@ def load(dir_, block):
     return [json.loads(l) for l in p.read_text().splitlines()] if p.exists() else []
 
 
+def m_point_from(errors, alpha):
+    """M_point rule: last down-crossing of the empirical FWER (rows = repetitions, columns = MPOINT_GRID)."""
+    bad = np.flatnonzero(np.mean(errors, axis=0) > alpha)
+    k = 0 if len(bad) == 0 else bad[-1] + 1
+    return int(MPOINT_GRID[k]) if k < len(MPOINT_GRID) else None
+
+
 def argmin_first(scores, order):
     """Smallest score; ties (within 1e-12 relative) go to the first key in order."""
     best = min(scores.values())
@@ -548,11 +559,9 @@ def summarize_tuning():
     recs = load(d, "tune_mpoint"); out["m_point"], fwer_tab = {}, {}
     for ci, cfg in enumerate(tb["tune_mpoint"][2]):
         rs = [r for r in recs if r["config"] == ci]
-        fwer = np.mean([r["error"] for r in rs], axis=0)
-        bad = np.flatnonzero(fwer > cfg.get("alpha", 0.05))
-        k = 0 if len(bad) == 0 else bad[-1] + 1
-        out["m_point"][cfg["name"]] = int(MPOINT_GRID[k]) if k < len(MPOINT_GRID) else None
-        fwer_tab[cfg["name"]] = fwer.tolist()
+        errors = [r["error"] for r in rs]
+        out["m_point"][cfg["name"]] = m_point_from(errors, cfg.get("alpha", 0.05))
+        fwer_tab[cfg["name"]] = np.mean(errors, axis=0).tolist()
     conv = sum(dg["convergence_warnings"] for blk in ("tune_lasso_E", "tune_lasso_cls")
                for r in load(d, blk) for dg in r["diag"].values())
     out["lasso_convergence_warnings"] = conv
@@ -576,6 +585,12 @@ def edge_report(t):
     return edges
 
 
+def require_clean(env):
+    """The analysis only accepts records of one clean commit (A10): refuse before spending the CPU, not after."""
+    if not env["commit"] or env["dirty"] is not False:
+        sys.exit("evaluation needs a clean git commit: commit or stash tracked changes first")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=["tune", "budget", "eval"])
@@ -596,8 +611,8 @@ def main():
         if not a.approved:
             sys.exit("evaluation seeds need review approval: re-run with --approved once tests, tuning.json and the budget are approved")
         tuning = json.loads((RESULTS / "tuning.json").read_text())
-        seeds = lambda R: range(b.EVAL_SEED_START, b.EVAL_SEED_START + R)
-        run_tasks(make_tasks(eval_blocks(), seeds, tuning, a.blocks), RESULTS / "eval", a.workers)
+        require_clean(environment())
+        run_tasks(make_tasks(eval_blocks(), eval_seeds, tuning, a.blocks), RESULTS / "eval", a.workers)
 
 
 if __name__ == "__main__":
