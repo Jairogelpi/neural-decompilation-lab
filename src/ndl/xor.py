@@ -24,6 +24,14 @@ def train(seed=42, epochs=5000, lr=0.1, X=X, y=Y):
     return {"W": W, "b": b, "V": V, "d": d}, np.array(loss)
 
 
+def masked_logits(params, masks, X=X, mean_ablation=False):
+    """Output logits, one row per mask and one column per input; masks[:, j] = 0 ablates hidden neuron j."""
+    h = np.tanh(X @ params["W"] + params["b"])
+    fill = h.mean(axis=0) if mean_ablation else np.zeros(h.shape[1])
+    m = np.asarray(masks)[:, None, :]
+    return (m * h[None] + (1 - m) * fill) @ params["V"][:, 0] + params["d"][0, 0]
+
+
 def forward(params, X=X, ablate=()):
     """Hidden activations and output probabilities; neurons in `ablate` are zero-ablated."""
     h = np.tanh(X @ params["W"] + params["b"])
