@@ -19,6 +19,8 @@ Labels:
 - Level weights W_k = Σ_{|S|=k} θ_S²; tail energy E_{>2} = Σ_{|S|>2} θ_S².
 - One i.i.d. mask yields an observation v(x)χ_S(x) ∈ [−B, B] for **all** S at once.
 
+**Mask distribution.** Walsh orthonormality, and with it every identity below (Parseval, the Krawtchouk kernel, Stab_ρ = Σ ρ^k W_k), holds for **uniform** masks. Masks with P(x_i = 1) = p ≠ ½ need the p-biased basis χ_S^{(p)}, and every result here must be re-derived for it.
+
 **Query model.** Ablation masks are *chosen* by the experimenter, so we have query access, not just random samples. Several results below change with this distinction.
 
 ## 1. Three-way decision — [C], not novel
@@ -45,7 +47,7 @@ Given a confidence sequence (C_t)_t = ([L_t, U_t])_t with P(∀t: θ ∈ C_t) �
 - Write Δ = ||θ| − δ|. A LIL-rate CS has width ≍ σ√(log(log t/α)/t), so it decides at τ ≈ σ² log(log(1/Δ)/α)/Δ².
 - For a fixed-confidence decision, E[τ] ≥ σ² log(1/(2.4α))/(2Δ²) in the Gaussian case. This is Kaufmann, Cappé & Garivier, JMLR 2016 [mem], with KL ≍ 2Δ²/σ².
 
-**Impossibility [C].** If |θ| = δ, then τ = ∞ almost surely. A budget cap with an "undetermined" output is unavoidable, as is an indifference zone ε if termination must be guaranteed.
+**Impossibility [C].** If |θ| = δ, every decision is an error, so the procedure decides with probability ≤ α: τ = ∞ with probability ≥ 1 − α, not almost surely. A budget cap with an "undetermined" output is unavoidable, as is an indifference zone ε if termination must be guaranteed.
 
 ## 2. FWER under adaptive stopping — [C], not novel
 
@@ -88,8 +90,8 @@ K₂ is the sum of Krawtchouk polynomials of degree ≤ 2.
 
 **d = 2 [C/E].** The U-statistic with kernel K₂ is unbiased for W_{≤2}.
 - E[K₂(z)²] = N₂ by orthonormality, so the second-order variance term is ≲ B⁴N₂/m².
-- That suggests m ≈ B²√N₂/ε + B⁴/ε² ≈ B² n/(√2 ε).
-- Recovering every coefficient would need ≈ N₂ ≈ n²/2 samples instead.
+- That suggests m ≈ B²√N₂/ε + B⁴/ε². The first term dominates, giving m ≈ B²n/(√2 ε), only when ε ≳ B²/√N₂ ≈ √2·B²/n. For smaller ε the 1/ε² term dominates.
+- By comparison, estimating each of the N₂ coefficients with plain Monte Carlo to total squared error ε needs ≈ B²N₂/ε samples. This comparison holds only for that metric (ℓ₂ over all coefficients), with no sparsity assumed and random samples. Sparse recovery, other metrics or chosen queries change it.
 - This is the familiar "testing ≈ √learning" pattern. **The rate is our derivation and needs a proof.**
 
 **Lower bound for d ≥ 2 [O].** The natural conjecture is Ω(√N₂/ε), extending Bogdanov–Taschin's Gaussian-sign construction. Not found. Hatami's Ω(k/√ε) bound (arXiv 1202.3479) is **withdrawn**: do not cite it.
@@ -111,7 +113,21 @@ K₂ is the sum of Krawtchouk polynomials of degree ≤ 2.
 - It is loose, because low-order weight also enters the bound. Tightening it means subtracting certified (1 − ρ)W₁ + (1 − ρ²)W₂, and any low-order coefficients that were missed bias the result.
 - A certificate that the tail is **present** (a lower bound on E_{>2}) needs W_{≤2} itself.
 
-**d = 2 with chosen queries [E/O].** Extending the Chebyshev cancellation to isolate W_{≤2} with n-free cost is the clearest technical opening. No paper found.
+**Finite differences [C]** (proposed in review, checked here). Write g(ρ) = Stab_ρ, which is valid for ρ ∈ [−1, 1]: negative ρ means anti-correlated pairs. Then:
+
+    W₀ = g(0) = E[v]²
+    W̃₁ = (g(ρ) − g(−ρ)) / (2ρ)          = W₁ + ρ²W₃ + ρ⁴W₅ + …
+    W̃₂ = (g(ρ) + g(−ρ) − 2g(0)) / (2ρ²)  = W₂ + ρ²W₄ + ρ⁴W₆ + …
+    Ẽ_{>2} = E[v²] − W₀ − W̃₁ − W̃₂
+
+Properties:
+- The bias of W̃₁ and W̃₂ is at most ρ²E[v²], with no dependence on n.
+- **Cost (our derivation, unproven):** estimating each g to ±η takes ≈ B⁴/η² pairs, and W̃₂ amplifies that error by 1/ρ².
+  - Reaching ±ε means ρ² ≈ ε/B² (bias) and η ≈ ε²/B², so **≈ B⁸/ε⁴** queries for W̃₂.
+  - For W̃₁ (amplification 1/ρ): ≈ B⁶/ε³.
+- So an n-free cost with chosen queries at d = 2 follows directly, but its ε-rate is far from Bogdanov–Taschin's O(log³(1/ε)/ε²) for d = 1. They use many Chebyshev-placed noise rates, not three nearby points.
+
+**Competitive rate with chosen queries [O].** Rates of order 1/ε² (up to logs) for W_{≤2} or E_{>2}, n-free, also with anytime validity. Extending the Chebyshev cancellation to isolate W_{≤2} with n-free cost is the clearest technical opening. No paper found.
 
 ### 3.4 Other routes, for comparison
 
@@ -154,13 +170,14 @@ K₂ is the sum of Krawtchouk polynomials of degree ≤ 2.
 | Cost independent of 2ⁿ for order ≤ 2 | **[C]** — τ ∝ log N₂ / Δ² |
 | Unbiased E_{>2} estimator, random samples | **[T]** for d = 1 (Bogdanov–Taschin); **[C/E]** for d = 2, rate unproven |
 | Lower bound for the E_{>2} estimate, d ≥ 2 | **[O]** |
-| n-free E_{>2} estimation with chosen queries, d ≥ 2 | **[O]**: extension of Chebyshev cancellation |
+| n-free E_{>2} estimation with chosen queries, d = 2 | **[C]** — finite differences of Stab_ρ, ≈ 1/ε⁴ |
+| …with a near-1/ε² rate | **[O]**: extension of Chebyshev cancellation |
 | Anytime-valid CS for E_{>2} keeping the √N₂ rate | **[O]** |
 | Variance reduction (residual-energy noise) under anytime validity | **[E]** |
 | Joint certify-order-≤2 + bound-E_{>2} design, with optimality | **[O]** |
 | Benchmark with planted mechanisms | Experimental contribution, not methodological |
 
-**Reading.** Your concern is confirmed: points 1 and 2 are corollaries. Certifying omitted energy is the most promising part, but its d = 1 core already exists (Bogdanov–Taschin), and the random-sample d = 2 version looks like a natural generalisation. The parts that could still be non-trivial are the [O] rows: lower bounds, chosen-query n-free estimation, rate-preserving anytime validity, and joint design.
+**Reading.** Your concern is confirmed: points 1 and 2 are corollaries. Certifying omitted energy is the most promising part, but its d = 1 core already exists (Bogdanov–Taschin), and the random-sample d = 2 version looks like a natural generalisation. The parts that could still be non-trivial are the [O] rows: lower bounds, *rate-competitive* chosen-query estimation (n-freeness alone is a corollary), rate-preserving anytime validity, and joint design.
 
 ## 7. Not done / residual risk
 
