@@ -383,3 +383,37 @@ These choices are made while implementing (`bench.py`, `run_benchmark.py`), befo
    - Each finished task is appended to a `.jsonl` file, and re-running skips finished tasks.
    - `eval` refuses to run without `--approved`.
 10. **Planned evaluation tasks:** 17,201 (the Addendum 1 estimate was 20,100). Q4 has 5 configurations, not 6. The block layout is in `run_benchmark.py: eval_blocks()`.
+
+## Addendum 3 — 2026-12-21 (tuning done; budget measured; no evaluation seeds used)
+
+**Tuning.**
+- Seeds 0–99; LASSO used seeds 0–19 (Addendum 2.5). Wall time: 824 s, with 4 workers for the light blocks and 1 worker for LASSO.
+- Hyperparameters are frozen in `results/tuning.json`; raw records are in `results/tuning/*.jsonl`.
+- **Optima at the edge of the grid.** These tuned values sit at an edge of their preregistered grid:
+  - Chebyshev r = 0.9, for every D and M;
+  - stability bound ρ = 0.9, for every M;
+  - finite differences ρ = 0.7, for M ≤ 10⁴;
+  - LASSO classifier α = 3·10⁻⁵, for every M.
+- The grids are **not** widened here, and the evaluation uses the frozen values. Any grid widening needs a new addendum and a fresh tuning run on seeds 0–99. These baselines may therefore be somewhat under-tuned. Results must report this, because it makes the comparisons favour the U-statistic.
+- **LASSO convergence.** scikit-learn reported `ConvergenceWarning`s at the smallest α (max_iter = 5000, tol = 10⁻⁶). They are recorded, not fixed.
+- **M_point.** These are the evaluations at which empirical FWER ≤ 0.05 on seeds 0–99, under the last down-crossing rule: n = 6/10/16 → 329; n = 32/64 → 417; s₂ = 0/1 → 259; s₂ = 6 → 529.
+
+**Budget.** The measurement covered every evaluation configuration on tuning seeds 98–99. Details are in `results/budget.json`.
+
+| Block | Runs | Measured CPU-h | A1.9 CPU-h | Ratio | Peak RSS / process |
+|---|---|---|---|---|---|
+| Q1/Q2 U-statistic | 1,800 | 9.8 | 6.7 | 1.46 | 0.51 GB |
+| Q1/Q2 chosen queries | 1,000 | 6.1 | 7.5 | 0.81 | 0.52 GB |
+| Q3 (U-stat + LASSO) | 2,400 | 2.0 | 3.8 | 0.53 | 1.28 GB |
+| Q4 | 2,500 | 1.8 | 0.7 | 2.52 | 0.09 GB |
+| Q5 certified | 4,500 | 1.4 | 1.3 | 1.11 | 0.67 GB |
+| P5 | 500 | 0.16 | 0.7 | 0.23 | 0.20 GB |
+| Q5 point | 4,000 | 0.15 | 0.9 | 0.17 | 0.13 GB |
+| Pr3 LASSO classifier | 500 | 0.98 | — | — | 1.28 GB |
+| **Total** | **17,201** | **22.4** | **21.5** | **1.04** | |
+
+- **Abort rule:** no block exceeds 3× its estimate, so the benchmark does not abort.
+- Q4 (2.5×) is the closest to the limit. It is also the least precisely measured: 2 repetitions per configuration, run under concurrent load.
+- Certification finished after 2,000–6,000 steps in every measured run, against the ≈ 2·10⁴ assumed in A1.9.
+- **Memory limits parallelism.** LASSO processes peak at about 1.3 GB each, and the other processes at ≤ 0.7 GB. With the currently free RAM (≈ 1.8 GB), the evaluation can safely run only 1 LASSO worker plus 1 light worker, which means about 11–20 h wall time. With ≈ 8 GB free, 6 light workers fit, plus 1 LASSO worker, which means about 4–5 h.
+- The evaluation remains blocked until the tests, `tuning.json` and this budget are reviewed (`run_benchmark.py eval` needs `--approved`).

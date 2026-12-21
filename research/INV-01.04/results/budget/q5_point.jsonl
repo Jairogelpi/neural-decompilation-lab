@@ -1,0 +1,16 @@
+{"grid": [100, 329, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 0, "seed": 98, "time_s": 0.07105269999919983, "peak_rss_mb": 45.62890625}
+{"grid": [100, 329, 1000, 10000, 100000], "error": [false, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 0, "seed": 99, "time_s": 0.11097519999930228, "peak_rss_mb": 45.3828125}
+{"grid": [100, 329, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 1, "seed": 98, "time_s": 0.1205324999991717, "peak_rss_mb": 51.546875}
+{"grid": [100, 329, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 1, "seed": 99, "time_s": 0.0690840000006574, "peak_rss_mb": 51.37890625}
+{"grid": [100, 329, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 2, "seed": 98, "time_s": 0.07748859999992419, "peak_rss_mb": 60.0859375}
+{"grid": [100, 329, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 2, "seed": 99, "time_s": 0.08124189999944065, "peak_rss_mb": 60.23828125}
+{"grid": [100, 417, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 3, "seed": 98, "time_s": 0.09863579999910144, "peak_rss_mb": 83.57421875}
+{"grid": [100, 417, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 3, "seed": 99, "time_s": 0.12633090000053926, "peak_rss_mb": 83.5390625}
+{"grid": [100, 417, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 4, "seed": 98, "time_s": 0.20240599999851838, "peak_rss_mb": 130.24609375}
+{"grid": [100, 417, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 4, "seed": 99, "time_s": 0.28811209999912535, "peak_rss_mb": 130.28515625}
+{"grid": [100, 259, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 5, "seed": 98, "time_s": 0.12933890000022075, "peak_rss_mb": 83.74609375}
+{"grid": [100, 259, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 5, "seed": 99, "time_s": 0.19343109999863373, "peak_rss_mb": 83.546875}
+{"grid": [100, 259, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 6, "seed": 98, "time_s": 0.12563580000096408, "peak_rss_mb": 83.45703125}
+{"grid": [100, 259, 1000, 10000, 100000], "error": [true, true, false, false, false], "evals": 100000, "block": "q5_point", "config": 6, "seed": 99, "time_s": 0.18772730000091542, "peak_rss_mb": 83.59765625}
+{"grid": [100, 529, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 7, "seed": 98, "time_s": 0.1699986000003264, "peak_rss_mb": 83.578125}
+{"grid": [100, 529, 1000, 10000, 100000], "error": [true, false, false, false, false], "evals": 100000, "block": "q5_point", "config": 7, "seed": 99, "time_s": 0.10738579999997455, "peak_rss_mb": 83.51171875}
