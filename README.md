@@ -1,5 +1,7 @@
 # Neural Decompilation Lab
 
+[![tests](https://github.com/Jairogelpi/neural-decompilation-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Jairogelpi/neural-decompilation-lab/actions/workflows/tests.yml)
+
 **From learned intelligence to executable algorithms.**
 
 ## Research question
@@ -26,19 +28,18 @@ Neural Decompilation Lab (NDL) is an independent research initiative exploring t
 
 ## Research progress
 
-| ID | Investigation | Category | Status |
-|----|---------------|----------|--------|
-| [INV-00](research/INV-00/) | Anatomy of a Neural Black Box | Foundations | Completed |
-| INV-01 | Geometry of Learned Knowledge | Foundations | Planned |
-| INV-02 | Symmetries and Identifiability | Foundations | Planned |
-| INV-03 | Mathematics of Causality | Foundations | Planned |
-| INV-04 | Mechanism Evaluation | Foundations | Planned |
+| ID | Investigation | Category | Training | Reproducibility | Original research |
+|----|---------------|----------|----------|-----------------|-------------------|
+| [INV-00](research/INV-00/) | Anatomy of a Neural Black Box | Foundations | Completed | Verified (CI) | None (educational) |
+| INV-01 | Neural Interaction Recovery | Foundations | Planned | — | — |
+
+See [ROADMAP.md](ROADMAP.md).
 
 ## First experiment: INV-00
 
 A neural network with 17 trainable parameters was implemented using NumPy and trained to solve XOR.
 
-Individual neuron ablations produced the following results:
+Individual neuron zero ablations produced the following results ([full results](research/INV-00/RESULTS.md), reproducible with `pytest`):
 
 | Intervention | Classification accuracy |
 |--------------|-------------------------|
@@ -56,7 +57,7 @@ They do **not** demonstrate automatic algorithm extraction.
 
 | ID | Question | Investigation | Status |
 |----|----------|---------------|--------|
-| [NDL-H001](research/INV-00/HYPOTHESIS_NDL-H001.md) | Limits of single-neuron ablation | INV-00 | Design |
+| [NDL-H001](hypotheses/NDL-H001.md) | Adaptive and reliable recovery of neural interactions | INV-01 | Literature audit |
 
 All investigations follow the [research protocol](docs/RESEARCH_PROTOCOL.md).
 
