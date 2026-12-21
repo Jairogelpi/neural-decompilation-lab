@@ -588,3 +588,66 @@ The bootstrap uses B = 2000, resampling whole repetitions (seeds) jointly across
   - ≈ 15 h with 2 light workers.
 - **Pipeline check.** `analyze.py` was run on these 2-seed budget records as a check that it works end to end (CI test `test_analysis_runs_on_budget_records`). With R = 2 its verdicts carry no information. They are not results and are not reported.
 - Evaluation stays blocked until review (`--approved`).
+
+## Addendum 6 — 2026-12-21 (answers review findings A01–A05 on da4e882; no evaluation seeds used)
+
+**A02 — LASSO cost.**
+- The estimate still comes from the full α path, the same call as in tuning (A4.4).
+- Each Q3 LASSO fit is now **also** timed alone at the frozen α (`lasso_single_times`, `lasso_single_est`).
+- Cost comparisons use the selected-α time; the path time is reported too.
+- Measured mean CPU per fit (path vs selected α):
+
+| M | Path | Selected α |
+|---|---|---|
+| 10² | 0.65 s | 0.58 s |
+| 10³ | 0.055 s | 0.034 s |
+| 10⁴ | 0.39 s | 0.39 s |
+| 10⁵ | 5.08 s | 5.08 s |
+
+- The path barely costs more than the single fit, because warm starts make it cheap.
+
+**A04 — oracle-k.**
+- The Monte Carlo top-k support uses k = the true support size. It is renamed `oracle_k_*` and reported as a diagnostic with privileged information, not as discovery.
+- A **non-oracle** rule is added and fixed now: |θ̂_S| > z_{1−α/(2N₂)}·sd/√M, with sd = √mean(v²) and α = 0.05 (Bonferroni, uncertified), as `bonf_*`.
+- LASSO's non-zero set was already non-oracle.
+- No prediction uses support recovery, so Pr1–Pr7 are unchanged.
+
+**A05 — provenance.**
+- The records hash now covers `bench.py`, `run_benchmark.py` and `requirements.txt` (+ `tuning.json`).
+- Every record stores the effective Python/numpy/scipy/scikit-learn versions and the git commit, with a "dirty" flag for tracked changes.
+- `verdicts.json` stores `provenance`, with these fields:
+  - `analysis_hash` of `analyze.py`;
+  - the analysis environment;
+  - the record versions and environments it read.
+- **Note:** in the budget records below, `dirty = true` appears because the flag first counted the untracked result files being written. The flag now ignores untracked files. That fix changes the records hash, so the evaluation will run under a version different from these budget records, with otherwise identical task code.
+- **The tuning records (version 1dc85e3785d8) are not re-run.** Between da4e882 and this addendum the task code of the tuning blocks is unchanged: `t_chosen`, `t_q3_tune`, `t_lasso_cls`, `t_point` and the bench functions they call. The changes are in `t_q3` (evaluation only), the record wrapper, provenance and the hash.
+
+**A01 — budget on 5 seeds.** The measurement re-ran every evaluation configuration on tuning seeds 95–99, with one fresh process per task; it took 1,359 s. Records are in `results/budget/` (version 1174acb44022) and the summary in `results/budget.json`. "Slowest seed" applies, per configuration, the slowest of the 5 seeds.
+
+| Block | Runs | CPU-h (mean) | CPU-h (slowest seed) | A1.9 | Ratio | Ratio (slowest) | Peak RSS |
+|---|---|---|---|---|---|---|---|
+| Q1/Q2 U-statistic | 1,800 | 9.6 | 11.02 | 6.7 | 1.43 | 1.64 | 0.55 GB |
+| Q1/Q2 chosen queries | 1,000 | 6.89 | 7.03 | 7.5 | 0.92 | 0.94 | 0.54 GB |
+| Q3 (U-stat + LASSO path + selected-α fit + OLS) | 2,400 | 5.39 | 5.78 | 3.8 | 1.42 | 1.52 | 1.25 GB |
+| Q4 | 2,500 | 1.25 | 1.33 | 0.7 | 1.78 | 1.89 | 0.11 GB |
+| Q5 certified | 4,500 | 1.82 | 2.08 | 1.3 | 1.4 | 1.6 | 0.69 GB |
+| P5 | 500 | 0.19 | 0.22 | 0.7 | 0.27 | 0.32 | 0.23 GB |
+| Q5 point | 4,500 | 0.26 | 0.3 | 0.9 | 0.29 | 0.33 | 0.16 GB |
+| Pr3 LASSO/OLS classifier | 500 | 1.5 | 1.76 | — | — | — | 1.25 GB |
+| **Total** | **17,701** | **26.91** | **29.51** | **21.5** | **1.25** | **1.37** | |
+
+- **Abort rule:** no block exceeds 3× its estimate, even at the slowest seed. The highest ratio is now Q4 at 1.89×. The 2.45× of Addendum 5 came from 2 seeds measured under heavier concurrent load.
+- **Evaluations:** 8.39·10⁹.
+- These figures are still extrapolations from 5 seeds, not measurements of the full run.
+
+**A03 — wall time, corrected.**
+- Addendum 5's "≈ 6 h" assumed the light and LASSO pools run at the same time, but the runner runs them **one after the other**.
+- **Light / LASSO split:** 20.71 CPU-h light and 6.2 CPU-h LASSO (Q3 LASSO configurations + Pr3).
+
+| Schedule | Wall time | Free RAM needed |
+|---|---|---|
+| 6 light workers, then 1 LASSO worker (as implemented) | 9.65 h | ≈ 5 GB |
+| 2 light workers, then 1 LASSO worker | 16.56 h | ≈ 2 GB |
+| 5 light + 1 LASSO at the same time (not implemented) | 6.2 h | ≈ 6 GB |
+
+- Coordination overhead is not included.

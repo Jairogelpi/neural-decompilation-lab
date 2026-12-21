@@ -1,236 +1,221 @@
 {
  "blocks": {
   "q12_ustat": {
-   "configs": 9,
    "runs": 1800,
+   "seeds": 5,
    "evals": 1800000000,
-   "wall_h": 12.25,
-   "cpu_h": 12.01,
+   "cpu_h": 9.6,
+   "cpu_h_if_slowest_seed": 11.02,
+   "cpu_h_per_seed_range": [
+    8.39,
+    10.99
+   ],
+   "wall_h": 9.77,
    "A1_9_h": 6.7,
-   "ratio_cpu": 1.79,
-   "A1_9_evals": 1600000000,
-   "max_task_wall_s": 177.8,
-   "peak_rss_mb": 528,
-   "blas_threads": [
+   "ratio": 1.43,
+   "ratio_slowest": 1.64,
+   "peak_rss_mb": 560,
+   "blas": [
     1
    ]
   },
   "q12_chosen": {
-   "configs": 5,
    "runs": 1000,
+   "seeds": 5,
    "evals": 5560000000,
-   "wall_h": 7.36,
-   "cpu_h": 7.21,
+   "cpu_h": 6.89,
+   "cpu_h_if_slowest_seed": 7.03,
+   "cpu_h_per_seed_range": [
+    6.87,
+    6.93
+   ],
+   "wall_h": 7.03,
    "A1_9_h": 7.5,
-   "ratio_cpu": 0.96,
-   "A1_9_evals": 3200000000,
-   "max_task_wall_s": 72.3,
-   "peak_rss_mb": 517,
-   "blas_threads": [
+   "ratio": 0.92,
+   "ratio_slowest": 0.94,
+   "peak_rss_mb": 549,
+   "blas": [
     1
    ]
   },
   "q3": {
-   "configs": 12,
    "runs": 2400,
+   "seeds": 5,
    "evals": 240000000,
-   "wall_h": 4.31,
-   "cpu_h": 3.97,
+   "cpu_h": 5.39,
+   "cpu_h_if_slowest_seed": 5.78,
+   "cpu_h_per_seed_range": [
+    5.22,
+    5.65
+   ],
+   "wall_h": 5.72,
    "A1_9_h": 3.8,
-   "ratio_cpu": 1.04,
-   "A1_9_evals": 390000000,
-   "max_task_wall_s": 16.5,
-   "peak_rss_mb": 1279,
-   "blas_threads": [
+   "ratio": 1.42,
+   "ratio_slowest": 1.52,
+   "peak_rss_mb": 1280,
+   "blas": [
     1
    ]
   },
   "q4": {
-   "configs": 5,
    "runs": 2500,
+   "seeds": 5,
    "evals": 278000000,
-   "wall_h": 2.13,
-   "cpu_h": 1.71,
+   "cpu_h": 1.25,
+   "cpu_h_if_slowest_seed": 1.33,
+   "cpu_h_per_seed_range": [
+    1.23,
+    1.27
+   ],
+   "wall_h": 1.49,
    "A1_9_h": 0.7,
-   "ratio_cpu": 2.45,
-   "A1_9_evals": 300000000,
-   "max_task_wall_s": 3.3,
-   "peak_rss_mb": 95,
-   "blas_threads": [
+   "ratio": 1.78,
+   "ratio_slowest": 1.89,
+   "peak_rss_mb": 108,
+   "blas": [
     1
    ]
   },
   "q5_cert": {
-   "configs": 9,
    "runs": 4500,
-   "evals": 13500000,
-   "wall_h": 1.72,
-   "cpu_h": 1.67,
+   "seeds": 5,
+   "evals": 14200000,
+   "cpu_h": 1.82,
+   "cpu_h_if_slowest_seed": 2.08,
+   "cpu_h_per_seed_range": [
+    1.63,
+    1.96
+   ],
+   "wall_h": 1.87,
    "A1_9_h": 1.3,
-   "ratio_cpu": 1.28,
-   "A1_9_evals": 80000000,
-   "max_task_wall_s": 6.2,
-   "peak_rss_mb": 672,
-   "blas_threads": [
+   "ratio": 1.4,
+   "ratio_slowest": 1.6,
+   "peak_rss_mb": 704,
+   "blas": [
     1
    ]
   },
   "p5": {
-   "configs": 1,
    "runs": 500,
-   "evals": 2000000,
-   "wall_h": 0.21,
-   "cpu_h": 0.2,
+   "seeds": 5,
+   "evals": 1800000,
+   "cpu_h": 0.19,
+   "cpu_h_if_slowest_seed": 0.22,
+   "cpu_h_per_seed_range": [
+    0.11,
+    0.22
+   ],
+   "wall_h": 0.2,
    "A1_9_h": 0.7,
-   "ratio_cpu": 0.29,
-   "A1_9_evals": 50000000,
-   "max_task_wall_s": 1.5,
-   "peak_rss_mb": 198,
-   "blas_threads": [
+   "ratio": 0.27,
+   "ratio_slowest": 0.32,
+   "peak_rss_mb": 231,
+   "blas": [
     1
    ]
   },
   "q5_point": {
-   "configs": 9,
    "runs": 4500,
+   "seeds": 5,
    "evals": 450000000,
-   "wall_h": 0.3,
-   "cpu_h": 0.29,
+   "cpu_h": 0.26,
+   "cpu_h_if_slowest_seed": 0.3,
+   "cpu_h_per_seed_range": [
+    0.25,
+    0.28
+   ],
+   "wall_h": 0.27,
    "A1_9_h": 0.9,
-   "ratio_cpu": 0.32,
-   "A1_9_evals": 400000000,
-   "max_task_wall_s": 0.4,
-   "peak_rss_mb": 132,
-   "blas_threads": [
+   "ratio": 0.29,
+   "ratio_slowest": 0.33,
+   "peak_rss_mb": 164,
+   "blas": [
     1
    ]
   },
   "pr3_lasso": {
-   "configs": 1,
    "runs": 500,
+   "seeds": 5,
    "evals": 50000000,
-   "wall_h": 1.98,
-   "cpu_h": 1.82,
+   "cpu_h": 1.5,
+   "cpu_h_if_slowest_seed": 1.76,
+   "cpu_h_per_seed_range": [
+    1.19,
+    1.76
+   ],
+   "wall_h": 1.58,
    "A1_9_h": null,
-   "ratio_cpu": null,
-   "A1_9_evals": null,
-   "max_task_wall_s": 14.9,
+   "ratio": null,
+   "ratio_slowest": null,
    "peak_rss_mb": 1278,
-   "blas_threads": [
+   "blas": [
     1
    ]
   },
   "control": {
-   "configs": 1,
    "runs": 1,
+   "seeds": 1,
    "evals": 0,
-   "wall_h": 0,
    "cpu_h": 0,
+   "cpu_h_if_slowest_seed": 0,
+   "cpu_h_per_seed_range": [
+    0,
+    0
+   ],
+   "wall_h": 0,
    "A1_9_h": null,
-   "ratio_cpu": null,
-   "A1_9_evals": null,
-   "max_task_wall_s": 0.3,
-   "peak_rss_mb": 38,
-   "blas_threads": [
+   "ratio": null,
+   "ratio_slowest": null,
+   "peak_rss_mb": 71,
+   "blas": [
     1
    ]
   }
  },
- "total_wall_h": 30.26,
- "total_cpu_h": 28.88,
- "total_evals": 8390000000,
- "cert": [
-  [
-   0,
-   1033,
-   2000
-  ],
-  [
-   0,
-   1330,
-   2000
-  ],
-  [
-   1,
-   2582,
-   4000
-  ],
-  [
-   1,
-   2444,
-   4000
-  ],
-  [
-   2,
-   1261,
-   2000
-  ],
-  [
-   2,
-   1557,
-   2000
-  ],
-  [
-   3,
-   1918,
-   2000
-  ],
-  [
-   3,
-   2098,
-   4000
-  ],
-  [
-   4,
-   2048,
-   4000
-  ],
-  [
-   5,
-   1282,
-   2000
-  ],
-  [
-   4,
-   2384,
-   4000
-  ],
-  [
-   5,
-   1528,
-   2000
-  ],
-  [
-   6,
-   1621,
-   2000
-  ],
-  [
-   6,
-   1695,
-   2000
-  ],
-  [
-   7,
-   3528,
-   4000
-  ],
-  [
-   7,
-   3702,
-   4000
-  ],
-  [
-   8,
-   2050,
-   4000
-  ],
-  [
-   8,
-   2221,
-   4000
-  ]
+ "totals": {
+  "cpu": 26.91,
+  "cpu_max": 29.51,
+  "wall": 27.92,
+  "evals": 8390000000,
+  "light": 20.71,
+  "lasso": 6.2
+ },
+ "wall_estimates_h": {
+  "sequential_6_light_then_1_lasso": 9.65,
+  "concurrent_5_light_plus_1_lasso": 6.2,
+  "two_light_then_lasso": 16.56
+ },
+ "lasso_cpu_s_path": {
+  "100": 0.651875,
+  "1000": 0.055,
+  "10000": 0.39375,
+  "100000": 5.07875
+ },
+ "lasso_cpu_s_selected": {
+  "100": 0.575,
+  "1000": 0.034375,
+  "10000": 0.39125,
+  "100000": 5.079375
+ },
+ "envs": [
+  {
+   "commit": "7720f0b32cb0589029ea155ca7787efb6c340dd1",
+   "dirty": false,
+   "numpy": "2.5.5",
+   "python": "3.14.10",
+   "scipy": "1.18.1",
+   "sklearn": "1.10.0"
+  },
+  {
+   "commit": "7720f0b32cb0589029ea155ca7787efb6c340dd1",
+   "dirty": true,
+   "numpy": "2.5.5",
+   "python": "3.14.10",
+   "scipy": "1.18.1",
+   "sklearn": "1.10.0"
+  }
  ],
- "method": "Tuning seeds 98 and 99 per evaluation configuration, one fresh process per task (exact per-task peak RSS = PeakWorkingSetSize, includes native NumPy/BLAS/scikit-learn allocations). Hours = R x mean task time per config (wall = perf_counter, cpu = process_time). Light pool 3 workers, LASSO pool 1 worker. Evaluations = requested evaluations (chosen queries: 5 methods x 5 separate budgets).",
- "budget_wall_s": 483
+ "method": "Tuning seeds 95-99 per evaluation configuration (control: 1 run), one fresh process per task (exact per-task peak RSS, PeakWorkingSetSize incl. native allocations). Hours = R x mean task CPU time per config; cpu_h_if_slowest_seed uses the slowest of the 5 seeds per config. Evaluations = requested evaluations.",
+ "budget_wall_s": 1359,
+ "records_version": "1174acb44022"
 }
