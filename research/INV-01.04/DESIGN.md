@@ -651,3 +651,73 @@ The bootstrap uses B = 2000, resampling whole repetitions (seeds) jointly across
 | 5 light + 1 LASSO at the same time (not implemented) | 6.2 h | ≈ 6 GB |
 
 - Coordination overhead is not included.
+
+## Addendum 7 — 2026-12-21 (answers review findings A06–A10 on 9221141; no evaluation seeds used)
+
+This addendum fixes the verdict rules before any evaluation. Where it disagrees with A4.6, **this addendum applies**. Scenarios, seeds, budgets, estimators and tuned values are unchanged.
+
+**A06 — integrity manifest.**
+- `analyze.py` compares the records with the plan generated from `eval_blocks()`: 52 configurations and 17,701 (block, config, seed) keys, all with evaluation seeds.
+- Missing, duplicated, unexpected or unreadable records (non-finite numbers included) stop the analysis **before anything is computed or written**.
+- `--diagnostic` accepts partial data. It writes to `results/diagnostic` by default, blanks every verdict field, and lists the problems found.
+- As a second barrier, Pr1/Pr2 are inconclusive unless all 12 cells exist, and the Pr5 slope needs all 5 values of n (before: at least 3).
+
+**A07 — multiplicity in Pr1 and Pr2.**
+- **Refuting** needs only one of the 12 cells (4 n × 3 primary ε), so it is a union of tests. It now needs a simultaneous interval, at 1 − 0.05/12 per cell. By Bonferroni, the probability of any false refutation is at most 12 · (0.05/12)/2 = 2.5 % per prediction, for any dependence between cells, as far as each bootstrap interval has its nominal level.
+- **Why not Holm:** the rule only asks whether *some* cell rejects. Holm's first step is Bonferroni, so both give the same verdict.
+- **Why not a joint max-t bootstrap:** it needs finite standard errors, and censored replicates are infinite.
+- **Confirming** needs every informative cell at once. That is an intersection-union test: its level is that of a single cell, so the 95 % intervals stay.
+- The family size is always 12, even if cells are censored or uninformative.
+- Q1/Q2 now use B = 10,000 replicates, so that the 0.21 % tail is about 20 replicates (it would be 4 with 2,000).
+- **Same flaw in Pr5, not in the review:** either of its two parts can refute it. Refutations there now use 97.5 % intervals; confirmation needs both parts and keeps 95 %.
+- **Limit:** percentile bootstrap tails this far out are approximate at R = 200. The correction handles multiplicity, not bootstrap error.
+
+**A08 — censoring and infinities.**
+- A censored budget is only known to lie in [M_max, ∞). Each bootstrap replicate is therefore an interval. The lower end of the CI is a quantile of the lower ends, and the upper end a quantile of the upper ends.
+
+| Replicate of log M(A) − log M(B) | Interval |
+|---|---|
+| neither censored | the value itself |
+| only B censored | (−∞, log M(A) − log M_max] |
+| only A censored | [log M_max − log M(B), ∞) |
+| both censored | (−∞, ∞): unidentified |
+
+- **No replicate is dropped.** Before, replicates with both censored were removed (up to 50 % of them), which conditions the bootstrap on the identified ones. Now, if they reach the 2.5 % tail, the interval is (−∞, ∞) and the cell is unclear.
+- Quantiles are order statistics, without interpolation, so ∞ − ∞ never occurs. A tail that B cannot resolve is infinite.
+- The same rule applies to M_ε, to the KM medians, to R_cert and to the Pr5 slope (unknown if any of the 5 medians is censored).
+- The JSON files are strict: infinities are written as "inf", and NaN or Infinity literals are rejected.
+
+**A09 — what R_cert means.** Two statements are kept apart:
+1. **Price relative to the frozen M_point.** This is what Pr5 tests. M_point is a constant by definition, and the verdict claims nothing else.
+2. **Price at equal risk**, meaning that both methods meet FWER ≤ α (not that they attain the same FWER). It may be stated for a configuration only if the thresholded baseline, at M_point and on evaluation seeds, gets the A1.4 verdict **conservative**. The growth statement needs this at all five n. Otherwise only statement 1 is made.
+
+- With R = 500, "conservative" needs at most 15 errors at α = 0.05, and 0 at α = 0.01. M_point was chosen as the last crossing of α, so its true FWER may be close to α. **Statement 2 may well turn out not to be available.** That outcome stands; M_point is not re-tuned.
+- **Uncertainty of M_point.** R_cert and the slope are also reported with M_point resampled over its 100 tuning seeds (`ci_with_m_point_uncertainty`), and statement 2 must quote that interval. It does not enter the Pr5 verdict. The 95 % bootstrap interval of M_point at n = 32 is [329, 529] around 417. It is limited by the tuning grid and by 100 seeds.
+
+**A10 — provenance is validated, not only recorded.** Verdicts need all of these:
+- every record carries the version hash of the current `bench.py`, `run_benchmark.py`, `requirements.txt` **and** `tuning.json`, so another `tuning.json` is refused;
+- one single environment and one commit, with a clean tree;
+- the same numpy, scipy and scikit-learn versions in the records and in the analysis;
+- 1 BLAS thread in every record;
+- `tuning.json` matches the version of its tuning records, and M_point is recomputed from them. A test also regenerates the whole `tuning.json` from its records.
+
+`run_benchmark.py eval` now refuses to start without a clean commit, so that the problem appears before the CPU time is spent. **No commit may be made while the evaluation is interrupted and resumed**, or the records would carry two commits and be refused.
+
+**Version hash and line endings.** The hash used raw bytes, so a Windows (CRLF) and a Linux (LF) checkout of the same commit gave different hashes. It now ignores line endings. This changes the records version. The budget records (1174acb44022) keep theirs and are not re-run: no task function changed.
+
+**LASSO: single fit vs path.** Largest |difference| of the estimate over the 5 LASSO configurations × 5 budget seeds:
+
+| M | Largest difference | Same fit (≤ 10⁻⁶) |
+|---|---|---|
+| 10² | 3.7·10⁻⁴ | **no** |
+| 10³ | 1.3·10⁻⁸ | yes |
+| 10⁴ | 3.2·10⁻⁹ | yes |
+| 10⁵ | 2.5·10⁻¹⁰ | yes |
+
+- **At M = 10² the two fits are not equivalent.** There M < N₂ − 1 = 528, and coordinate descent stops at its tolerance (10⁻⁶) in different places. In three cases tried with tolerance 10⁻⁸, the difference fell below 10⁻¹¹ in two; in the third it stayed at 6·10⁻⁵, with a convergence warning in the single fit.
+- **Consequence:** the selected-α cost is attributed to the path estimate only where the difference is ≤ 10⁻⁶ in every evaluation run (`lasso_cost_attributable`). This corrects Addendum 6 for M = 10². The solver settings are not changed, because the tuning used them.
+- Pr6 uses M = 10⁴ and the path estimate, so it is not affected.
+
+**Clarification of A04.** `bonf_*` uses a normal approximation with a plug-in sd. It has no finite-sample FWER guarantee.
+
+Evaluation stays blocked until review (`--approved`).
