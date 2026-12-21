@@ -21,6 +21,30 @@ Every investigation follows these steps:
 6. **Independent validation**: does the improvement hold on unseen problems?
 7. **Publication**: code, evidence, results and limitations.
 
+## Before implementing any proposal
+
+Every investigation starts from the state of the art as of December 2026 and is revised as new work appears.
+
+| Requirement | Action |
+|-------------|--------|
+| Currency | Review recent publications and earlier foundational work. |
+| Originality | Search for work that already answers our hypothesis. |
+| Source code | Examine relevant public implementations. |
+| Reproducibility | Try to reproduce published results. |
+| Competitiveness | Compare against the best available methods, not only simple baselines. |
+| Efficiency | Measure compute, memory, time and scalability. |
+| Mathematical rigor | Understand the equations and their assumptions before implementing. |
+| Falsifiability | State in advance which results would refute the hypothesis. |
+
+### Discard rule
+
+If a proposal of ours already exists:
+
+- Solved satisfactorily: drop it as an original contribution.
+- Has limitations: investigate how to overcome them.
+- Not reproducible: study why.
+- A newer, more efficient solution exists: adapt our approach.
+
 ## Not a scientific contribution
 
 - An impressive visual interface.
