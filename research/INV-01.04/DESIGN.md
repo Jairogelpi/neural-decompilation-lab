@@ -767,3 +767,9 @@ Evaluation stays blocked until review (`--approved`).
 - The wall time is unknown until the machine is assigned. The 9.65 h of Addendum 6 does not apply.
 
 The notebook's saving and resuming functions were tested locally. The whole notebook has not been run on Colab before the evaluation.
+
+## Addendum 10 — 2026-12-22 (the evaluation runs on Modal; recorded before any evaluation seed is used)
+
+This replaces the Colab plan of Addendum 9, which was never run. Only the scheduling changes. `modal_eval.py` sends the planned (block, config, seed) keys to up to 100 containers. Each one runs `run_benchmark._run` from a clean clone of commit `000a9e8` (records version `118ce6670629`), with one process and one BLAS thread. The approved code is not modified. The cap of 6 workers and the single LASSO worker (A4.8) protected the memory of one machine; here each container has its own. The stop conditions of A4.8 still apply. An interrupted container repeats its tasks with the same seeds.
+
+**Equivalence check** on the 256 budget tasks (tuning seeds 95–99), against the laptop records of Addendum 6 (`results/modal_check/`): all discrete values are identical, and the largest difference in any other recorded value, times and memory aside, is 9.2·10⁻¹⁵. CPU time was 0.27 of the laptop's, so times are descriptive and not comparable with the budget. Expected: about 7.1 core-hours.
