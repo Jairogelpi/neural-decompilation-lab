@@ -721,3 +721,26 @@ This addendum fixes the verdict rules before any evaluation. Where it disagrees 
 **Clarification of A04.** `bonf_*` uses a normal approximation with a plug-in sd. It has no finite-sample FWER guarantee.
 
 Evaluation stays blocked until review (`--approved`).
+
+## Addendum 8 — 2026-12-22 (third review: conditional GO; recorded before any evaluation seed is used)
+
+**Resolution.** The review of b052b41 accepts A01–A10 within their scope (A10 with reservations) and authorises the evaluation, conditional on integration in `main` and passing CI on the final commit. It expressly approves the Pr5 rule of Addendum 7: 97.5 % intervals to refute, 95 % to confirm. It is a methodological approval, not a mathematical certification: Appendix A has not been formally reviewed, and the reviewer has not re-run the tests or reproduced the raw records.
+
+**Accepted limitations** (no code change):
+- **JSON validation.** `parse_constant` rejects NaN and Infinity literals, but a number such as 1e309 is read as infinite and passes. The fields of each record are not checked against a schema.
+- **Tuning integrity.** At run time only M_point is rebuilt from the tuning records. The other hyperparameters are rebuilt by a test, so passing CI is mandatory.
+- **Bootstrap calibration.** More replicates reduce Monte Carlo error, not the approximation error of extreme percentile intervals. Nominal coverage is not guaranteed.
+
+**Frozen for the run.**
+
+| Item | Value |
+|---|---|
+| Records version (code + requirements + tuning.json) | `118ce6670629` |
+| Analysis hash (`analyze.py`) | `6463b8f082e0` |
+| SHA-256 of `tuning.json` (LF, first 12) | `22a38def58f9` |
+| Environment | Python 3.14.10, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0; Windows 11, i7-1365U, 16 GB |
+| Commit | the one that contains this addendum; every record stores it |
+| Planned records | 17,701 in 52 configurations, evaluation seeds only |
+| Budget | 26.91 CPU-h (29.51 at the slowest seed), 8.39·10⁹ evaluations, ≈ 9.65 h with 6 light workers and then 1 LASSO worker |
+
+**During the run** there are no changes to code, seeds, hyperparameters or criteria, and no commits. The stop conditions are those of A4.8 (process peak above 2 GB, more than 1 BLAS thread). The final analysis runs only if the manifest confirms the 17,701 records. All results are published, including refuted, inconclusive and censored ones.
