@@ -52,6 +52,14 @@ These results illustrate the distinction between **functional equivalence** and 
 
 They do **not** demonstrate automatic algorithm extraction.
 
+## Hypotheses
+
+| ID | Question | Investigation | Status |
+|----|----------|---------------|--------|
+| [NDL-H001](research/INV-00/HYPOTHESIS_NDL-H001.md) | Limits of single-neuron ablation | INV-00 | Design |
+
+All investigations follow the [research protocol](docs/RESEARCH_PROTOCOL.md).
+
 ## Scientific principles
 
 - Reproducible experiments.
