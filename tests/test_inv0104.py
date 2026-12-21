@@ -327,6 +327,7 @@ def test_tuning_ties_go_to_largest_alpha():
     sc = {a: 0.0 for a in rb.LASSO_ALPHAS}
     assert rb.argmin_first(sc, sorted(rb.LASSO_ALPHAS, reverse=True)) == max(rb.LASSO_ALPHAS)
     assert rb.argmin_first({0.1: 2.0, 0.3: 1.0, 0.5: 1.0}, [0.1, 0.3, 0.5]) == 0.3
+    assert rb.argmin_first({4: -3.0, 6: -5.0, 8: -4.0}, [4, 6, 8]) == 6          # negative scores (log RMSE)
 
 
 def test_worker_admission_and_cap():
