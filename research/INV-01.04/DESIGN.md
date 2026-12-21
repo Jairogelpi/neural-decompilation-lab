@@ -417,3 +417,125 @@ These choices are made while implementing (`bench.py`, `run_benchmark.py`), befo
 - Certification finished after 2,000–6,000 steps in every measured run, against the ≈ 2·10⁴ assumed in A1.9.
 - **Memory limits parallelism.** LASSO processes peak at about 1.3 GB each, and the other processes at ≤ 0.7 GB. With the currently free RAM (≈ 1.8 GB), the evaluation can safely run only 1 LASSO worker plus 1 light worker, which means about 11–20 h wall time. With ≈ 8 GB free, 6 light workers fit, plus 1 LASSO worker, which means about 4–5 h.
 - The evaluation remains blocked until the tests, `tuning.json` and this budget are reviewed (`run_benchmark.py eval` needs `--approved`).
+
+## Addendum 4 — 2026-12-21 (answers the pre-evaluation audit of 88a6927; fixed before re-tuning)
+
+The audit found the mathematics correct, but blocked evaluation for five reasons:
+- paired comparisons were not implemented as A1.7 requires;
+- the price of certification included chunking overhead;
+- no trivial comparator existed;
+- the budget in evaluations was under-reported;
+- memory safety was insufficient.
+
+Everything below is fixed **before** re-running tuning. The tuning records of Addendum 3 are superseded: the random streams changed and the grids were widened. No evaluation seed has been used.
+
+### A4.1 Shared streams and chunk-invariant masks (A1.7)
+
+- **Chunk-invariant masks.** Masks are built from one raw 64-bit draw per 64 components (`random_raw`, then `unpackbits`). The sequence does not depend on how calls are chunked. This is tested at n = 6, 10, 16, 64 and 100. The old `integers(..., int8)` sequence did depend on chunking for n = 6 and 10.
+- **Random-sample methods share masks.** These methods are the U-statistic, the certified CS, thresholded Monte Carlo, LASSO/OLS and the Q4 batches. They use **one mask stream per (function, n, seed)**, keyed by the planted function and not by the block or method. Every random-sample method on the same function therefore sees the same masks, as nested prefixes.
+  - Example: the Q5 certified run and the M_point run at n = 32 share masks.
+  - The α = 0.01 certified configuration shares the masks of α = 0.05.
+  - The Q4 bounds at α = 0.05 and α = 0.01 come from the same masks.
+- **Chosen-query methods do not share observations with random-sample methods.** These are finite differences, Chebyshev and the stability bound. Their pairs (x, y) depend on the node ρ, and the node depends on the method and on the tuned value at each budget.
+  - Each (method family, budget) has its own stream.
+  - Within a stream, every node has two child streams: base masks and flips. The pairs therefore do not depend on chunking.
+  - Tuning values of one family share the stream (common random numbers across ρ or r).
+  - All methods share the planted function, so every comparison is still paired by function and seed.
+
+### A4.2 Price of certification: exact vs executed (Q5, Pr5)
+
+Two quantities are recorded per run:
+- **M_cert_exact:** the first step at which every target coefficient is labelled, max_S t_S;
+- **M_cert_executed:** the evaluations consumed. Completion is checked once per chunk of 2,000, so executed − exact < 2,000.
+
+R_cert = KM-median(M_cert_exact) / M_point is the **primary** measure (the price of the mathematics). The executed version is always reported next to it. In P5, threshold coefficients are observed until the target set is certified (or 10⁵), not necessarily for 10⁵ evaluations.
+
+### A4.3 Negative control: the zero estimator
+
+- Ê_{>2} ≡ 0 costs no evaluations, and its RMSE is √mean(E²) (0.006 in P2/P3).
+- It is reported in every Q1/Q2 cell.
+- An ε is **informative** for a cell only if the zero estimator's RMSE is above ε. In P2 this holds for 0.005, 0.002 and 0.001, but not for 0.03 or 0.01.
+- All preregistered ε are kept. Verdicts that need a method to be *better* only count informative cells (A4.6).
+
+### A4.4 LASSO and OLS
+
+- **Centring.** Both the features and the response are centred. The intercept is v̄ − Φ̄·θ̂. This is tested on a biased sample.
+- **Same call in tuning and evaluation.** Both fit the full α path, and evaluation selects the frozen α from it.
+- **Iterations.** max_iter = 20,000 and tol = 10⁻⁶.
+- **Diagnostics.** ConvergenceWarnings and iterations are recorded per fit.
+- **Ties.** Ties in the tuning score go to the **largest α** (the most regularised). This matters because in Addendum 3 every α had zero wrong labels, and the old code took the first value, 3·10⁻⁵.
+- **OLS** is added as a reference by chunked normal equations (memory O(N₂²)), in the Q3 LASSO configurations and the Pr3 cell, only when M ≥ N₂. It is descriptive, and no prediction uses it.
+- **If LASSO performs well enough that Pr3 is inconclusive or refuted, that result stands.** Scenarios are not changed afterwards.
+
+### A4.5 Grids widened (edge optima of Addendum 3)
+
+- Finite differences ρ: {0.1, 0.2, 0.3, 0.5, 0.7, **0.8, 0.9**}.
+- Chebyshev r: {0.5, 0.7, 0.9, **0.95, 1.0**}.
+- Bound ρ: {0.3, 0.5, 0.7, 0.9, **0.95, 0.99**}.
+- LASSO α: {**10⁻⁵**, 3·10⁻⁵, 10⁻⁴, 3·10⁻⁴, 10⁻³, 3·10⁻³, **10⁻²**}.
+- **Chebyshev D** is now tuned as §6 asks. It is the D with the smallest mean over budgets of log RMSE, each at its tuned r, and it is the D used by Pr2.
+- **M_point** is also tuned for α = 0.01 at n = 32 (FWER ≤ 0.01), so that the α = 0.01 certified configuration is compared at the same risk. That configuration is added to Q5-point.
+- Tuning re-runs on seeds 0–99 (LASSO: 0–19).
+- Values still at an edge are listed in `tuning.json:edge_optima` and reported as such. Further widening would need another addendum.
+
+### A4.6 Analysis program and verdict rules, frozen now (`analyze.py`)
+
+`analyze.py` writes the results files:
+- `q1.json`, which covers Q1 and Q2: all n;
+- `q3.json`, `q4.json`, `q5.json` and `control.json`;
+- `verdicts.json`.
+
+The bootstrap uses B = 2000, resampling whole repetitions (seeds) jointly across paired methods, with seed 20261221. The rules:
+
+- **Pr1.**
+  - Cells: n ∈ {6, 32, 256, 1000} (P2) × primary ε.
+  - Each cell uses the paired-bootstrap CI of log₁₀ M_ε(U) − log₁₀ M_ε(FD), where censored = ∞, and cells with both curves censored are uninformative.
+  - **Refuted** if FD is significantly cheaper in any cell.
+  - **Confirmed** if no cell refutes and U is significantly cheaper in every *informative* cell.
+  - Otherwise **inconclusive**.
+  - Descriptive part: c_U and c'_U are fitted on n ≤ 16 (uncensored M_ε above the first budget, relative non-negative least squares). Observed/predicted ratios are reported for n > 16.
+- **Pr2.** The same rule with Chebyshev at the tuned D in place of U. The A1.7 "beats" rule (RMSE at equal M, two consecutive budgets) is reported for U vs FD, Cheb vs FD and U vs Cheb.
+- **Pr3.**
+  - Certified cells: the 9 Q5 configurations plus P5 (C = 10). The FWER counts every wrong label, threshold coefficients included.
+  - LASSO cells: M ∈ {10³, 10⁴, 10⁵} (C = 3).
+  - Verdicts follow A1.4.
+  - **Refuted** if any certified cell shows violation; **confirmed** if none does and at least one LASSO cell does; else **inconclusive**.
+  - Results are reported as conditional on Appendix A. "No violation detected" is never reported as proof of coverage.
+- **Pr4.** The decided fraction is the share of P5 runs in which any threshold coefficient got a label. **Confirmed** if its Wilson-95 upper bound is < α; **refuted** if its lower bound is > α; else **inconclusive**.
+- **Pr5.**
+  - **Centre:** the bootstrap CI of R_cert (exact) at n = 32. Confirmed if it lies within [1.5, 10]; refuted if it lies entirely outside; else inconclusive.
+  - **Growth:** the slope of log R_cert on log log N₂ over n ∈ {6, 10, 16, 32, 64}. Confirmed if its CI is < 1; refuted if its CI is > 1.
+  - **Overall:** refuted if either part is refuted; confirmed if both are confirmed; else inconclusive.
+- **Pr6.**
+  - stat = |r_U − 1| − |r_LASSO − 1| at M = 10⁴, where r = RMSE(s₂ = 30)/RMSE(s₂ = 1).
+  - **Confirmed** if its paired CI is < 0; **refuted** if it is > 0; else **inconclusive**.
+- **Pr7.**
+  - **Confirmed** if both additive logit spectra have energy above order 1 of at most 10⁻¹², and the sigmoid probability spectrum has more.
+  - **Refuted** otherwise.
+- **Q4 sizes** (presence at E = 0; relevance at E = η and at 0.0015) get A1.4 verdicts with C = the number of size cells. Power is descriptive.
+
+### A4.7 Records, timing and resume
+
+- **Every record contains:**
+  - truth, ℓ₁, energy per level and generator metadata;
+  - evaluations and unique masks;
+  - wall **and** CPU time, per method and per budget (cumulative for nested curves);
+  - the peak RSS of the process and the effective number of BLAS threads.
+- **Peak RSS** is the Windows PeakWorkingSetSize or Linux ru_maxrss. It is a per-process peak, so it is exact per task only in the `budget` phase, which uses one fresh process per task.
+- **Version hash.** Records carry the hash of `bench.py` + `run_benchmark.py` (+ `tuning.json` when used). A results folder holding records of another version is refused, so versions never mix.
+
+### A4.8 Execution safety
+
+- **Workers:** at most 6, enforced in code (the default is min(6, CPUs − 2)).
+- **Admission by free RAM:** workers × measured peak plus a 512 MB margin must fit in the free RAM. The measured peaks are 750 MB light and 1,400 MB LASSO.
+- **LASSO tasks** run in a separate single-worker pool, after the light pool.
+- **Stop conditions:** the run stops if a process peak exceeds 2 GB or if a worker reports more than 1 BLAS thread.
+- **BLAS threads** are forced through environment variables (overriding previous values) and `threadpoolctl`.
+
+### A4.9 Deferred, and corrections to the text
+
+- **FDR (stopped e-BH)** is **deferred** to a later investigation. It is not implemented in INV-01.04, and the primary rate stays FWER.
+- **Stability bound.** The population inequality E_{>2} ≤ (E[v²] − Stab_ρ)/(1 − ρ³) holds. Its Monte Carlo plug-in is a noisy estimate and can fall below E_{>2}. The fraction of runs where it does is reported, and it is never called a guaranteed bound.
+- **Budget in evaluations.** One chosen-query task runs 5 methods × 5 separate budgets. The projected total is therefore ≈ 8.6·10⁹ evaluations, not 6.0·10⁹ (+44 %). The new budget measurement (Addendum 5) reports evaluations per block.
+- **Correction to §1/§3 and Addendum 2.4: the ℓ₁ bound.** max|v| ≤ ℓ₁ always holds for any Walsh expansion, by the triangle inequality. Independent supports only make it attainable (equality). For OR on k = 3, ℓ₁ = 1.75 is a valid but loose bound, since max|v| = 1. P4 stays control-only, analysed from its exact table.
+- **Correction to §3 (P4).** AND is Möbius-sparse (1 non-zero coefficient). **OR is not**: it has 2ᵏ − 1 non-zero Möbius coefficients (7 for k = 3, as `gate_sparsity` shows). Both are Walsh-dense.

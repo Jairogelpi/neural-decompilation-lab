@@ -199,8 +199,8 @@ def test_ols_recovers_planted_low_order_without_tail():
 
 def test_lasso_path_shapes_and_dense_cap():
     X = b.masks(b.rng_for(541, 1), 400, 8); f = b.mode_e(8, b.rng_for(541, 2))
-    path = b.lasso_fit(X, f(X), [1e-3, 1e-4])
-    assert len(path) == 2 and path[0][2].shape == (b.n2(8) - 1,)
+    path, diag = b.lasso_fit(X, f(X), [1e-3, 1e-4])
+    assert len(path) == 2 and path[0][2].shape == (b.n2(8) - 1,) and "convergence_warnings" in diag
     assert b.dense_design_ok(10 ** 5, 32) and not b.dense_design_ok(10 ** 6, 32) and not b.dense_design_ok(10 ** 3, 1000)
 
 
@@ -244,8 +244,8 @@ def test_control_ladder_additive_logits():
 def test_seed_ranges_disjoint_and_tuning_tasks_use_tuning_seeds():
     assert max(b.TUNING_SEEDS) < 500 and b.EVAL_SEED_START >= 1000
     tasks = rb.make_tasks(rb.tuning_blocks(), lambda R: range(R), None)
-    assert all(t[4] in b.TUNING_SEEDS for t in tasks)
-    assert all(R <= 500 for _, _, R, _ in rb.eval_blocks().values())
+    assert all(t[3] in b.TUNING_SEEDS for t in tasks)
+    assert all(R <= 500 for _, R, _ in rb.eval_blocks().values())
 
 
 def test_eval_refused_without_approval():
@@ -254,8 +254,114 @@ def test_eval_refused_without_approval():
 
 
 def test_every_eval_config_is_feasible():
-    for name, (_, _, _, cfgs) in rb.eval_blocks().items():
+    for name, (_, _, cfgs) in rb.eval_blocks().items():
         for cfg in cfgs:
             if "mech" in cfg:
                 f = rb.func_for(500, cfg["mech"], cfg["n"])
                 assert f.bound <= 1, (name, cfg)
+
+
+
+# ---------------------------------------------------------------- Addendum 4: streams, pairing, timing, safety
+
+@pytest.mark.parametrize("n", [6, 10, 16, 64, 100])
+def test_masks_do_not_depend_on_chunking(n):
+    A = b.masks(b.rng_for(560, n), 1000, n)
+    r = b.rng_for(560, n)
+    C = np.vstack([b.masks(r, 329, n), b.masks(r, 671, n)])
+    assert np.array_equal(A, C) and abs(A.mean() - 0.5) < 0.03
+
+
+def test_chosen_queries_do_not_depend_on_chunking(monkeypatch):
+    f = b.mode_e(10, b.rng_for(561, 1))
+    e1, _ = b.chosen_query_tail(f, 10, [-0.3, 0, 0.3], 3000, b.rng_for(561, 2))
+    monkeypatch.setattr(b, "chunk_size", lambda n: 97)
+    e2, _ = b.chosen_query_tail(f, 10, [-0.3, 0, 0.3], 3000, b.rng_for(561, 2))
+    assert math.isclose(e1, e2, rel_tol=1e-12, abs_tol=1e-15)       # same pairs; only summation order differs
+
+
+def test_random_sample_methods_share_masks():
+    blocks = rb.eval_blocks()
+    cert = blocks["q5_cert"][2][3]; point = blocks["q5_point"][2][3]; lasso = blocks["pr3_lasso"][2][0]
+    a01 = blocks["q5_cert"][2][-1]
+    streams = [b.masks(rb.mask_stream(562, c["mech"], 32), 50, 32) for c in (cert, point, lasso, a01)]
+    assert all(np.array_equal(streams[0], s) for s in streams[1:])
+    ust = blocks["q12_ustat"][2][3]; q3c = blocks["q3"][2][2]; q4c = blocks["q4"][2][3]
+    s2 = [b.masks(rb.mask_stream(562, c["mech"], 32), 50, 32) for c in (ust, q3c, q4c)]
+    assert all(np.array_equal(s2[0], s) for s in s2[1:])
+    assert not np.array_equal(streams[0], s2[0])            # different functions → different streams
+
+
+def test_cert_exact_and_executed_times():
+    f = b.mode_a(10, b.rng_for(563, 1))
+    cert, th, target = b.certify(f, 10, 0.05, 100_000, b.rng_for(563, 2), f.low_order(), chunk=2000)
+    exact, executed = b.cert_times(cert, target)
+    assert exact == cert.when[target].max() and exact <= executed and executed % 2000 == 0
+    assert executed - exact < 2000
+    small, _, tg = b.certify(f, 10, 0.05, 40, b.rng_for(563, 2), f.low_order(), chunk=20)
+    assert b.cert_times(small, tg) == (None, 40)
+
+
+def test_lasso_intercept_with_uncentred_features():
+    rng = b.rng_for(564, 1)
+    X = (rng.random((4000, 6)) < 0.8).astype(np.int8)       # biased sample: features far from mean 0
+    v = 0.3 + 0.2 * (1 - 2.0 * X[:, 0])
+    (alpha, icpt, coefs), = b.lasso_fit(X, v, [1e-7])[0]
+    assert abs(icpt - 0.3) < 1e-3 and abs(coefs[0] - 0.2) < 1e-3
+
+
+def test_ols_chunked_equals_lstsq():
+    X = b.masks(b.rng_for(565, 1), 900, 7); v = b.mode_e(7, b.rng_for(565, 2))(X) + 0.01 * b.rng_for(565, 3).normal(size=900)
+    i1, c1 = b.ols_fit(X, v, chunk=128)
+    Phi = np.hstack([np.ones((900, 1)), b.design(X)])
+    beta = np.linalg.lstsq(Phi, v, rcond=None)[0]
+    assert math.isclose(i1, beta[0], abs_tol=1e-10) and np.allclose(c1, beta[1:], atol=1e-10)
+
+
+def test_m_eps_with_zero_rmse():
+    m, c = b.m_eps([100, 1000, 10000], [0.1, 0.02, 0.0], 0.01)
+    assert not c and 1000 < m < 10000 and math.isfinite(m)
+
+
+def test_tuning_ties_go_to_largest_alpha():
+    sc = {a: 0.0 for a in rb.LASSO_ALPHAS}
+    assert rb.argmin_first(sc, sorted(rb.LASSO_ALPHAS, reverse=True)) == max(rb.LASSO_ALPHAS)
+    assert rb.argmin_first({0.1: 2.0, 0.3: 1.0, 0.5: 1.0}, [0.1, 0.3, 0.5]) == 0.3
+
+
+def test_worker_admission_and_cap():
+    assert rb.admitted_workers(10, 750, avail=100_000) == rb.MAX_WORKERS
+    assert rb.admitted_workers(6, 750, avail=1800) == 1
+    assert rb.admitted_workers(6, 1400, avail=1800) == 0
+    r = subprocess.run([sys.executable, str(D / "run_benchmark.py"), "tune", "--workers", "7"], capture_output=True, text=True)
+    assert r.returncode != 0 and "capped" in r.stderr + r.stdout
+
+
+def test_resume_refuses_mixed_versions(tmp_path):
+    (tmp_path / "x.jsonl").write_text(json.dumps(dict(block="x", config=0, seed=0, version="old")) + "\n")
+    task = ("x", 0, {}, 0, None, "t_control", "new")
+    with pytest.raises(SystemExit, match="version"):
+        rb.run_tasks([task], tmp_path, 1)
+
+
+def test_task_records_carry_metadata_and_timing():
+    cfg = dict(rb.eval_blocks()["q3"][2][0]); cfg["budgets"] = [100, 1000]
+    tun = {"lasso_alpha_E": {"100": 1e-3, "1000": 1e-3}}
+    rec = rb.t_q3(cfg, 566, tun)
+    for k in ("truth", "l1", "levels", "meta", "unique", "evals", "times", "lasso_diag", "ols_est"):
+        assert k in rec
+    assert "1000" in rec["ols_est"] and "100" not in rec["ols_est"]       # OLS only when M ≥ N₂
+    assert set(rec["times"][0]) == {"wall_s", "cpu_s"}
+
+
+def test_analysis_runs_on_budget_records(tmp_path):
+    src = D / "results" / "budget"
+    if not (src / "q5_cert.jsonl").exists():
+        pytest.skip("no budget records")
+    spec2 = importlib.util.spec_from_file_location("analyze", D / "analyze.py")
+    an = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(an)
+    v = an.main(["--src", str(src), "--out", str(tmp_path), "--tuning", str(D / "results" / "tuning.json")])
+    assert {f"Pr{i}" for i in range(1, 8)} <= set(v)
+    assert all(v[f"Pr{i}"]["verdict"] in ("confirmed", "refuted", "inconclusive") for i in range(1, 8))
+    for name in ("q1.json", "q3.json", "q4.json", "q5.json", "control.json", "verdicts.json"):
+        assert (tmp_path / name).exists()
