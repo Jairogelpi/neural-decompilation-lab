@@ -344,3 +344,42 @@ The unit costs were measured on this machine with random data, not with benchmar
 - **Peak memory:** below 2 GB per worker by construction. The largest single object is the 10⁵ × 1000 chunk as float32 (0.4 GB).
 - **Largest uncertainty:** the number of steps Q5 needs to finish. If it is 10× larger, Q5 costs about 13 CPU hours.
 - **Abort rule:** if the tuning phase shows that any block will exceed 3× its estimate, the benchmark stops and its budget is revised in a new dated addendum before evaluation seeds are used.
+
+## Addendum 2 — 2026-12-21 (implementation decisions, fixed before tuning)
+
+These choices are made while implementing (`bench.py`, `run_benchmark.py`), before any tuning or evaluation run. They do not change the questions, predictions or decision rules.
+
+1. **Crossing rule for M_ε (A1.6 a).**
+   - M_ε is the budget at which the aggregate RMSE curve falls below ε **and stays below** at every larger budget: the last down-crossing.
+   - It is interpolated log–log on that segment.
+   - If RMSE(M_max) > ε, the curve is censored at M_max. If the curve is already below ε at the smallest budget, that budget is reported.
+   - This rule decides multiple crossings of non-monotone curves.
+2. **Mechanisms for Q1/Q2.**
+   - P2 is used at every n.
+   - P3 is run only at n = 32, because it is infeasible at n = 6: only 22 sets of order 4–6 exist, and 50 are needed.
+3. **Q3 support recovery.**
+   - Monte Carlo: the top-(s₁ + s₂) coefficients by |θ̂_S|, computed from the same masks as the U-statistic.
+   - LASSO: its nonzero set.
+   - Both are scored by precision and recall against the planted order-1/2 support.
+4. **P4 (wide gates).**
+   - The Walsh ℓ₁ of OR on k = 3 is 1.75 > 1, while |v| ≤ 1 because the gate is Boolean. The ℓ₁ certificate needs independent supports and does not apply here.
+   - P4 is therefore analysed only from its exact table (control): numbers of nonzero Walsh and Möbius coefficients. It is never sampled.
+5. **Tuning grids and selection rules** (tuning seeds only).
+   - Finite differences: ρ ∈ {0.1, 0.2, 0.3, 0.5, 0.7}.
+   - Chebyshev: r ∈ {0.5, 0.7, 0.9} for each D.
+   - Stability bound: ρ ∈ {0.3, 0.5, 0.7, 0.9}.
+   - For each budget M, the estimators use the argmin of aggregate RMSE, and the bound uses the smallest mean value.
+   - LASSO: α ∈ {3·10⁻⁵, 10⁻⁴, 3·10⁻⁴, 10⁻³, 3·10⁻³}. It uses tuning seeds 0–19 only (cost). α_E minimises RMSE of Ê_{>2}; α_cls minimises the mean number of wrong δ-labels.
+   - M_point: the last down-crossing of empirical FWER ≤ α on a 30-point log grid from 10² to 10⁵, over seeds 0–99. If FWER never falls below α, it is censored and reported as none.
+6. **Random streams.**
+   - `SeedSequence(entropy = seed, spawn_key = (block, config, …))`.
+   - The planted function is keyed by seed and configuration only, so every method of one repetition sees the same function.
+   - Tests use seeds 500–999, disjoint from tuning (0–99) and evaluation (≥ 1000).
+7. **LASSO intercept.** The response is centred at its sample mean. The ±1 features have mean ≈ 0, so the intercept equals the sample mean up to O(1/√M).
+8. **α as a factor in Q5:** one extra certified configuration at n = 32 with α = 0.01. Q4 is run at α ∈ {0.05, 0.01}.
+9. **Engineering.**
+   - One BLAS thread per process; mask chunks capped at 128 MB of float64 signs.
+   - Unique masks are counted by `np.packbits` and `np.unique`.
+   - Each finished task is appended to a `.jsonl` file, and re-running skips finished tasks.
+   - `eval` refuses to run without `--approved`.
+10. **Planned evaluation tasks:** 17,201 (the Addendum 1 estimate was 20,100). Q4 has 5 configurations, not 6. The block layout is in `run_benchmark.py: eval_blocks()`.
