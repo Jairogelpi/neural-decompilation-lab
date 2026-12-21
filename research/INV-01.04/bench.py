@@ -126,11 +126,16 @@ def mode_a(n, rng, s2=3, s1=4, s3=2, e3=0.006, amp=0.08, n_threshold=0):
 
 
 def masks(rng, m, n):
-    return rng.integers(0, 2, (m, n), dtype=np.int8)
+    """Uniform masks, one raw 64-bit draw per 64 components: the sequence does not depend on chunking."""
+    w = (n + 63) // 64
+    raw = rng.bit_generator.random_raw(m * w).astype("<u8")
+    bits = np.unpackbits(raw.view(np.uint8), bitorder="little").reshape(m, w * 64)
+    return bits[:, :n].astype(np.int8)
 
 
 def correlated(rng, X, rho):
-    """Each bit flipped independently with probability (1 − ρ)/2."""
+    """Each bit flipped independently with probability (1 − ρ)/2 (one float draw per bit: chunk-invariant
+    as long as rng is used only for flips)."""
     return X ^ (rng.random(X.shape) < (1 - rho) / 2).astype(np.int8)
 
 
@@ -216,12 +221,16 @@ def ustat_curve(f, n, budgets, rng):
 # ---------------------------------------------------------------- chosen-query estimators
 
 def stab_sums(f, n, rho, pairs, rng):
-    """(Σ f(x)f(y), Σ f(x)² + f(y)², pairs) over ρ-correlated pairs (2 evaluations each)."""
+    """(Σ f(x)f(y), Σ f(x)² + f(y)², pairs) over ρ-correlated pairs (2 evaluations each).
+
+    Base masks and flips come from two child streams, so the pairs do not depend on chunking.
+    """
+    rx, rf = rng.spawn(2)
     sxy = sq = 0.0
     cs, done = chunk_size(n), 0
     while done < pairs:
         c = min(cs, pairs - done)
-        X = masks(rng, c, n); Y = correlated(rng, X, rho)
+        X = masks(rx, c, n); Y = correlated(rf, X, rho)
         fx, fy = f(X), f(Y)
         sxy += float(fx @ fy); sq += float(fx @ fx + fy @ fy); done += c
     return sxy, sq, pairs
@@ -245,14 +254,18 @@ def chosen_query_tail(f, n, nodes, M, rng):
     """Spread M evaluations over the nodes (M / (2·len) pairs each); E[v²] from the same evaluations."""
     pairs = max(1, M // (2 * len(nodes)))
     g, sq = [], 0.0
-    for r in nodes:
-        sxy, s2, p = stab_sums(f, n, float(r), pairs, rng)
+    for r, rr in zip(nodes, rng.spawn(len(nodes))):
+        sxy, s2, p = stab_sums(f, n, float(r), pairs, rr)
         g.append(sxy / p); sq += s2
     ev2 = sq / (2 * pairs * len(nodes))
     return poly_tail(np.asarray(nodes, float), g, ev2), 2 * pairs * len(nodes)
 
 
 def stability_bound(f, n, rho, M, rng):
+    """Plug-in estimate of the population bound E_{>2} ≤ (E[v²] − Stab_ρ)/(1 − ρ³) (ρ > 0).
+
+    The population inequality holds; this noisy estimate of its right-hand side can fall below E_{>2}.
+    """
     pairs = max(1, M // 2)
     sxy, sq, p = stab_sums(f, n, rho, pairs, rng)
     return (sq / (2 * p) - sxy / p) / (1 - rho ** 3), 2 * pairs
@@ -271,19 +284,40 @@ def dense_design_ok(M, n, cap_bytes=2 * 1024 ** 3):
     return M * (n2(n) - 1) * 8 <= cap_bytes
 
 
+LASSO_MAX_ITER, LASSO_TOL = 20_000, 1e-6
+
+
 def lasso_fit(X, v, alphas):
-    """LASSO path (coordinate descent). Returns [(alpha, intercept, coefs)]."""
+    """LASSO path over the whole grid (same call in tuning and evaluation), centred features and response.
+
+    Returns ([(alpha, intercept, coefs)], diagnostics). intercept = v̄ − Φ̄·coefs.
+    diagnostics: number of ConvergenceWarnings and iterations per alpha.
+    """
+    import warnings
+    from sklearn.exceptions import ConvergenceWarning
     from sklearn.linear_model import lasso_path
     Phi = design(X)
-    mu = v.mean()
-    alphas_out, coefs, _ = lasso_path(Phi, v - mu, alphas=np.sort(alphas)[::-1], max_iter=5000, tol=1e-6)
-    # features are ±1 with mean ≈ 0, so the intercept is the sample mean up to O(1/√m)
-    return [(float(a), float(mu), coefs[:, k]) for k, a in enumerate(alphas_out)]
+    pm, mu = Phi.mean(0), float(v.mean())
+    Phi -= pm
+    a_sorted = np.sort(np.asarray(alphas, float))[::-1]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        alphas_out, coefs, _, n_iter = lasso_path(Phi, v - mu, alphas=a_sorted, max_iter=LASSO_MAX_ITER,
+                                                  tol=LASSO_TOL, return_n_iter=True)
+    fits = [(float(a), float(mu - pm @ coefs[:, k]), coefs[:, k]) for k, a in enumerate(alphas_out)]
+    diag = dict(convergence_warnings=sum(issubclass(w.category, ConvergenceWarning) for w in caught),
+                n_iter={f"{a:g}": int(i) for a, i in zip(alphas_out, n_iter)})
+    return fits, diag
 
 
-def ols_fit(X, v):
-    Phi = np.hstack([np.ones((len(v), 1)), design(X)])
-    beta, *_ = np.linalg.lstsq(Phi, v, rcond=None)
+def ols_fit(X, v, chunk=20_000):
+    """OLS on [1, order ≤ 2 Walsh features] by chunked normal equations (memory O(N₂²))."""
+    p = n2(X.shape[1])
+    A, rhs = np.zeros((p, p)), np.zeros(p)
+    for k in range(0, len(v), chunk):
+        Phi = np.hstack([np.ones((len(v[k:k + chunk]), 1)), design(X[k:k + chunk])])
+        A += Phi.T @ Phi; rhs += Phi.T @ v[k:k + chunk]
+    beta = np.linalg.solve(A, rhs)
     return float(beta[0]), beta[1:]
 
 
@@ -394,7 +428,11 @@ def _pair_index(n, a, b):
 
 
 def certify(f, n, alpha, M_max, rng, low, gap=0.03, chunk=2000):
-    """Run the certified decision until every target coefficient is labelled or M_max evaluations."""
+    """Run the certified decision until every target coefficient is labelled or M_max evaluations.
+
+    Completion is checked once per chunk, so cert.t (evaluations executed) can exceed the exact completion
+    instant max(cert.when[target]); both are reported (cert_times).
+    """
     cert = TwoPointCert(n, alpha)
     th = cert.truth_vector(low)
     target = np.abs(np.abs(th) - DELTA) >= gap - 1e-12
@@ -404,6 +442,13 @@ def certify(f, n, alpha, M_max, rng, low, gap=0.03, chunk=2000):
         if np.all(cert.label[target] > 0):
             break
     return cert, th, target
+
+
+def cert_times(cert, target):
+    """(M_cert_exact, M_cert_executed): first step at which every target coefficient is labelled
+    (None if never), and evaluations actually consumed."""
+    done = bool(np.all(cert.label[target] > 0))
+    return (int(cert.when[target].max()) if done and target.any() else (0 if done else None)), int(cert.t)
 
 
 def label_errors(labels, th, delta=DELTA):
@@ -430,7 +475,9 @@ def theta_hat_vector(g):
 
 # ---------------------------------------------------------------- Q4 batch test (approximate)
 
-def batch_lower_bound(f, n, M, rng, alpha, batches=20):
+def batch_lower_bounds(f, n, M, rng, alphas=(0.05, 0.01), batches=20):
+    """One-sided batch-t lower bounds of E_{>2} at each α from the same M masks (consecutive batches of
+    one stream). Approximate fixed-sample reference (Addendum 1, A1.3)."""
     from scipy.stats import t as student_t
     b = M // batches
     vals = []
@@ -438,7 +485,8 @@ def batch_lower_bound(f, n, M, rng, alpha, batches=20):
         g = GramU(n)
         X = masks(rng, b, n); g.update(X, f(X)); vals.append(g.tail())
     vals = np.array(vals)
-    return float(vals.mean() - student_t.ppf(1 - alpha, batches - 1) * vals.std(ddof=1) / math.sqrt(batches)), b * batches
+    se = vals.std(ddof=1) / math.sqrt(batches)
+    return {a: float(vals.mean() - student_t.ppf(1 - a, batches - 1) * se) for a in alphas}, b * batches
 
 
 # ---------------------------------------------------------------- control C
@@ -512,6 +560,9 @@ def m_eps(budgets, rmse, eps):
     if len(above) == 0:
         return float(budgets[0]), False
     k = above[-1]                                    # last budget above ε; segment k → k+1 crosses
+    if r[k + 1] <= 0:                                # log of 0: interpolate linearly in RMSE instead
+        t = (r[k] - eps) / (r[k] - r[k + 1])
+        return float(math.exp(b[k] + t * (b[k + 1] - b[k]))), False
     lr = np.log(r)
     t = (lr[k] - math.log(eps)) / (lr[k] - lr[k + 1])
     return float(math.exp(b[k] + t * (b[k + 1] - b[k]))), False
