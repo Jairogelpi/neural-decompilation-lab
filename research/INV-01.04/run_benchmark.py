@@ -117,7 +117,8 @@ def environment():
     import sklearn
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=HERE, capture_output=True, text=True).stdout.strip())
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=HERE,
+                                    capture_output=True, text=True).stdout.strip())   # result files being written don't count
     except OSError:
         commit, dirty = None, None
     return dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
