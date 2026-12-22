@@ -129,4 +129,4 @@ If the branch is not stored, step 2 cannot work. The same is done for f1 with c 
 | K1, layer 2, and K3, layer 3 | No | No |
 | K4, layer 2 | Yes | No |
 
-These controls would be required again before any trained network. **On paper, one more check is needed first:** in the last hidden layer the output is linear, so a stored branch cannot be "switched on" there in the way of step 2. K4 may need a further layer, or the question may only make sense in layer 1.
+**Superseded by `DESIGN_R4.md`.** The paper check showed that this test cannot work in a last hidden layer, so the rows of K3 and K4 above are wrong as controls.
