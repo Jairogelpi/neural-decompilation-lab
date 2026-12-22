@@ -6,6 +6,7 @@
 Re-running skips finished tasks. Records of another code version are refused.
 """
 import json
+import math
 import subprocess
 import sys
 import time
@@ -28,12 +29,19 @@ if modal.is_local():
 app = modal.App("inv-01-05-a", image=image)
 
 
-@app.function(cpu=1.0, memory=(2048, RSS_LIMIT_MB), timeout=FIT_TIMEOUT_S, max_containers=CONTAINERS)
+@app.function(cpu=1.0, memory=(2048, RSS_LIMIT_MB), timeout=FIT_TIMEOUT_S, max_containers=CONTAINERS, scaledown_window=20)
 def run_task(task, expected):
     sys.path.insert(0, "/ndl/research/INV-01.05")
     import run_phase_a as r
     assert r.version() == expected, (r.version(), expected)
-    return json.dumps(r.run(tuple(task)))
+    t0 = time.time()
+    recs = r.run(tuple(task))
+    return json.dumps([dict(x, wall_s=time.time() - t0) for x in recs])
+
+
+def admitted(spent_s, left):
+    """Tasks that can start now: even if all of them reach the timeout, the total stays within the limit."""
+    return max(0, min(left, math.floor((CPU_LIMIT_H * 3600 - spent_s) / FIT_TIMEOUT_S + 1e-9)))
 
 
 @app.local_entrypoint()
@@ -53,20 +61,23 @@ def main(approved: bool = False):
     todo = [t for t in r.tasks(r.EVAL_SEEDS if approved else r.PILOT_SEEDS) if t not in done]
     todo.sort(key=lambda t: -(r.CELLS[t[0]]["n"] ** 2 * max(t[3], 2000) * (4 if t[2] == "lasso3" else 1)))   # long tasks first
     print(f"version {version}, {len(done)} tasks done, {len(todo)} to run", flush=True)
-    start, cpu = time.time(), sum((x["cpu_s"] or 0) / (5 if x["method"] == "spex" else 1) for x in old)
-    results = run_task.map(todo, kwargs=dict(expected=version), return_exceptions=True, wrap_returned_exceptions=False)
-    for k, (task, res) in enumerate(zip(todo, results), 1):
-        if isinstance(res, modal.exception.FunctionTimeoutError):
-            recs = r.failed(task, "timeout")
-            cpu += FIT_TIMEOUT_S
-        elif isinstance(res, BaseException):
-            sys.exit(f"ABORT at {task}: {type(res).__name__}: {res}")
-        else:
-            recs = json.loads(res)
-            cpu += recs[0]["cpu_s"]
-        with open(out, "a") as fh:
-            fh.writelines(json.dumps(dict(x, commit=commit, dirty=dirty)) + "\n" for x in recs)
-        if (recs[0]["peak_mb"] or 0) > RSS_LIMIT_MB or cpu / 3600 > CPU_LIMIT_H:
-            sys.exit(f"ABORT at {task}: {recs[0]['peak_mb']} MB, {cpu / 3600:.1f} CPU-h")
-        if k % 100 == 0 or k == len(todo):
-            print(f"{(time.time() - start) / 60:5.1f} min  {k}/{len(todo)} tasks  {cpu / 3600:.2f} CPU-h", flush=True)
+    start, k = time.time(), 0
+    spent = sum((x["wall_s"] or FIT_TIMEOUT_S) / (5 if x["method"] == "spex" else 1) for x in old)      # core-seconds; one core per task
+    while k < len(todo):
+        wave = todo[k:k + admitted(spent, len(todo) - k)]
+        if not wave:
+            sys.exit(f"STOP: {spent / 3600:.1f} core-h used; one more task could exceed {CPU_LIMIT_H} h. {len(todo) - k} tasks not run")
+        for res, task in zip(run_task.map(wave, kwargs=dict(expected=version), return_exceptions=True), wave):     # map first: zip then exhausts it
+            if isinstance(res, modal.exception.FunctionTimeoutError):
+                recs = [dict(x, wall_s=None) for x in r.failed(task, "timeout")]
+            elif isinstance(res, BaseException):
+                sys.exit(f"ABORT at {task}: {type(res).__name__}: {res}")
+            else:
+                recs = json.loads(res)
+            spent += recs[0]["wall_s"] or FIT_TIMEOUT_S
+            with open(out, "a") as fh:
+                fh.writelines(json.dumps(dict(x, commit=commit, dirty=dirty)) + "\n" for x in recs)
+            if (recs[0]["peak_mb"] or 0) > RSS_LIMIT_MB:
+                sys.exit(f"ABORT at {task}: {recs[0]['peak_mb']} MB")
+        k += len(wave)
+        print(f"{(time.time() - start) / 60:5.1f} min  {k}/{len(todo)} tasks  {spent / 3600:.2f} core-h", flush=True)

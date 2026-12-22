@@ -213,3 +213,51 @@ Sections 1–9 are unchanged. Where they disagree with this addendum, the addend
 - **Padding.** The authors' code reads 384 of the 512 prompts at a padding token. The effect on the results has not been computed.
 - **Pr1 depends on LASSO at small budgets.** In the pilot functions inspected by hand, SPEX often recovered every pair at its smallest budget. Its M₉₀ may therefore be that minimum, which means "at most this". At n = 32, LASSO can then only confirm Pr1 with M₉₀ ≤ 200, because its next budget (400) is more than half of 672. The prediction and the budgets stay as they were.
 - Pilot scores were seen for a few functions with seeds 0 and 1. The analysis was rehearsed on all pilot records without showing its results.
+
+---
+
+## Addendum 2 — 2026-12-22 (answers the audit of `32dd6d2`; before the evaluation)
+
+The audit asked for four corrections. No evaluation seed was used. **Scenarios, budgets, metrics, predictions and thresholds do not change.** Where this addendum disagrees with the text above, it applies.
+
+### 1. Censored budgets (replaces "Censored values enter as +∞" in §7)
+
+- **The error.** If SPEX never reaches the target within 10,752 evaluations and LASSO needs all 10,752, the ratio is only known to be below 1. The code counted it as 0 and confirmed Pr1. Pr3 had the same problem.
+- **The rule now.** A censored M₉₀ is only known to be above the largest budget, so each ratio has a lower and an upper bound. The interval takes its lower end from the lower bounds and its upper end from the upper bounds. Censoring can only widen it.
+- With both sides censored, the bounds are 0 and +∞, and so the result is inconclusive.
+
+### 2. Provenance of the GPT-2 tables
+
+- `analyze.py` accepts a table only if its SHA-256, code version, clean commit, authors' commit, GPT-2 revision, heads and shape match, and if all heads active reproduces the unmodified model within 10⁻⁴. The reference is Hugging Face for B2–B5, and the same model without interventions, read at the authors' position, for B1.
+- All arms must use the same prompts. B1 and B5 must agree within 10⁻³ on the prompts without padding, where both read the same token.
+- Phases A and B must come from the same commit.
+
+### 3. Spending limits
+
+- Work is now reserved before it is launched. A task or sweep starts only if the total stays within the limit even when everything running reaches its timeout.
+- Phase A limits core-hours at one core per task. Phase B runs one sweep at a time, with a 2-hour timeout, and counts start-up time.
+- **Not covered:** container start-up in Phase A, idle time and restarts by Modal. The two limits together cost about 10 $ at current prices, which leaves a margin below 15 $. Only a budget set in the Modal workspace is an absolute limit.
+
+### 4. New arm B5: separating the two changes between B1 and B2
+
+| Comparison | What changes |
+|---|---|
+| B1 → B5 | Only the read-out position (index −1, or the last real token) |
+| B5 → B2 | Only the mean (with or without padding positions) |
+
+- B5 uses the 12 IOI heads, the authors' mean and our read-out. It is descriptive: Pr4 still uses B1 and Pr5 still uses B2.
+- The two effects are measured in this order only. An interaction between them would be counted in the second step.
+- This replaces "Its effect is B1 against B2" in §6.
+
+### Pilot repeated with the corrected code
+
+| Check | Result |
+|---|---|
+| Phase A against the first pilot | Same 1,250 records; no difference in recovered interactions or counts at τ |
+| SPEX positive control | 10 of 10 |
+| All heads active against the unmodified model, in the five arms | Largest difference 1.2·10⁻⁶ |
+| Resuming after an interruption | Tested by deleting 150 records |
+| Projected cost | Phase A 28.9 core-hours (limit 40); Phase B 2.6 GPU-hours (limit 5) |
+
+- **Numerical ties in LASSO.** In 4 records of the cell without energy above order 2 (M = 100 and 200), the coefficient error changed between pilots, by up to 0.03 in norm. Several penalties are almost tied there, and rounding on each machine decides which one is chosen. No prediction uses that cell.
+- **Seen before the evaluation.** With the unmodified model, the mean output is 2.76 at the last real token and 0.61 at the position that the authors' code reads. The effect on the interactions has not been computed.

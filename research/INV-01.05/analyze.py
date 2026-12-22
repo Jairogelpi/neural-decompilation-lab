@@ -17,6 +17,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import methods as m  # noqa: E402
+import phase_b_spec as spec  # noqa: E402
 import run_phase_a as ra  # noqa: E402
 from ndl.walsh import fwht, ifwht  # noqa: E402
 
@@ -28,9 +29,10 @@ INF = math.inf
 # ---------------------------------------------------------------- intervals and verdicts
 
 def interval(draws, level=0.95):
-    """Percentile interval on the extended reals. An undefined draw (both sides censored) widens it to both ends."""
-    d = np.asarray(draws, float)
-    lo, hi = np.sort(np.where(np.isnan(d), -INF, d)), np.sort(np.where(np.isnan(d), INF, d))
+    """Percentile interval. A draw is a number or, when censored, its (lower, upper) bounds: the interval uses the
+    lower bounds for its lower end and the upper bounds for its upper end, so censoring can only widen it."""
+    d = np.array([x if isinstance(x, tuple) else (x, x) for x in draws], float)
+    lo, hi = np.sort(d[:, 0]), np.sort(d[:, 1])
     k = (1 - level) / 2 * (len(d) - 1)
     return float(lo[math.floor(k)]), float(hi[math.ceil(len(d) - 1 - k)])
 
@@ -43,10 +45,9 @@ def m90(ok, Ms):
     return Ms[k] if k < len(Ms) else INF
 
 
-def ratio(a, b):
-    if math.isinf(b):
-        return math.nan if math.isinf(a) else 0.0
-    return a / b
+def ratio(a, b, top):
+    """Bounds of a/b for two M90 values. A censored one (inf) is only known to be above the largest budget, top."""
+    return (top if math.isinf(a) else a) / b if not math.isinf(b) else 0.0, a / (top if math.isinf(b) else b)
 
 
 def verdict(confirmed, refuted):
@@ -126,15 +127,16 @@ def phase_a(recs):
 
 def boot_m90(recs, cell, method, key=1):
     ok, Ms = grid(recs, cell, method, lambda r: f1_of(r, 2) >= F1_MIN)
-    return m90(ok, Ms), [m90(ok[i], Ms) for i in boot(len(ok), key)]       # same key: paired by seed
+    return m90(ok, Ms), [m90(ok[i], Ms) for i in boot(len(ok), key)], Ms[-1]       # same key: paired by seed
 
 
 def verdicts_a(recs):
     v, parts = {}, {}
     for cell in ("centre", "n64", "n128"):
-        (a, da), (b, db) = boot_m90(recs, cell, "lasso2"), boot_m90(recs, cell, "spex")
-        d = [ratio(x, y) for x, y in zip(da, db)]
-        parts[cell] = dict(lasso=a, spex=b, ratio=ratio(a, b), ci95=interval(d), ci9833=interval(d, 1 - 0.05 / 3))
+        (a, da, top), (b, db, same) = boot_m90(recs, cell, "lasso2"), boot_m90(recs, cell, "spex")
+        assert top == same
+        d = [ratio(x, y, top) for x, y in zip(da, db)]
+        parts[cell] = dict(lasso=a, spex=b, ratio_bounds=ratio(a, b, top), ci95=interval(d), ci9833=interval(d, 1 - 0.05 / 3))
     v["Pr1"] = dict(cells=parts, verdict=verdict(all(p["ci95"][1] <= 0.5 for p in parts.values()),
                                                  any(p["ci9833"][0] > 0.5 for p in parts.values())))
     err = {}
@@ -147,8 +149,9 @@ def verdicts_a(recs):
                     verdict=verdict(ci[1] <= 0.5, ci[0] > 0.5))
     g = {}
     for method in ("spex", "lasso2"):
-        (a, da), (b, db) = boot_m90(recs, "dense", method, 3), boot_m90(recs, "centre", method, 4)     # different functions: unpaired
-        g[method] = dict(dense=a, centre=b, growth=ratio(a, b), ci95=interval([ratio(x, y) for x, y in zip(da, db)]))
+        (a, da, top), (b, db, same) = boot_m90(recs, "dense", method, 3), boot_m90(recs, "centre", method, 4)     # different functions: unpaired
+        assert top == same
+        g[method] = dict(dense=a, centre=b, growth_bounds=ratio(a, b, top), ci95=interval([ratio(x, y, top) for x, y in zip(da, db)]))
     s, l = g["spex"]["ci95"], g["lasso2"]["ci95"]
     v["Pr3"] = dict(g, verdict=verdict(s[0] >= 2 and l[1] < 2, s[1] < 2 or l[0] >= 2))
     return v
@@ -200,7 +203,7 @@ def recovery_b(v, arm, draws=DRAWS):
 
 def phase_b(tables, draws=DRAWS):
     out, pr = {}, {}
-    with mp.get_context("spawn").Pool(4) as pool:                              # one process per table
+    with mp.get_context("spawn").Pool(5) as pool:                              # one process per table
         found = pool.starmap(recovery_b, [(t["mean"], k, draws) for k, (_, t) in enumerate(sorted(tables.items()))])
     for k, (arm, t) in enumerate(sorted(tables.items())):
         v = t["mean"]
@@ -217,7 +220,7 @@ def phase_b(tables, draws=DRAWS):
     lo, hi = pr["Pr5"]["ci95"]
     pr["Pr5"]["verdict"] = verdict(hi < 0.90, lo >= 0.90)
     c = {a: fwht(t["mean"])[INDEX] for a, t in tables.items()}
-    for a, b, name in (("B1", "B2", "padding"), ("B2", "B3", "mean_vs_zero")):
+    for a, b, name in (("B1", "B5", "read_position"), ("B5", "B2", "mean_with_padding"), ("B1", "B2", "both_changes"), ("B2", "B3", "mean_vs_zero")):
         x, y = c[a][HEADS:], c[b][HEADS:]
         out[name] = dict(r_single=corr(c[a][:HEADS], c[b][:HEADS]), r_pairs=corr(x, y), pair_sign_flips=float(np.mean(np.sign(x) != np.sign(y))),
                          order2_energy_share=[out[a]["energy_by_order"][1], out[b]["energy_by_order"][1]])
@@ -245,11 +248,14 @@ def pilot():
 def main():
     recs = ra.load(ra.RESULTS / "phase_a.jsonl")
     problems = check_a(recs)
-    paths = {a: ra.RESULTS / "tables" / f"{a}.npz" for a in ("B1", "B2", "B3", "B4")}
-    problems += [f"table {a} missing" for a, p in paths.items() if not p.exists()]
+    commit, folder = recs[0]["commit"] if recs else None, ra.RESULTS / "tables"      # both phases must come from one commit
+    problems += [p for a in spec.ARMS for p in spec.table_problems(folder, a, commit)]
+    if not problems:
+        tables = {a: dict(np.load(folder / f"{a}.npz")) for a in spec.ARMS}
+        problems = spec.cross_problems(tables)
     if problems:
         sys.exit("NOT FINAL: " + "; ".join(problems))
-    b, pr = phase_b({a: np.load(p) for a, p in paths.items()})
+    b, pr = phase_b(tables)
     v = dict(verdicts_a(recs), **pr)
     for name, obj in (("phase_a", phase_a(recs)), ("phase_b", b), ("verdicts", v)):
         (ra.RESULTS / f"{name}.json").write_text(json.dumps(obj, indent=1))
