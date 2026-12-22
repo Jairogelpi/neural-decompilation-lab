@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-01.07"))
+import common as C  # noqa: E402
 import directions as D  # noqa: E402
 import method as M  # noqa: E402
 import nets as N  # noqa: E402
@@ -14,7 +15,7 @@ OPS = ("a+b", "a*b")
 X = N.inputs(np.random.default_rng(0), 1000)
 
 
-@pytest.mark.parametrize("kind", ["K1", "K2", "K3"])
+@pytest.mark.parametrize("kind", ["K1", "K2", "K3", "K4"])
 def test_hand_built_networks_compute_the_task(kind):
     net = N.hand_built(kind)[0]
     assert N.rmse(net, "T1") < 0.01
@@ -80,3 +81,12 @@ def test_directions_hidden_by_a_rotation_are_learned_and_predict_new_pairs():
     np.testing.assert_allclose(R.T @ R, np.eye(2), atol=1e-9)
     s = D.test(net, 2, "gated", prog, R, 1, np.random.default_rng(6))
     assert s["single"]["balanced"] > 0.95 and s["pair"]["balanced"] > 0.95
+
+
+def test_a_linear_reader_cannot_tell_the_gated_classes_apart():
+    """Why the controls of revision 3 fail: the three classes are the same regression of the output."""
+    net, h = N.hand_built("K4")[0], np.random.default_rng(7).normal(size=(50, N.WIDTH))
+    prog = D.program(net, OPS)
+    a, b, c = (C.reader(net, 1, C.CLASSES[k], prog, np.random.default_rng(8), 2000)(h) for k in ("gated", "correct0", "correct1"))
+    np.testing.assert_allclose(a, b, atol=1e-9)
+    np.testing.assert_allclose(a, c, atol=1e-9)

@@ -1,0 +1,306 @@
+[
+ {
+  "net": "K1",
+  "layer": 1,
+  "right": "both",
+  "passed": false,
+  "score": 0.6589795905184779,
+  "best_rival": 0.3573166599940041,
+  "loss": {
+   "both": 6.513517307941223e-05,
+   "gated": 0.06641260484002873,
+   "correct0": 0.012889108593601841,
+   "correct1": 0.525012588398832
+  },
+  "share_apart": 0.6449666666666667,
+  "largest_gap_between_gated_classes": 6.494804694057166e-15,
+  "all": {
+   "both": {
+    "balanced": 0.6589795905184779,
+    "changed": 0.5058504073068378,
+    "unchanged": 0.812108773730118,
+    "share_changed": 0.6751666666666667,
+    "nrmse": 0.39746132290575714
+   },
+   "gated": {
+    "balanced": 0.3573166599940041,
+    "changed": 0.20627005677610466,
+    "unchanged": 0.5083632632119035,
+    "share_changed": 0.6751666666666667,
+    "nrmse": 0.7671984801245988
+   },
+   "correct0": {
+    "balanced": 0.3573166599940041,
+    "changed": 0.20627005677610466,
+    "unchanged": 0.5083632632119035,
+    "share_changed": 0.6751666666666667,
+    "nrmse": 0.7671984801245988
+   },
+   "correct1": {
+    "balanced": 0.3573166599940041,
+    "changed": 0.20627005677610466,
+    "unchanged": 0.5083632632119035,
+    "share_changed": 0.6751666666666667,
+    "nrmse": 0.7671984801245989
+   }
+  },
+  "apart": {
+   "both": {
+    "balanced": 0.627175799605652,
+    "changed": 0.49024039449352785,
+    "unchanged": 0.7641112047177759,
+    "share_changed": 0.7546126414801798,
+    "nrmse": 0.38080976055928173
+   },
+   "gated": {
+    "balanced": 0.13847289746631358,
+    "changed": 0.09855489350044518,
+    "unchanged": 0.17839090143218198,
+    "share_changed": 0.7546126414801798,
+    "nrmse": 0.7947862618032465
+   },
+   "correct0": {
+    "balanced": 0.13847289746631358,
+    "changed": 0.09855489350044518,
+    "unchanged": 0.17839090143218198,
+    "share_changed": 0.7546126414801798,
+    "nrmse": 0.7947862618032464
+   },
+   "correct1": {
+    "balanced": 0.13847289746631358,
+    "changed": 0.09855489350044518,
+    "unchanged": 0.17839090143218198,
+    "share_changed": 0.7546126414801798,
+    "nrmse": 0.7947862618032466
+   }
+  }
+ },
+ {
+  "net": "K1",
+  "layer": 2,
+  "right": "gated",
+  "passed": false,
+  "score": 1.0,
+  "best_rival": 1.0,
+  "loss": {
+   "both": 0.6606126187250345,
+   "gated": 4.566707785800757e-05,
+   "correct0": 0.12076534680032591,
+   "correct1": 1.3481668849325854
+  },
+  "share_apart": 0.3023,
+  "largest_gap_between_gated_classes": 2.220446049250313e-15,
+  "all": {
+   "both": {
+    "balanced": 0.737585669370427,
+    "changed": 0.5250644835707077,
+    "unchanged": 0.9501068551701463,
+    "share_changed": 0.5944666666666667,
+    "nrmse": 0.4770477189679914
+   },
+   "gated": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.5944666666666667,
+    "nrmse": 0.0005571131466162768
+   },
+   "correct0": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.5944666666666667,
+    "nrmse": 0.000557113146616303
+   },
+   "correct1": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.5944666666666667,
+    "nrmse": 0.0005571131466164357
+   }
+  },
+  "apart": {
+   "both": {
+    "balanced": 0.00023632281696797826,
+    "changed": 0.0004726456339359565,
+    "unchanged": 0.0,
+    "share_changed": 0.9331789612967251,
+    "nrmse": 0.5431802797525425
+   },
+   "gated": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9331789612967251,
+    "nrmse": 0.0004922816074462734
+   },
+   "correct0": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9331789612967251,
+    "nrmse": 0.0004922816074462909
+   },
+   "correct1": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9331789612967251,
+    "nrmse": 0.0004922816074464117
+   }
+  }
+ },
+ {
+  "net": "K3",
+  "layer": 3,
+  "right": "gated",
+  "passed": false,
+  "score": 0.9988496039180794,
+  "best_rival": 0.9988496039180794,
+  "loss": {
+   "both": 0.6676697275688253,
+   "gated": 4.099393438825927e-05,
+   "correct0": 0.12841116856994067,
+   "correct1": 1.3664340522601979
+  },
+  "share_apart": 0.3125,
+  "largest_gap_between_gated_classes": 7.771561172376096e-15,
+  "all": {
+   "both": {
+    "balanced": 0.7221952184620994,
+    "changed": 0.5160002249592262,
+    "unchanged": 0.9283902119649726,
+    "share_changed": 0.5927,
+    "nrmse": 0.4814085157344995
+   },
+   "gated": {
+    "balanced": 0.9988496039180794,
+    "changed": 0.9978628873516675,
+    "unchanged": 0.9998363204844913,
+    "share_changed": 0.5927,
+    "nrmse": 0.05805151642399083
+   },
+   "correct0": {
+    "balanced": 0.9988496039180794,
+    "changed": 0.9978628873516675,
+    "unchanged": 0.9998363204844913,
+    "share_changed": 0.5927,
+    "nrmse": 0.0580515164239908
+   },
+   "correct1": {
+    "balanced": 0.9988496039180794,
+    "changed": 0.9978628873516675,
+    "unchanged": 0.9998363204844913,
+    "share_changed": 0.5927,
+    "nrmse": 0.05805151642399081
+   }
+  },
+  "apart": {
+   "both": {
+    "balanced": 0.08325868166983026,
+    "changed": 0.07116852613035819,
+    "unchanged": 0.09534883720930233,
+    "share_changed": 0.9082666666666667,
+    "nrmse": 0.5491249685186707
+   },
+   "gated": {
+    "balanced": 0.997075612120881,
+    "changed": 0.9964768056371109,
+    "unchanged": 0.9976744186046511,
+    "share_changed": 0.9082666666666667,
+    "nrmse": 0.051546714825746034
+   },
+   "correct0": {
+    "balanced": 0.997075612120881,
+    "changed": 0.9964768056371109,
+    "unchanged": 0.9976744186046511,
+    "share_changed": 0.9082666666666667,
+    "nrmse": 0.05154671482574602
+   },
+   "correct1": {
+    "balanced": 0.997075612120881,
+    "changed": 0.9964768056371109,
+    "unchanged": 0.9976744186046511,
+    "share_changed": 0.9082666666666667,
+    "nrmse": 0.051546714825746
+   }
+  }
+ },
+ {
+  "net": "K4",
+  "layer": 2,
+  "right": "correct0",
+  "passed": false,
+  "score": 1.0,
+  "best_rival": 1.0,
+  "loss": {
+   "both": 0.6932203761169581,
+   "gated": 0.09760348290259988,
+   "correct0": 0.00013497124161804012,
+   "correct1": 1.448351370584835
+  },
+  "share_apart": 0.29906666666666665,
+  "largest_gap_between_gated_classes": 3.552713678800501e-15,
+  "all": {
+   "both": {
+    "balanced": 0.7554754182200891,
+    "changed": 0.5615860956444815,
+    "unchanged": 0.9493647407956969,
+    "share_changed": 0.6405666666666666,
+    "nrmse": 0.4866921805802123
+   },
+   "gated": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.6405666666666666,
+    "nrmse": 0.0003682200427778092
+   },
+   "correct0": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.6405666666666666,
+    "nrmse": 0.0003682200427780778
+   },
+   "correct1": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.6405666666666666,
+    "nrmse": 0.00036822004277757146
+   }
+  },
+  "apart": {
+   "both": {
+    "balanced": 0.001151465506485334,
+    "changed": 0.00047477744807121664,
+    "unchanged": 0.0018281535648994515,
+    "share_changed": 0.9390325456977262,
+    "nrmse": 0.5713514237182277
+   },
+   "gated": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9390325456977262,
+    "nrmse": 0.00032037896419315686
+   },
+   "correct0": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9390325456977262,
+    "nrmse": 0.00032037896419341127
+   },
+   "correct1": {
+    "balanced": 1.0,
+    "changed": 1.0,
+    "unchanged": 1.0,
+    "share_changed": 0.9390325456977262,
+    "nrmse": 0.0003203789641929755
+   }
+  }
+ }
+]

@@ -1,6 +1,6 @@
 # INV-01.07 · Revision 3: which program does the network run? (draft)
 
-**Status:** 2026-12-22, approved for the known-network controls and, if they pass, the pilot on the five development networks. The evaluation is not approved. It follows `DIAGNOSIS.md` and replaces the evaluation planned in `DESIGN.md` (revision 2), which stays as the record of the negative pilot. H001 v3 is not reformulated.
+**Status:** 2026-12-22. **Stopped: the known-network controls failed (§8).** The pilot on trained networks was not run and the evaluation must not start with this design. It follows `DIAGNOSIS.md`. `DESIGN.md` (revision 2) stays as the record of the negative pilot. H001 v3 is not reformulated.
 
 ## 1. Question
 
@@ -88,3 +88,45 @@ Networks not used so far: 30 trained on T1, 30 on T2 (`a-b if c > 0 else max(a, 
 - **D1.** Merge *select* and the two ungated corrections into one class? Recommended: they differ only by our convention.
 - **D2.** Is the linear reader acceptable as the way for every program to predict every intervention? Recommended, only if the four controls pass.
 - **D3.** Use Modal for the evaluation? Recommended. Known networks and pilot stay on the laptop.
+
+## 8. Result of the controls: all four fail
+
+`controls.py`, about one minute on a laptop, `results/controls_r3.json`. Score of each class on the common battery:
+
+| Network, layer | Right class | Both | The three gated classes | Required |
+|---|---|---|---|---|
+| K1, 1 | Both | **0.66** | 0.36 | ≥ 0.95: **fails** |
+| K1, 2 | Gated | 0.74 | 1.00, 1.00, 1.00 | A winner by > 0.05: **fails, tie** |
+| K3, 3 | Gated | 0.72 | 1.00, 1.00, 1.00 | **fails, tie** |
+| K4, 2 | Correction on f0 | 0.76 | 1.00, 1.00, 1.00 | **fails, tie** |
+
+By the rule of §3 the work stopped here. The first run of K4 had a coding error (the network did not compute the task); it was corrected and all four controls were repeated. It does not change any verdict.
+
+**Three faults of the design, all mine**
+
+1. **The three gated classes are the same test.** In each of them the output is the sum of its variables. The sum of linear regressions is the regression of the sum, so their predictions are identical (the largest difference is 10⁻¹⁴). This could have been seen on paper, before writing any code.
+2. **What can be read is not what is used.** In K1 several units carry the same information, but the network uses only some of them. The linear reader mixes them. On the interchanges of the right class it scores 0.77; reading the variables with the network's own weights gives 1.00.
+3. **The common battery leaves the domain of the programs.** Directions learned for a wrong class put the condition at values that are neither 0 nor 1: in 85 % of the cases for *correction on f1*. No program says what should happen there. On those interventions even the true mechanism of K1 scores 0.49.
+
+Points 2 and 3 come from `why_k1_fails.py`, which is exploratory.
+
+**What survives.** The diagnosis does not depend on this battery: its directions are tested on their own interchanges, and its rivals are harder now. One distinction also works here: in the second and third layers of the known networks, *both* scores at most 0.76 and the gated classes 1.00.
+
+## 9. Proposal for the next attempt (not implemented)
+
+Do not rank programs. Ask one question about each branch, with interventions that stay in the domain:
+
+> While c > 0, is the result of the other branch stored in this layer?
+
+1. Take an input with c > 0 and change only the directions of f0, using another input. **The output must not change.**
+2. Then also change the condition, using an input with c < 0. **The output must become the f0 of the second input.**
+
+If the branch is not stored, step 2 cannot work. The same is done for f1 with c < 0. The known answers are:
+
+| | f0 stored while unused | f1 stored while unused |
+|---|---|---|
+| K1, layer 1 | Yes | Yes |
+| K1, layer 2, and K3, layer 3 | No | No |
+| K4, layer 2 | Yes | No |
+
+These controls would be required again before any trained network. **On paper, one more check is needed first:** in the last hidden layer the output is linear, so a stored branch cannot be "switched on" there in the way of step 2. K4 may need a further layer, or the question may only make sense in layer 1.

@@ -43,6 +43,7 @@ def output(net, x):
 
 def hand_built(kind):
     """Returns (net, true label of each unit per layer). K1: one role per unit. K2: two units serve both branches. K3: K1 plus a layer that mixes the branches.
+    K4: the second layer always holds the product and adds a gated correction (its labels are those of K1 and do not apply to layer 2).
 
     a*b = ((a+b)^2 - (a-b)^2) / 4, each square interpolated linearly between 0, .5, 1, 1.5 and 2.
     Second layer: relu(±sum + 2(g-1)) and relu(±product - 2g), with g = 1 if c > 0 and 0 otherwise.
@@ -73,6 +74,14 @@ def hand_built(kind):
                     W2[j, SP] += sign
                     W2[j, SM] -= sign
                 k += 1
+    if kind == "K4":                            # product always computed, plus a gated correction: relu(±product) and relu(±(sum - product) + 4(g-1))
+        prod, plus = W2[:, PP].copy(), W2[:, SP].copy()
+        prod[:2], plus[:2] = 0, 0
+        W2[:] = 0
+        W2[:, SP], W2[:, SM], W2[:, PP], W2[:, PM] = prod, -prod, plus - prod, prod - plus
+        W2[0, [PP, PM]], W2[1, [PP, PM]] = 4, -4
+        b2[:] = 0
+        b2[[PP, PM]] = -4
     lab2[SP] = lab2[SM] = "pos"
     lab2[PP] = lab2[PM] = "neg"
     V = np.zeros((WIDTH, 1))
