@@ -76,6 +76,22 @@ These compare the exact coefficients of each table, without sampling. Correlatio
 - **The wrong read-out position shrinks the interactions.** Reading the last real token makes order-1 coefficients 2.45 times larger and pairs 2.36 times larger (ratio of norms). The pattern is kept: 9 of the 10 largest pairs are the same, and the 4 that change sign hold 0.2 % of the pair energy.
 - **Mean and zero ablation give the same overall size but not the same pairs.** Only 6 of the 10 largest are shared. Most of the 10 pairs that change sign are small, but one is the 6th largest under mean ablation. Together they hold 9 % of the pair energy under mean ablation and 2 % under zero ablation.
 
+### Dependence on the prompt template (exploratory)
+
+Added after the evaluation; no verdict uses it (`posthoc_templates.py`). The 512 prompts are 8 sentence templates with 64 pairs of names each. The table compares the exact pair coefficients of different subsets of prompts, by their correlation.
+
+| Subsets compared | B2, mean ablation | B3, zero ablation |
+|---|---|---|
+| Random halves of all prompts (median) | 0.997 | 0.997 |
+| Same template, different name pairs (median) | 0.989 | 0.989 |
+| Two different templates (median) | **0.54** (from -0.05 to 0.97) | **0.46** (from -0.02 to 0.95) |
+| Four templates against the other four (median) | 0.94 (minimum 0.68) | 0.91 (minimum 0.58) |
+
+- **The coefficients depend on the template, and this is not noise from the choice of names.** They are nearly the same for other name pairs in the same template.
+- **We do not know why.** Templates differ in wording, length and verb at once, so no condition can be singled out.
+- The reference of Phase B is therefore precise for the average of these 8 templates. It is not a general property of GPT-2, nor of this task.
+- Of the 10 largest pairs in B2, 5 have the same sign in all 8 templates; the others agree with the mean in 6 or 7.
+
 ## Evidence for INV-01.06
 
 INV-01.06 has not been started. For these heads and prompts only:
@@ -101,6 +117,7 @@ INV-01.06 has not been started. For these heads and prompts only:
 ## Limitations
 
 - **Phase A** uses noiseless functions whose Walsh spectra are sparse by construction, except for the dense tail and the AND gate.
+- **Phase A is easy.** Apart from the AND gate, all terms of one order have the same size, and every target is at least 2.4 times the threshold τ. Many small, unequal and noisy interactions, as a real network may have, were not tested.
 - **Phase B** covers one model, one task and two sets of 12 heads. The heads were chosen after reading the paper's results.
 - **M₉₀** is only resolved to about a factor of 2, because of the budgets SPEX accepts.
 - **SPEX's published results** on language tasks were not reproduced (decision D1).
@@ -113,6 +130,7 @@ Changes to this document on 2026-12-22, after the audit of `3044ca7`. The verdic
 - The limit of SPEX's budgets is now stated in Pr3 and wherever costs are compared.
 - **Correction.** The first version said that the interactions "change little" when the read-out position is corrected. That holds for their pattern, not for their size.
 - The size of the pairs that change sign was added.
+- Two limitations were added: Phase A is easy, and the GPT-2 coefficients depend on the prompt template.
 
 ## Execution
 
@@ -131,7 +149,7 @@ With all heads active, every arm reproduced the unmodified model within 1.2·10�
 - `results/phase_a.jsonl` and `phase_a.json`: raw records and summary.
 - `results/tables/`: the five exhaustive GPT-2 tables, with their provenance.
 - `results/phase_b.json`: recovery scores and comparisons between arms.
-- `posthoc_arms.py`: exploratory comparison of arms; no verdict uses it.
+- `posthoc_arms.py` and `posthoc_templates.py`: exploratory comparisons of arms and of prompt templates; no verdict uses them.
 - `results/pilot_a.jsonl` and `pilot_b.json`: pilot, not used in the verdicts.
 
 Reproduce the analysis with `python research/INV-01.05/analyze.py` (about one hour on a laptop).
