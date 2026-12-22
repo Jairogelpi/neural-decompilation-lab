@@ -1,0 +1,17 @@
+{
+ "reference_mean": 0.6101944061811082,
+ "version": "379b4844fc82",
+ "authors_commit": "6e3d06881344a180c1d893d3e1f79862942cd693",
+ "gpt2_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+ "intact_error": 4.249159246683121e-08,
+ "arm": "B1",
+ "configs": 4096,
+ "seconds": 5170.982984781265,
+ "finite": true,
+ "gpu": "NVIDIA A10",
+ "torch": "2.6.0+cu124",
+ "commit": "57c2b703fad0f685bb2dc49f180a798c08a603ab",
+ "dirty": false,
+ "billed_s": 5187.565202713013,
+ "sha256": "2afb72b065ba5131a4e5abc1d4ec1f8f846b7abac6e64ad3643a4cff6d8ebd1e"
+}
