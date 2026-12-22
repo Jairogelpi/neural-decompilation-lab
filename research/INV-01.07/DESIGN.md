@@ -1,6 +1,6 @@
 # INV-01.07 · From interactions to a program: one known `if/else` — revision 2
 
-**Status:** 2026-12-22. Revised after the audit of the first draft, the reading of the prior work and a local pilot. **The pilot meets a stop condition (§8): the evaluation of whole units should not start as designed.** A decision is needed (§9). `hypotheses/NDL-H001.md` has not changed.
+**Status:** 2026-12-22. Revised after the audit of the first draft, the reading of the prior work and a local pilot. **The pilot meets a stop condition (§8): the evaluation of whole units should not start as designed.** A decision is needed (§9). `DIAGNOSIS.md` contains the follow-up with linear directions. `hypotheses/NDL-H001.md` has not changed.
 
 ## 1. Question
 
@@ -123,7 +123,7 @@ Confirmed if the whole interval meets the threshold, refuted if none of it does,
 | K3, our method | 0.66 | 1.00 | 0.50, "opaque" |
 | K3, known directions | — | — | 1.00 |
 
-- **K1 fails its condition.** One of the two gate units is missed: ablating it alone, or with one other unit, never wakes the other branch. This is a limit of ablating one or two units, not only of a cut-off.
+- **K1 fails its condition.** One of the two gate units is missed: ablating it alone, or with one other unit, never wakes the other branch. **Corrected after the diagnosis:** the first version of this text blamed ablating only one or two units. The cause was the replacement value: with the maximum added to zero and the mean, both gate units are found and the score is 1.00 (`DIAGNOSIS.md`, part A).
 - **K3 behaves as hoped:** the method says "opaque", while the known directions predict everything. The score and the programs work; whole units are what fails.
 
 **Trained networks** (all with RMSE ≤ 0.006)
@@ -155,5 +155,5 @@ Confirmed if the whole interval meets the threshold, refuted if none of it does,
 
 ## 10. Files
 
-- `nets.py`: tasks, K1–K3 and training. `method.py`: labels, forms, battery and score. `pilot.py` and `results/pilot.json`.
+- `nets.py`: tasks, K1–K3 and training. `method.py`: labels, forms, battery and score. `pilot.py` and `results/pilot.json`. Diagnosis: `DIAGNOSIS.md`, `directions.py`, `diagnosis.py` and `results/diagnosis.json`.
 - `tests/test_inv0107.py`: K1–K3 compute the task; true labels predict every interchange only with the true form; score and rotation checks.

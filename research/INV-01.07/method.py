@@ -69,7 +69,7 @@ def labels(net, layer, x, mode="pairs", cut=CUT):
     """Label of each unit and its single-ablation energy relative to the output variance, for c > 0 and c < 0.
 
     A unit matters for one sign of c if zeroing it changes the output by more than cut['matters'] of the variance there.
-    mode 'pairs': the method. 'single': no pair information. 'activation': gate units found by reading activations, without ablations.
+    mode 'pairs': the method of the pilot. 'pairs+max': also replaces units by their maximum (added in the diagnosis). 'single': no pair information. 'activation': gate units found by reading activations, without ablations.
     """
     h, pos = hidden(net, x)[layer], x[:, 2] > 0
     v = tail(net, layer, h)
@@ -78,9 +78,9 @@ def labels(net, layer, x, mode="pairs", cut=CUT):
     E = np.stack([np.mean(e[:, pos] ** 2, 1), np.mean(e[:, ~pos] ** 2, 1)]) / var
     m = E >= cut["matters"]
     lab = np.where(m[0] & m[1], "shared", np.where(m[0], "pos", np.where(m[1], "neg", "none"))).astype("<U6")
-    if mode == "pairs":                                            # ablating a gate unit wakes up units that matter only for the other sign of c
+    if mode in ("pairs", "pairs+max"):                                            # ablating a gate unit wakes up units that matter only for the other sign of c
         gate = np.zeros(len(lab), bool)
-        for fill in (np.zeros(h.shape[1]), h.mean(0)):
+        for fill in (np.zeros(h.shape[1]), h.mean(0), *([h.max(0)] if mode == "pairs+max" else [])):
             inter = pair_energy(net, layer, h, pos, fill) / var[:, :, None]
             ef = singles(net, layer, h, fill)
             asleep = np.stack([np.mean(ef[:, pos] ** 2, 1), np.mean(ef[:, ~pos] ** 2, 1)]) / var < cut["matters"]

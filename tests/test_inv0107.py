@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-01.07"))
+import directions as D  # noqa: E402
 import method as M  # noqa: E402
 import nets as N  # noqa: E402
 
@@ -48,3 +49,25 @@ def test_score_separates_changed_and_unchanged_by_the_network_not_by_the_program
 
 def test_training_reduces_the_error():
     assert N.rmse(N.train("T1", 999, steps=600), "T1") < 0.3
+
+
+def test_replacing_units_by_their_maximum_finds_both_gate_units_of_k1():
+    net = N.hand_built("K1")[0]
+    assert [i for i, t in enumerate(M.labels(net, 0, X, "pairs")[0]) if t == "gate"] == [0]
+    assert [i for i, t in enumerate(M.labels(net, 0, X, "pairs+max")[0]) if t == "gate"] == [0, 1]
+
+
+def test_gradient_through_the_rest_of_the_network():
+    net, rng = N.init(np.random.default_rng(3)), np.random.default_rng(4)
+    h, d = N.hidden(net, X)[0], 1e-6 * rng.normal(size=(len(X), N.WIDTH))
+    g = D.tail_grad(net, 0, h)[1](np.ones(len(X)))
+    assert np.isclose((g * d).sum(), (N.tail(net, 0, h + d) - N.tail(net, 0, h - d)).sum() / 2, rtol=1e-4)
+
+
+def test_directions_hidden_by_a_rotation_are_learned_and_predict_new_pairs():
+    net = N.hand_built("K3")[0]
+    prog = D.program(net, OPS)
+    R, _ = D.learn(net, 2, "gated", prog, 1, np.random.default_rng(5), starts=1, steps=1000)
+    np.testing.assert_allclose(R.T @ R, np.eye(2), atol=1e-9)
+    s = D.test(net, 2, "gated", prog, R, 1, np.random.default_rng(6))
+    assert s["single"]["balanced"] > 0.95 and s["pair"]["balanced"] > 0.95
