@@ -1,0 +1,9 @@
+{
+ "started": "2026-12-21T23:59:12Z",
+ "platform": "Modal, up to 100 containers, 1 physical core and 2 GiB requested each",
+ "code_commit": "000a9e88fe5b86e05ae76c4164a8e0eb80e8628b",
+ "addendum_commit": "1b1a4d581755d2b4c36c96d38fcc4895cc9c22bf",
+ "version": "118ce6670629",
+ "planned_records": 17701,
+ "budget_core_hours": 7.1
+}

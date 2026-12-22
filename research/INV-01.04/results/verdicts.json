@@ -1,0 +1,641 @@
+{
+ "Pr1": {
+  "verdict": "refuted",
+  "rule": "refuted if FD needs significantly fewer evaluations than the U-statistic in any (n, primary eps) cell (simultaneous CI, Bonferroni over 12); confirmed if none does and the U-statistic needs significantly fewer (95 % CI) in every informative cell (zero-estimator RMSE > eps); else inconclusive",
+  "cells": [
+   {
+    "n": 6,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.0,
+     0.0
+    ],
+    "better": "unclear",
+    "log10_ratio_ci_simultaneous": [
+     0.0,
+     0.0
+    ],
+    "refutes": false
+   },
+   {
+    "n": 6,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     -0.10356154798484374,
+     0.0
+    ],
+    "better": "unclear",
+    "log10_ratio_ci_simultaneous": [
+     -0.1527759181840329,
+     0.0
+    ],
+    "refutes": false
+   },
+   {
+    "n": 6,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     -1.2930427946241019,
+     -0.9736966395250568
+    ],
+    "better": "A",
+    "log10_ratio_ci_simultaneous": [
+     -1.3501300366465556,
+     -0.9101285636448284
+    ],
+    "refutes": false
+   },
+   {
+    "n": 32,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.0,
+     0.0
+    ],
+    "better": "unclear",
+    "log10_ratio_ci_simultaneous": [
+     0.0,
+     0.0
+    ],
+    "refutes": false
+   },
+   {
+    "n": 32,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     -0.12321078280961961,
+     0.07904506852550641
+    ],
+    "better": "unclear",
+    "log10_ratio_ci_simultaneous": [
+     -0.17046412684358225,
+     0.10407725838384518
+    ],
+    "refutes": false
+   },
+   {
+    "n": 32,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     -0.8985441820086346,
+     -0.5481628574568007
+    ],
+    "better": "A",
+    "log10_ratio_ci_simultaneous": [
+     -0.9579394103386449,
+     -0.48351956782736893
+    ],
+    "refutes": false
+   },
+   {
+    "n": 256,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.362455721262525,
+     0.4270516524280241
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.34386527526155675,
+     0.441657908793212
+    ],
+    "refutes": true
+   },
+   {
+    "n": 256,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.6834983897086251,
+     0.914683183134628
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.6349068404665825,
+     0.9376034416320218
+    ],
+    "refutes": true
+   },
+   {
+    "n": 256,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     -0.08536716993993032,
+     0.14795421887304405
+    ],
+    "better": "unclear",
+    "log10_ratio_ci_simultaneous": [
+     -0.12518753320212728,
+     0.22625767494759152
+    ],
+    "refutes": false
+   },
+   {
+    "n": 1000,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.9591386724632125,
+     1.041659893061373
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.9422137866923475,
+     1.0593991544737742
+    ],
+    "refutes": true
+   },
+   {
+    "n": 1000,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     1.2963353159002189,
+     1.5091317811388065
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     1.2417384612777784,
+     1.5260164810007035
+    ],
+    "refutes": true
+   },
+   {
+    "n": 1000,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     0.47346163956467624,
+     0.7613087491754547
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.423840023861199,
+     0.8304680857384681
+    ],
+    "refutes": true
+   }
+  ],
+  "rate_fit": {
+   "c_U": 0.04480104380775135,
+   "c2_U": 0.0009069129462192897,
+   "observed_over_predicted": [
+    {
+     "n": 32,
+     "eps": 0.01,
+     "ratio": 0.9843201516132984
+    },
+    {
+     "n": 32,
+     "eps": 0.005,
+     "ratio": 1.042743127028343
+    },
+    {
+     "n": 32,
+     "eps": 0.002,
+     "ratio": 1.0185276271810693
+    },
+    {
+     "n": 32,
+     "eps": 0.001,
+     "ratio": 1.0182673257383505
+    },
+    {
+     "n": 64,
+     "eps": 0.01,
+     "ratio": 0.9863957039656865
+    },
+    {
+     "n": 64,
+     "eps": 0.005,
+     "ratio": 1.000343310879381
+    },
+    {
+     "n": 64,
+     "eps": 0.002,
+     "ratio": 0.9863057849704691
+    },
+    {
+     "n": 64,
+     "eps": 0.001,
+     "ratio": 0.9897414657589714
+    },
+    {
+     "n": 128,
+     "eps": 0.03,
+     "ratio": 1.0007931525249212
+    },
+    {
+     "n": 128,
+     "eps": 0.01,
+     "ratio": 0.92707173230655
+    },
+    {
+     "n": 128,
+     "eps": 0.005,
+     "ratio": 0.872558241259094
+    },
+    {
+     "n": 128,
+     "eps": 0.002,
+     "ratio": 0.8899331073716333
+    },
+    {
+     "n": 128,
+     "eps": 0.001,
+     "ratio": 0.9074042324158378
+    },
+    {
+     "n": 256,
+     "eps": 0.03,
+     "ratio": 0.9179283590313974
+    },
+    {
+     "n": 256,
+     "eps": 0.01,
+     "ratio": 0.9481066954229779
+    },
+    {
+     "n": 256,
+     "eps": 0.005,
+     "ratio": 0.9516985410943763
+    },
+    {
+     "n": 256,
+     "eps": 0.002,
+     "ratio": 0.9328700609796563
+    },
+    {
+     "n": 256,
+     "eps": 0.001,
+     "ratio": 0.894283556864682
+    },
+    {
+     "n": 1000,
+     "eps": 0.03,
+     "ratio": 0.9499123778777541
+    },
+    {
+     "n": 1000,
+     "eps": 0.01,
+     "ratio": 0.9660804397239227
+    },
+    {
+     "n": 1000,
+     "eps": 0.005,
+     "ratio": 0.9748149305154763
+    },
+    {
+     "n": 1000,
+     "eps": 0.002,
+     "ratio": 0.9752392415332931
+    },
+    {
+     "n": 1000,
+     "eps": 0.001,
+     "ratio": 0.9630712466118513
+    }
+   ]
+  }
+ },
+ "Pr2": {
+  "verdict": "refuted",
+  "rule": "refuted if FD needs significantly fewer evaluations than Chebyshev D=4 in any (n, primary eps) cell (simultaneous CI, Bonferroni over 12); confirmed if none does and Chebyshev D=4 needs significantly fewer (95 % CI) in every informative cell (zero-estimator RMSE > eps); else inconclusive",
+  "cells": [
+   {
+    "n": 6,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.35300524166762814,
+     0.4819013814493669
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.3183449075760647,
+     0.5091071551474062
+    ],
+    "refutes": true
+   },
+   {
+    "n": 6,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     1.256292739766681,
+     1.4489158549446626
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     1.1926522694224655,
+     1.4833939828354108
+    ],
+    "refutes": true
+   },
+   {
+    "n": 6,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     0.7235538086284348,
+     1.097406402871064
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.6521296203737474,
+     1.1717463355464313
+    ],
+    "refutes": true
+   },
+   {
+    "n": 32,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.3234046873723191,
+     0.46372381231501203
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.2866401346271443,
+     0.49098100972772496
+    ],
+    "refutes": true
+   },
+   {
+    "n": 32,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     1.1584713644471076,
+     1.390108879220699
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     1.1039519575359535,
+     1.424328177977637
+    ],
+    "refutes": true
+   },
+   {
+    "n": 32,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     0.6202219319166966,
+     1.0120007473602324
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.5476515282550065,
+     1.0854646600112052
+    ],
+    "refutes": true
+   },
+   {
+    "n": 256,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.324009018463868,
+     0.4448513702852299
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.2898188422815129,
+     0.4704188626070218
+    ],
+    "refutes": true
+   },
+   {
+    "n": 256,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     1.1125116454488446,
+     1.3634301066247239
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     1.0465313043183673,
+     1.3971613392091986
+    ],
+    "refutes": true
+   },
+   {
+    "n": 256,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     0.6647987616344571,
+     0.9696404520151773
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.6057345923103692,
+     1.0573299624459591
+    ],
+    "refutes": true
+   },
+   {
+    "n": 1000,
+    "eps": 0.03,
+    "informative": false,
+    "log10_ratio_ci": [
+     0.41599790763621414,
+     0.5511312399123947
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.3850487723033602,
+     0.5869974869489334
+    ],
+    "refutes": true
+   },
+   {
+    "n": 1000,
+    "eps": 0.01,
+    "informative": false,
+    "log10_ratio_ci": [
+     1.1827959209717012,
+     1.4366688053614656
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     1.1190520903115555,
+     1.470887771733198
+    ],
+    "refutes": true
+   },
+   {
+    "n": 1000,
+    "eps": 0.005,
+    "informative": true,
+    "log10_ratio_ci": [
+     0.6458999095827429,
+     0.955296942048987
+    ],
+    "better": "B",
+    "log10_ratio_ci_simultaneous": [
+     0.5847438236286924,
+     1.034029809972759
+    ],
+    "refutes": true
+   }
+  ]
+ },
+ "Pr3": {
+  "verdict": "inconclusive",
+  "certified_cells": {
+   "n6": "conservative",
+   "n10": "conservative",
+   "n16": "conservative",
+   "n32": "conservative",
+   "n64": "conservative",
+   "s2_0": "conservative",
+   "s2_1": "conservative",
+   "s2_6": "conservative",
+   "n32_a01": "conservative",
+   "p5": "conservative"
+  },
+  "lasso_cells": {
+   "1000": {
+    "fwer": 0.0,
+    "k": 0,
+    "R": 500,
+    "wilson95": [
+     4.336808689942018e-19,
+     0.007624340461552241
+    ],
+    "verdict": "conservative",
+    "ols_fwer": 0.0
+   },
+   "10000": {
+    "fwer": 0.0,
+    "k": 0,
+    "R": 500,
+    "wilson95": [
+     4.336808689942018e-19,
+     0.007624340461552241
+    ],
+    "verdict": "conservative",
+    "ols_fwer": 0.0
+   },
+   "100000": {
+    "fwer": 0.0,
+    "k": 0,
+    "R": 500,
+    "wilson95": [
+     4.336808689942018e-19,
+     0.007624340461552241
+    ],
+    "verdict": "conservative",
+    "ols_fwer": 0.0
+   }
+  },
+  "conditional_on": "Appendix A",
+  "note": "no evidence of violation is not proof of coverage; cells marked inconclusive or conservative are reported as such (A1.4)"
+ },
+ "Pr4": {
+  "verdict": "confirmed",
+  "decided_fraction": 0.0,
+  "wilson95": [
+   4.336808689942018e-19,
+   0.007624340461552241
+  ],
+  "rule": "decided = any threshold label given; confirmed if Wilson-95 upper < alpha, refuted if lower > alpha"
+ },
+ "Pr5": {
+  "verdict": "confirmed",
+  "scope": "price relative to the frozen M_point; a price at equal effective risk only where equal_risk_interpretable is true",
+  "centre": {
+   "r_cert_exact": 5.103117505995204,
+   "ci": [
+    4.988009592326139,
+    5.203836930455635
+   ],
+   "r_cert_executed": 9.59232613908873,
+   "executed_ci": [
+    9.59232613908873,
+    9.59232613908873
+   ],
+   "verdict": "confirmed",
+   "ci_with_m_point_uncertainty": [
+    3.9754253308128544,
+    6.541033434650456
+   ],
+   "baseline_fwer_verdict": "conservative",
+   "equal_risk_interpretable": true
+  },
+  "growth": {
+   "slope_log_R_vs_log_log_N2": 0.16920773905200162,
+   "ci": [
+    0.12939062825661735,
+    0.2044852816524714
+   ],
+   "verdict": "confirmed",
+   "ci_with_m_point_uncertainty": [
+    -0.3390486686478998,
+    0.4807798918758001
+   ],
+   "equal_risk_interpretable": false
+  },
+  "rule": "centre: confirmed if the bootstrap CI of R_cert (exact) lies in [1.5, 10], refuted if entirely outside; growth: slope of log R_cert on log log N2 over n in {6,10,16,32,64}, confirmed if CI < 1, refuted if CI > 1; refutations use 97.5 % CIs (two parts), confirmations 95 %"
+ },
+ "Pr6": {
+  "verdict": "inconclusive",
+  "M": 10000,
+  "ratio_ustat": 1.1261173350871156,
+  "ratio_lasso": 1.0761441631627249,
+  "stat": 0.04997317192439077,
+  "stat_ci": [
+   -0.08981212504918323,
+   0.15689843214716692
+  ],
+  "rule": "stat = |ratio_U - 1| - |ratio_LASSO - 1| at M = 1e4 (ratio = RMSE(s2=30)/RMSE(s2=1)); paired bootstrap over seeds; confirmed if CI < 0, refuted if CI > 0, else inconclusive"
+ },
+ "Pr7": {
+  "verdict": "confirmed",
+  "additive_logit_energy": [
+   2.9987676205011445e-32,
+   2.9987676205011445e-32
+  ],
+  "sigmoid_prob_energy": 0.00021750960185064168
+ },
+ "mode": "final",
+ "integrity_problems": [],
+ "source": "C:\\Users\\User\\Desktop\\neural-decompilation-lab\\research\\INV-01.04\\results\\eval",
+ "tuning_version": "f2726b7c6796",
+ "provenance": {
+  "analysis_hash": "6463b8f082e0",
+  "analysis_env": {
+   "python": "3.14.10",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "sklearn": "1.10.0",
+   "commit": "1b1a4d581755d2b4c36c96d38fcc4895cc9c22bf",
+   "dirty": false
+  },
+  "record_versions": [
+   "118ce6670629"
+  ],
+  "record_envs": [
+   {
+    "commit": "000a9e88fe5b86e05ae76c4164a8e0eb80e8628b",
+    "dirty": false,
+    "numpy": "2.5.5",
+    "python": "3.14.10",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0"
+   }
+  ]
+ }
+}
