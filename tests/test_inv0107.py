@@ -10,12 +10,13 @@ import common as C  # noqa: E402
 import directions as D  # noqa: E402
 import method as M  # noqa: E402
 import nets as N  # noqa: E402
+import stored as S  # noqa: E402
 
 OPS = ("a+b", "a*b")
 X = N.inputs(np.random.default_rng(0), 1000)
 
 
-@pytest.mark.parametrize("kind", ["K1", "K2", "K3", "K4"])
+@pytest.mark.parametrize("kind", ["K1", "K2", "K3", "K4", "K5", "K6"])
 def test_hand_built_networks_compute_the_task(kind):
     net = N.hand_built(kind)[0]
     assert N.rmse(net, "T1") < 0.01
@@ -90,3 +91,34 @@ def test_a_linear_reader_cannot_tell_the_gated_classes_apart():
     a, b, c = (C.reader(net, 1, C.CLASSES[k], prog, np.random.default_rng(8), 2000)(h) for k in ("gated", "correct0", "correct1"))
     np.testing.assert_allclose(a, b, atol=1e-9)
     np.testing.assert_allclose(a, c, atol=1e-9)
+
+
+def known_blocks():
+    """Directions of the unused product and of the condition in layer 1 of K1, read from its weights."""
+    W2 = N.hand_built("K1")[0][1][0]
+    U, G = W2[:, 2].copy(), np.zeros(N.WIDTH)
+    U[:2], G[:2] = 0, (1, -1)
+    return np.stack([U / np.linalg.norm(U), G / np.linalg.norm(G)], 1)
+
+
+def test_two_step_interchange_recovers_the_unused_branch_of_k1_only_with_the_right_content():
+    net, R = N.hand_built("K1")[0], known_blocks()
+    assert S.test(net, 0, 1, "right", R, 1, np.random.default_rng(9))["score"] > 0.99
+    assert S.test(net, 0, 1, "max", R, 1, np.random.default_rng(9))["score"] < 0.5
+
+
+def test_two_blocks_never_interact_in_a_last_hidden_layer():
+    """Why the question of revision 4 cannot be asked there."""
+    net, rng = N.init(np.random.default_rng(10)), np.random.default_rng(11)
+    R = D.retract(rng.normal(size=(N.WIDTH, 8)))
+    h, hs, ht = (N.hidden(net, N.inputs(rng, 500))[1] for _ in range(3))
+    u, g = (hs - h) @ R[:, :4] @ R[:, :4].T, (ht - h) @ R[:, 4:] @ R[:, 4:].T
+    np.testing.assert_allclose(N.tail(net, 1, h + u + g) - N.tail(net, 1, h + u) - N.tail(net, 1, h + g) + N.tail(net, 1, h), 0, atol=1e-9)
+
+
+def test_k5_and_k6_switch_off_one_branch_while_it_is_unused():
+    rng = np.random.default_rng(12)
+    for kind, sign, units in (("K5", 1, slice(2, 4)), ("K6", -1, slice(0, 2))):
+        net = N.hand_built(kind)[0]
+        assert N.hidden(net, S.side(rng, 500, sign))[1][:, units].max() < 1e-9
+        assert N.hidden(net, S.side(rng, 500, -sign))[1][:, units].max() > 0.5

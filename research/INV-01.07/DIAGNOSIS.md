@@ -118,3 +118,5 @@ The review found two faults in the controls above, and both are right:
 - **Layer 2: weak.** The condition is met, but by 0.02. There is little room there to tell programs apart.
 - In layer 2, *a > 0* gives the same scores as the first wrong program because, in the *gated* form, they are the same program. The first control was only faulty in layer 1.
 - These rivals are chosen by us. Others could do better.
+
+**Note added after revision 4.** Its controls show that learned directions can produce an effect the network never has (`DESIGN_R4.md`, section 7). The results above show that the program is compatible with these layers and that the rivals tried are not. They do not show that the networks work that way.

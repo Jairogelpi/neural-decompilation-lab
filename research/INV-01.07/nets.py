@@ -44,6 +44,7 @@ def output(net, x):
 def hand_built(kind):
     """Returns (net, true label of each unit per layer). K1: one role per unit. K2: two units serve both branches. K3: K1 plus a layer that mixes the branches.
     K4: the second layer always holds the product and adds a gated correction (its labels are those of K1 and do not apply to layer 2).
+    K5: layer 2 holds the condition, the sum always and the product only while in use. K6: the reverse. Neither has labels.
 
     a*b = ((a+b)^2 - (a-b)^2) / 4, each square interpolated linearly between 0, .5, 1, 1.5 and 2.
     Second layer: relu(±sum + 2(g-1)) and relu(±product - 2g), with g = 1 if c > 0 and 0 otherwise.
@@ -82,6 +83,23 @@ def hand_built(kind):
         W2[0, [PP, PM]], W2[1, [PP, PM]] = 4, -4
         b2[:] = 0
         b2[[PP, PM]] = -4
+    if kind in ("K5", "K6"):                    # the condition and both branches reach layer 2, but one branch is switched off when unused; layer 3 selects
+        G, prod, plus = 4, W2[:, PP].copy(), W2[:, SP].copy()
+        prod[:2], plus[:2] = 0, 0
+        W2[:], b2[:] = 0, 0
+        W2[[0, 1], G] = 1, -1
+        W2[:, SP], W2[:, SM], W2[:, PP], W2[:, PM] = plus, -plus, prod, -prod
+        W3, b3 = np.zeros((WIDTH, WIDTH)), np.zeros(WIDTH)
+        W3[SP, [SP, SM]] = W3[PP, [PP, PM]] = 1, -1
+        W3[SM, [SP, SM]] = W3[PM, [PP, PM]] = -1, 1
+        W3[G, [SP, SM, PP, PM]], b3[[SP, SM]] = (2, 2, -2, -2), -2
+        if kind == "K5":
+            W2[0, [PP, PM]], W2[1, [PP, PM]] = -2, 2
+        else:
+            W2[0, [SP, SM]], W2[1, [SP, SM]], b2[[SP, SM]] = 2, -2, -2
+        V = np.zeros((WIDTH, 1))
+        V[[SP, SM, PP, PM], 0] = 1, -1, 1, -1
+        return [(W1, b1), (W2, b2), (W3, b3), (V, np.zeros(1))], None
     lab2[SP] = lab2[SM] = "pos"
     lab2[PP] = lab2[PM] = "neg"
     V = np.zeros((WIDTH, 1))

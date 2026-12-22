@@ -1,6 +1,6 @@
 # INV-01.07 · Revision 4: is the unused branch stored? (one-page draft)
 
-**Status:** 2026-12-22, approved for the controls and, if they pass, the pilot. Not implemented yet. No trained network has been touched. Revision 3 failed its controls; this replaces its question.
+**Status:** 2026-12-22. **Stopped: two of the six controls failed (§7).** The pilot on trained networks was not run. Revision 3 also failed its controls; this one had replaced its question.
 
 ## 1. Question
 
@@ -29,7 +29,7 @@ Two blocks of k orthonormal directions in one layer: U (the unused branch) and G
 5. **It says less than "the result is stored".** With k > 1, U may carry the ingredients of a·b and not the product. Only k = 1 would support the stronger claim, and in the diagnosis one direction was not enough in layer 1.
 6. **Most of the data already exists.** It is one part of the *select* pairs of the diagnosis (0.86). What is new: s and x on the same side, one question per branch, and controls with a known "no".
 
-**Known risk.** A subspace can seem to carry a variable by waking a path that the network does not use ([Makelov et al.](https://arxiv.org/abs/2311.17030)), and learned directions can show effects that come from their objective ([2611.05033](https://arxiv.org/abs/2611.05033)). So far only the abstracts were read; both must be read in full before writing code.
+**Known risk.** A subspace can seem to carry a variable by waking a path that the network does not use ([Makelov et al.](https://arxiv.org/abs/2311.17030)), and learned directions can show effects that come from their objective ([2611.05033](https://arxiv.org/abs/2611.05033)). The main text of both was read before writing code; the appendices only in part.
 
 ## 4. Controls, required before any trained network
 
@@ -59,3 +59,35 @@ Two new hand-built networks with three hidden layers, tested in the second. The 
 ## 6. Limits
 
 We still supply the operations: this is not decompilation. "Stored" means "available to the network if the condition changes", nothing stronger. A quick search found no earlier test of the unused branch of a conditional, but it was one query: it does not support any claim of novelty.
+
+## 7. Result of the controls: two of six fail
+
+`controls_r4.py`, about two minutes on a laptop, `results/controls_r4.json`. Storage score with k = 4, the main setting:
+
+| Network, layer | Unused branch | Stored? | Score | Required | |
+|---|---|---|---|---|---|
+| K1, 1 | a·b | Yes | 1.00 | ≥ 0.80 | passes |
+| K1, 1 | a + b | Yes | **0.27** | ≥ 0.80 | **fails** |
+| K5, 2 | a·b | **No** | **0.55** | ≤ 0.50 | **fails** |
+| K5, 2 | a + b | Yes | 1.00 | ≥ 0.80 | passes |
+| K6, 2 | a·b | Yes | 1.00 | ≥ 0.80 | passes |
+| K6, 2 | a + b | **No** | 0.14 | ≤ 0.50 | passes |
+
+The two failures are different.
+
+1. **K1, a false "no": the search did not find the directions.** With k = 1 and k = 8 the same case scores 1.00. With k = 1, another "yes" fails instead (K5, a + b: 0.06). Three random starts are not enough. More starts might fix this.
+2. **K5, a false "yes": the fault is in the question, not in the search.** It scores 0.55 with k = 1, 4 and 8. The product units are exactly 0 while c > 0, so nothing is stored. But the layer keeps the size of a + b, and a·b can be guessed from it: a linear guess has a correlation of 0.85 and is right in 0.64 of the cases (`why_k5_fails.py`, exploratory). The learned directions read that guess and write it into the switched-off units, which the network never does. This is the illusion of Makelov et al., and §4 named it as the risk.
+
+**The limit of 0.50 was mine and had no calculation behind it.** The figure of 0.64 could have been worked out before running, and it already announced the failure. The limit is not changed after seeing the result.
+
+**The check from the paper does not rescue the test.** Removing from the inserted value what the next layer ignores lowers K5 to 0.20, but it also lowers a true "yes" (K1, a + b, k = 1) from 1.00 to 0.24. In trained networks the next layer reads every direction, so it would remove nothing.
+
+## 8. Consequence
+
+**In layer 1 of a trained network this test would probably say "yes" whatever the network does.** That layer is made of many simple functions of a and b, from which a·b can be guessed much better than in K5. A "yes" would not tell us whether the network uses it. We have not tested this; it is the reason not to insist.
+
+Two designs in a row have failed on known networks for the same underlying reason: **what can be read or written with learned directions is not what the network does.** Following §5, the recommendation is to **stop asking which program the network runs by means of learned directions.**
+
+What still stands is the diagnosis: with the right program, learned directions predict interventions better than with every rival tried. In the light of this result it must be read with more care: it shows that the program is *compatible* with the layer, not that the network works that way.
+
+**Suggested next step (not designed yet):** learn nothing. In K1, reading the variables through the network's own weights gave 1.00 where the learned reader gave 0.77. The networks are small enough to be written exactly as a set of linear pieces. The question would become whether those pieces can be simplified into a short program, first in K1–K6, where the answer is known.

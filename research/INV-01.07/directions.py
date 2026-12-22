@@ -70,33 +70,14 @@ def retract(R):
     return Q * np.where(np.diag(r) < 0, -1, 1)
 
 
-def learn(net, layer, form, prog, k, rng, starts=3, steps=2000, batch=512, pool=4000, lr=0.03):
-    """Orthonormal R (units, variables * k). Learns only from single-variable interchanges and from replacing the rest of the space."""
-    names, nv = ORDER[form], len(ORDER[form])
-    x = N.inputs(rng, pool)
-    H, var = N.hidden(net, x)[layer], prog(x)
-    base = N.tail(net, layer, H)
-    y0 = M.readout(form, var)
+def optimise(loss_grad, shape, rng, starts, steps, lr):
+    """Adam on orthonormal matrices; keeps the start with the lowest loss over the last 200 steps. loss_grad(R) -> loss, gradient."""
     best = (np.inf, None)
     for _ in range(starts):
-        R = retract(rng.normal(size=(H.shape[1], nv * k)))
+        R = retract(rng.normal(size=shape))
         m, v, trace = np.zeros_like(R), 0.0, []
         for t in range(1, steps + 1):
-            i, j = rng.integers(0, pool, (2, batch))
-            D, grad, total = H[j] - H[i], np.zeros_like(R), 0.0
-            for q in range(nv + 1):
-                rest = q == nv
-                cols = slice(None) if rest else slice(q * k, (q + 1) * k)
-                B = R[:, cols]
-                part = (D @ B) @ B.T
-                out, back = tail_grad(net, layer, H[i] + (D - part if rest else part))
-                goal = base[i]
-                if not rest:
-                    goal = goal + M.readout(form, {a: (b[j] if a == names[q] else b[i]) for a, b in var.items()}) - y0[i]
-                err = out - goal
-                total += np.mean(err ** 2)
-                G = back(2 * err / batch)
-                grad[:, cols] += (-1 if rest else 1) * (D.T @ (G @ B) + G.T @ (D @ B))
+            total, grad = loss_grad(R)
             sym = R.T @ grad
             grad = grad - R @ (sym + sym.T) / 2                    # component tangent to the orthonormal matrices
             m += 0.1 * (grad - m)
@@ -108,6 +89,34 @@ def learn(net, layer, form, prog, k, rng, starts=3, steps=2000, batch=512, pool=
         if loss < best[0]:
             best = loss, R
     return best[1], best[0]
+
+
+def learn(net, layer, form, prog, k, rng, starts=3, steps=2000, batch=512, pool=4000, lr=0.03):
+    """Orthonormal R (units, variables * k). Learns only from single-variable interchanges and from replacing the rest of the space."""
+    names, nv = ORDER[form], len(ORDER[form])
+    x = N.inputs(rng, pool)
+    H, var = N.hidden(net, x)[layer], prog(x)
+    base = N.tail(net, layer, H)
+    y0 = M.readout(form, var)
+
+    def loss_grad(R):
+        i, j = rng.integers(0, pool, (2, batch))
+        D, grad, total = H[j] - H[i], np.zeros_like(R), 0.0
+        for q in range(nv + 1):
+            rest = q == nv
+            cols = slice(None) if rest else slice(q * k, (q + 1) * k)
+            B = R[:, cols]
+            part = (D @ B) @ B.T
+            out, back = tail_grad(net, layer, H[i] + (D - part if rest else part))
+            goal = base[i]
+            if not rest:
+                goal = goal + M.readout(form, {a: (b[j] if a == names[q] else b[i]) for a, b in var.items()}) - y0[i]
+            err = out - goal
+            total += np.mean(err ** 2)
+            G = back(2 * err / batch)
+            grad[:, cols] += (-1 if rest else 1) * (D.T @ (G @ B) + G.T @ (D @ B))
+        return total, grad
+    return optimise(loss_grad, (H.shape[1], nv * k), rng, starts, steps, lr)
 
 
 def test(net, layer, form, prog, R, k, rng, n=2000):
