@@ -1,0 +1,61 @@
+{
+ "arms": [
+  {
+   "hf_max_diff": 0.0002002716064453125,
+   "hf_mean_diff": 6.966292858123779e-07,
+   "evaluators_max_diff": 3.0517578125e-05,
+   "intact_mean": 2.759277392178774,
+   "n_prompts": 512,
+   "token_shape": [
+    512,
+    15
+   ],
+   "left_padded": false,
+   "lengths": {
+    "13": 224,
+    "14": 160,
+    "15": 128
+   },
+   "read_at_padding": 384,
+   "arm": "B1",
+   "configs": 64,
+   "seconds": 80.69504070281982,
+   "finite": true,
+   "gpu": "NVIDIA A10",
+   "torch": "2.6.0+cu124",
+   "commit": "9b6fa9df23738b0f49752f3c73e7e1bc64884a93",
+   "dirty": true
+  },
+  {
+   "arm": "B2",
+   "configs": 64,
+   "seconds": 14.900717735290527,
+   "finite": true,
+   "gpu": "NVIDIA A10",
+   "torch": "2.6.0+cu124",
+   "commit": "9b6fa9df23738b0f49752f3c73e7e1bc64884a93",
+   "dirty": true
+  },
+  {
+   "arm": "B3",
+   "configs": 64,
+   "seconds": 14.599915027618408,
+   "finite": true,
+   "gpu": "NVIDIA A10",
+   "torch": "2.6.0+cu124",
+   "commit": "9b6fa9df23738b0f49752f3c73e7e1bc64884a93",
+   "dirty": true
+  },
+  {
+   "arm": "B4",
+   "configs": 64,
+   "seconds": 14.46190881729126,
+   "finite": true,
+   "gpu": "NVIDIA A10",
+   "torch": "2.6.0+cu124",
+   "commit": "9b6fa9df23738b0f49752f3c73e7e1bc64884a93",
+   "dirty": true
+  }
+ ],
+ "projected_gpu_hours": 2.216134796142578
+}
