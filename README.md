@@ -31,7 +31,7 @@ Neural Decompilation Lab (NDL) is an independent research initiative exploring t
 | ID | Investigation | Category | Training | Reproducibility | Original research |
 |----|---------------|----------|----------|-----------------|-------------------|
 | [INV-00](research/INV-00/) | Anatomy of a Neural Black Box | Foundations | Completed | Verified (CI) | None (educational) |
-| INV-01 | Neural Interaction Recovery | Foundations | In progress (INV-01.04 tuned, evaluation pending review) | — | — |
+| INV-01 | Neural Interaction Recovery | Foundations | In progress (INV-01.04 evaluated: 3 predictions confirmed, 2 refuted, 2 inconclusive) | — | — |
 
 See [ROADMAP.md](ROADMAP.md).
 
