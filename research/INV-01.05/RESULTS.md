@@ -2,7 +2,7 @@
 
 Evaluation run on 2026-12-22 under `DESIGN.md` and its Addenda 1 and 2, from commit `57c2b70`. All 12,500 planned records of Phase A and the five GPT-2 tables of Phase B passed the integrity checks, with no failed fit. The predictions and decision rules were fixed before any evaluation seed was used.
 
-We measure **recovery of interactions** (Walsh coefficients), not recovery of mechanisms. These results have not been audited or reproduced independently.
+We measure **recovery of interactions** (Walsh coefficients), not recovery of mechanisms. The results audit kept the five verdicts and asked for the limit of SPEX's budgets to be explicit; see [After the audit](#after-the-audit). Nobody has reproduced the results independently.
 
 ## Verdicts
 
@@ -10,13 +10,13 @@ We measure **recovery of interactions** (Walsh coefficients), not recovery of me
 |---|---|---|
 | **Pr1** LASSO needs at most half of SPEX's evaluations at n = 32, 64 and 128 | **Inconclusive** | M₉₀ ratio 0.60, 0.46 and 0.41. At n = 32 the 98.33 % CI is [0.30, 0.60] |
 | **Pr2** With 10,752 evaluations, SPEX's error on pairs is at most half of LASSO's | **Confirmed** | Median NRMSE₂ 4·10⁻¹⁶ (SPEX) against 0.036 (LASSO) |
-| **Pr3** A dense tail at least doubles SPEX's cost, but not LASSO's | **Refuted** | Measured M₉₀ does not change for either method (growth 1.0) |
-| **Pr4** Epistatic Circuits' r ≥ 0.95 is reproduced on 12 heads | **Refuted** | Median r = 0.935, CI [0.930, 0.938] |
+| **Pr3** A dense tail at least doubles SPEX's cost, but not LASSO's | **Refuted on the tested budgets** | Measured M₉₀ does not change for either method (growth 1.0) |
+| **Pr4** Epistatic Circuits' r ≥ 0.95 is reproduced on 12 heads | **Refuted (partial reproduction)** | Median r = 0.935, CI [0.930, 0.938] |
 | **Pr5** On pairs alone, r is below 0.90 | **Confirmed** | Median r = 0.803, CI [0.788, 0.824] |
 
 Read them with these cautions:
 
-- **Pr1 and Pr3 are limited by SPEX's smallest budget.** SPEX already met the target there, so its M₉₀ means "at most this". Its true cost may be lower, which weakens LASSO's advantage in Pr1. In Pr3, any increase below that minimum is invisible.
+- **Pr1 and Pr3 are limited by SPEX's smallest budget.** SPEX already met the target there, so its M₉₀ means "at most this". Its true cost may be lower, which weakens LASSO's advantage in Pr1. In Pr3, any increase below that minimum is invisible. So we do **not** claim that LASSO is always cheaper, nor that a dense tail cannot double SPEX's true cost.
 - **Pr2 favours SPEX.** The planted functions have no noise, and this LASSO only models orders ≤ 2. With order 3 allowed, its NRMSE₂ falls to 0.009, which is still far from exact.
 - **Pr4 is a partial reproduction.** We used 12 heads instead of 15. Two of the authors' own committed results (0.937 and 0.927) are also below 0.95.
 - **Pr4 and Pr5 vary the sampled coalitions only.** Their intervals say nothing about other prompts, heads or models.
@@ -37,7 +37,7 @@ M₉₀ is the smallest budget with F1 ≥ 0.9 on pairs in at least 90 % of the 
 | Dense tail | ≤ 672 | 400 |
 | AND gate of 5 inputs | 5,376 | 672 |
 
-- **Finding the pairs and measuring them are different tasks.** LASSO finds them with fewer evaluations in every cell. SPEX measures them almost exactly in the sparse cells, while LASSO's median NRMSE₂ at the centre is 0.23 at 400 evaluations and 0.036 at 10,752.
+- **Finding the pairs and measuring them are different tasks.** On the budgets tested, LASSO finds them with fewer evaluations in all nine cells; in eight of them SPEX's cost is only an upper bound. SPEX measures them almost exactly in the sparse cells, while LASSO's median NRMSE₂ at the centre is 0.23 at 400 evaluations and 0.036 at 10,752.
 - **The dense tail does affect SPEX's accuracy**, although not its M₉₀. At 672 evaluations its NRMSE₂ is 0.10 and its precision on triples is 0.90. Both errors vanish from 5,376 on.
 - **The AND gate is SPEX's hard case.** At 672 evaluations its recall on pairs is 0.06.
 - **LASSO with order ≤ 3** (centre only) has M₉₀ = 200 and also recovers the triples. Its number of features grows with n³, and it was not tested at n = 64 or 128.
@@ -71,7 +71,10 @@ Median over 100 draws of coalitions, in the corrected arm B2. The error is NRMSE
 | Both | B1 → B2 | 0.979 | 6.1 % |
 | Mean or zero ablation | B2 → B3 | 0.835 | 15.2 % |
 
-These compare the exact coefficients of each table, without sampling.
+These compare the exact coefficients of each table, without sampling. Correlation ignores scale, so size was checked separately (exploratory, after the evaluation, `posthoc_arms.py`):
+
+- **The wrong read-out position shrinks the interactions.** Reading the last real token makes order-1 coefficients 2.45 times larger and pairs 2.36 times larger (ratio of norms). The pattern is kept: 9 of the 10 largest pairs are the same, and the 4 that change sign hold 0.2 % of the pair energy.
+- **Mean and zero ablation give the same overall size but not the same pairs.** Only 6 of the 10 largest are shared. Most of the 10 pairs that change sign are small, but one is the 6th largest under mean ablation. Together they hold 9 % of the pair energy under mean ablation and 2 % under zero ablation.
 
 ## Evidence for INV-01.06
 
@@ -79,19 +82,21 @@ INV-01.06 has not been started. For these heads and prompts only:
 
 | Open question | Evidence |
 |---|---|
-| Does `coalition_sweep.py` read some prompts at a padding token? | **Yes**, 384 of 512. It lowers the mean output of the intact model from 2.76 to 0.61, but the interactions change little |
+| Does `coalition_sweep.py` read some prompts at a padding token? | **Yes**, 384 of 512. It lowers the mean output of the intact model from 2.76 to 0.61 and makes the interactions about 2.4 times smaller, but keeps their pattern (r = 0.98 on pairs) |
 | Do order-1 effects hide poor recovery of pairs? | **Yes** at 65–78 evaluations, and hardly from 156 on |
 | Is the Monte Carlo baseline weak because it is not centred? | **Only partly.** At 78 evaluations, centring raises r on pairs from 0.27 to 0.41 in B2 and does not help in B1. LASSO reaches 0.80 and 0.79 |
-| Do pair signs depend on the ablation? | **Yes**, 15 % change between mean and zero ablation, in one head set |
+| Do pair signs depend on the ablation? | **Yes**, 10 of 66 change between mean and zero ablation, in one head set. Most are small pairs |
 | Mislabelled EAP value, path patching, resample noise, CIF | Not studied |
 
 *To verify:* whether SPEX's code and paper use the same residual-energy threshold (Addendum 1).
 
 ## Input for H001 v3
 
-- In these cells one fixed rule was enough to choose by cost of detection: LASSO was cheaper in all nine. An adaptive choice would have to beat that rule, and nothing here shows that it can.
+- In these cells one fixed rule was enough to choose by measured cost of detection: LASSO met the target at a smaller tested budget in all nine. An adaptive choice would have to beat that rule, and nothing here shows that it can.
 - The better method depends on the goal (finding or measuring) and on how sparse the function is.
 - Results on planted functions did not carry over to GPT-2 for SPEX. A new method should be tested on both.
+- On GPT-2, the simple alternative to beat is to spend more evaluations with LASSO or OLS: 156 instead of 78 raises r on pairs from 0.80 to 0.95.
+- Which pairs are large depends on the ablation. Robustness to the intervention is a candidate question, with evidence from one head set only.
 
 ## Limitations
 
@@ -100,6 +105,14 @@ INV-01.06 has not been started. For these heads and prompts only:
 - **M₉₀** is only resolved to about a factor of 2, because of the budgets SPEX accepts.
 - **SPEX's published results** on language tasks were not reproduced (decision D1).
 - **Bootstrap intervals** over a few discrete budgets can collapse to a single point, as in Pr1 at n = 128. That is not certainty.
+
+## After the audit
+
+Changes to this document on 2026-12-22, after the audit of `3044ca7`. The verdicts, the data and the frozen analysis did not change.
+
+- The limit of SPEX's budgets is now stated in Pr3 and wherever costs are compared.
+- **Correction.** The first version said that the interactions "change little" when the read-out position is corrected. That holds for their pattern, not for their size.
+- The size of the pairs that change sign was added.
 
 ## Execution
 
@@ -118,6 +131,7 @@ With all heads active, every arm reproduced the unmodified model within 1.2·10�
 - `results/phase_a.jsonl` and `phase_a.json`: raw records and summary.
 - `results/tables/`: the five exhaustive GPT-2 tables, with their provenance.
 - `results/phase_b.json`: recovery scores and comparisons between arms.
+- `posthoc_arms.py`: exploratory comparison of arms; no verdict uses it.
 - `results/pilot_a.jsonl` and `pilot_b.json`: pilot, not used in the verdicts.
 
 Reproduce the analysis with `python research/INV-01.05/analyze.py` (about one hour on a laptop).
