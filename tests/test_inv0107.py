@@ -57,6 +57,15 @@ def test_replacing_units_by_their_maximum_finds_both_gate_units_of_k1():
     assert [i for i, t in enumerate(M.labels(net, 0, X, "pairs+max")[0]) if t == "gate"] == [0, 1]
 
 
+@pytest.mark.parametrize("name", D.RIVALS)
+def test_rival_programs_give_the_right_output_with_branches_that_differ(name):
+    net = N.hand_built("K1")[0]
+    for ops, y in ((OPS, N.target("T1", X)), (None, N.output(net, X))):
+        v = D.program(net, ops, name)(X)
+        np.testing.assert_allclose(M.readout("select", v), y)
+        assert np.std(v["f1"] - v["f0"]) > 0.3
+
+
 def test_gradient_through_the_rest_of_the_network():
     net, rng = N.init(np.random.default_rng(3)), np.random.default_rng(4)
     h, d = N.hidden(net, X)[0], 1e-6 * rng.normal(size=(len(X), N.WIDTH))

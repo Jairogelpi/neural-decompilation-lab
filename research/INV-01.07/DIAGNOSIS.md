@@ -89,3 +89,32 @@ Score 1.00 on new single interventions and on new pairs, with k = 1, 4 and 8. Sa
 ## 4. Recommendation
 
 By the rule fixed in advance, linear directions are adopted for the next design. Before any evaluation, that design should solve two problems found here: **telling the forms apart in layer 1**, and **a stricter control in layer 2**. H001 v3 stays unformulated until the reviewer decides.
+
+## 5. Harder rivals (added after the review of `fbd6cf0`; plan written before running)
+
+The review found two faults in the controls above, and both are right:
+
+1. **The wrong program was too easy to beat in layer 1.** Both of its branches were the whole output, so its condition had no effect at all.
+2. **In layer 2, new pairs are not a separate test.** The output is linear there and the directions are orthogonal, so the effect of two interchanges is exactly the sum of the two single effects. Only pairs in layer 1 count as evidence of generalisation.
+
+**New rivals.** All give exactly the right output, and their two branches differ:
+- *a > 0*, *b > 0* and *a + b > 0*: another condition; each branch is the task output at the input or at its mirror image across that condition.
+- *unused* (layer 1 only): the right condition and the right active branch, but another content for the branch not in use (a − b and max). In layer 2 it would be identical to the right program.
+
+**Reading, fixed now.** Same five networks, k = 4, *select* in layer 1 and *gated* in layer 2, medians. The result stays "specific" in a layer if the right program is ≥ 0.10 above the **best** rival there, on single interventions, and in layer 1 also on new pairs.
+
+### Result (`rivals.py`, `results/rivals.json`)
+
+| Median of 5 networks (range) | Layer 1, single | Layer 1, new pairs | Layer 2, single |
+|---|---|---|---|
+| **Right program** | **0.91** (0.86–0.99) | **0.86** (0.79–0.98) | **0.93** (0.91–0.97) |
+| a > 0 | 0.60 | 0.48 | 0.76 |
+| b > 0 | 0.60 | 0.49 | 0.76 |
+| a + b > 0 | 0.59 | 0.48 | **0.82** (0.79–0.84) |
+| Unused branch replaced | **0.68** (0.65–0.70) | **0.53** (0.52–0.58) | — |
+| Margin over the best rival (required 0.10) | 0.24, met | 0.34, met | **0.12, met narrowly** |
+
+- **Layer 1: the result holds.** The ranges do not overlap. The rival that differs only in the unused branch also fails, which suggests that this layer carries information on the branch not in use. It is not proof: programs that store nothing unused reach 0.89 there (section 2).
+- **Layer 2: weak.** The condition is met, but by 0.02. There is little room there to tell programs apart.
+- In layer 2, *a > 0* gives the same scores as the first wrong program because, in the *gated* form, they are the same program. The first control was only faulty in layer 1.
+- These rivals are chosen by us. Others could do better.

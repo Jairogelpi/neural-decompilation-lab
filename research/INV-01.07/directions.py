@@ -9,9 +9,27 @@ import nets as N
 ORDER = {f: list(v.values()) for f, v in M.FORMS.items() if v}
 
 
+def reflected(side, mirror):
+    """Rival with another condition: each branch is the output at x or at its mirror image, whichever lies on that branch's side."""
+    def rival(x, y, f1, f0):
+        s = side(x) > 0
+        yx, ym = y(x), y(mirror(x))
+        return np.where(s, yx, ym), np.where(s, ym, yx), s.astype(float)
+    return rival
+
+
+# Functionally exact, like the right program, but with a different condition or different unused branches, and branches that really differ.
+RIVALS = {
+    "a>0": reflected(lambda x: x[:, 0], lambda x: x * [-1, 1, 1]),
+    "b>0": reflected(lambda x: x[:, 1], lambda x: x * [1, -1, 1]),
+    "a+b>0": reflected(lambda x: x[:, 0] + x[:, 1], lambda x: np.stack([-x[:, 1], -x[:, 0], x[:, 2]], 1)),
+    "unused": lambda x, y, f1, f0: (np.where(x[:, 2] > 0, f1, x[:, 0] - x[:, 1]), np.where(x[:, 2] > 0, np.maximum(x[:, 0], x[:, 1]), f0), (x[:, 2] > 0).astype(float)),
+}
+
+
 def program(net, ops=None, wrong=False):
     """x -> values of every variable. ops=None: exact program built from the network's own outputs (for untrained networks).
-    wrong=True: the condition is a > 0 and each branch is the whole output, which is also functionally exact."""
+    wrong=True: the condition is a > 0 and each branch is the whole output, which is also functionally exact. wrong=name: one of RIVALS."""
     def f(x):
         if ops is None:
             up, down = x.copy(), x.copy()
@@ -20,7 +38,10 @@ def program(net, ops=None, wrong=False):
         else:
             f1, f0 = (N.LIB[k](x[:, 0], x[:, 1]) for k in ops)
             g = (x[:, 2] > 0).astype(float)
-        if wrong:
+        if wrong in RIVALS:
+            y = (lambda z: N.output(net, z)) if ops is None else (lambda z: M.readout("select", M.variables(z, ops)))
+            f1, f0, g = RIVALS[wrong](x, y, f1, f0)
+        elif wrong:
             f1 = f0 = g * f1 + (1 - g) * f0
             g = (x[:, 0] > 0).astype(float)
         return {"g": g, "f1": f1, "f0": f0, "d1": f1 - f0, "d0": f0 - f1, "g*f1": g * f1, "(1-g)*f0": (1 - g) * f0, "g*d1": g * (f1 - f0), "(1-g)*d0": (1 - g) * (f0 - f1)}
