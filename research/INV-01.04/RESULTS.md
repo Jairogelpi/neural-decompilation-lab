@@ -14,7 +14,11 @@ Evaluation run on 2026-12-22 (UTC) under `DESIGN.md` and its Addenda 1–10. The
 | **Pr6** Sparsity changes the U-statistic less than LASSO | **Inconclusive** | RMSE ratios 1.13 (U) and 1.08 (LASSO); statistic 0.05, CI [−0.09, 0.16] |
 | **Pr7** Additive logits have no energy above order 1, sigmoid outputs do | **Confirmed** | 3·10⁻³² against 2.2·10⁻⁴ |
 
-Pr3, Pr4 and Pr5 are conditional on Appendix A, which has not been formally reviewed. No evidence of violation is not proof of coverage.
+Pr3, Pr4 and Pr5 are conditional on Appendix A. An AI review found no error and supplied its unstated hypotheses ([review](APPENDIX_A_REVIEW.md)); a review by an independent mathematician is pending. No evidence of violation is not proof of coverage.
+
+Two verdicts need care (added after the review; the verdicts do not change):
+- **Pr4 is weak evidence.** If the theorem holds, only about 0.09 of 500 runs are expected to decide a threshold coefficient, so 0 of 500 was nearly automatic.
+- **Pr5 measures an oracle cost.** Each run stops when every coefficient of the *true* target set is labelled, and a real user does not know that set. R_cert is not the cost of a deployable procedure.
 
 ## Pr1 and Pr2: evaluations to reach ε
 
@@ -42,9 +46,9 @@ Point estimates of M_ε for mechanism P2. "100" is the smallest budget, so the t
 
 ## Pr3, Pr4 and Pr5: certification
 
-- **Certified method:** 0 errors in 500 runs in each of its 10 cells, all "conservative" under A1.4. Every run completed.
+- **Certified method:** 0 errors in 500 runs in each of its 10 cells, all "conservative" under A1.4. Every run completed. Some cells share masks, so these are not 5,000 independent trials.
 - **LASSO and OLS classifiers:** also 0 errors in 500 runs at M = 10³, 10⁴ and 10⁵. The predicted LASSO failure did not appear in this scenario, and the scenario is not changed afterwards.
-- **Price of certification at n = 32:** 5.10 times the frozen M_point. With the uncertainty of M_point, the CI is [3.98, 6.54]. Counting the evaluations actually executed in chunks of 2,000, it is 9.59.
+- **Price of certification at n = 32:** 5.10 times the frozen M_point. With the uncertainty of M_point, the CI is [3.98, 6.54]. Counting the evaluations actually executed, it is 9.59; completion is only checked every 2,000 evaluations, so a median of 2,128 becomes 4,000.
 - **Equal risk (Addendum 7).** At n = 32 the uncertified baseline had FWER 0.6 % at M_point and is "conservative", so the price can also be read at equal risk (both methods meet FWER ≤ 5 %), with the CI [3.98, 6.54]. **The growth part cannot:** the baseline is inconclusive at n = 6, 10 and 16. Growth is stated only relative to the frozen M_point; with its uncertainty, the slope CI is [−0.34, 0.48].
 
 ## Q3 and Q4 (descriptive)
@@ -61,7 +65,21 @@ Point estimates of M_ε for mechanism P2. "100" is the smallest budget, so the t
 - **Bootstrap intervals** are approximate, above all the simultaneous ones of Pr1 and Pr2 at R = 200.
 - **Scope.** Planted Walsh spectra with bounded values and uniform masks only. Nothing here has been tested on a real network.
 - **Baselines.** Several tuned values sit at the edge of their grid (`tuning.json: edge_optima`), including the finite-difference ρ at M = 10² and the Chebyshev r at every budget.
-- The run has not been reproduced independently.
+- The run has been repeated (see below) but not reproduced independently.
+
+## Repetition
+
+On 2026-12-22 the whole evaluation was run again on Modal, in a separate clone, with the same frozen code and seeds, and analysed again.
+
+| Comparison with the published run | Result |
+|---|---|
+| Records | 17,701 of 17,701; the manifest accepted them |
+| Bitwise identical (times, memory and environment aside) | 15,113 |
+| Largest difference in the other 2,588 | 2.4·10⁻¹⁴ |
+| Labels, errors and counts | No difference |
+| Verdicts Pr1–Pr7 | The same |
+
+This shows that the result is repeatable and does not depend on scheduling. It does **not** show that the code is correct or that the conclusions hold for other seeds, and it is not an independent reproduction. The repeated records are not stored in the repository; `modal_eval.py` generates them again.
 
 ## Files
 
