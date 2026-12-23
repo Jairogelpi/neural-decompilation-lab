@@ -1,0 +1,5413 @@
+[
+ {
+  "kind": "joined",
+  "i": 1000,
+  "truth": "A",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.11192987399999765,
+   "status": "certified",
+   "bound": 0.09698476058904407,
+   "certify_seconds": 8.416119726000005,
+   "counterexample": null,
+   "right": true
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9816330605854133,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "a",
+     "(b * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      0
+     ],
+     [
+      "*",
+      [
+       "x",
+       1
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      2.837717447234012e-06,
+      [
+       "a",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.0058346894325467,
+      [
+       "(a - (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.0058353721152594904,
+      [
+       "(a + (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.04289003470415803,
+      [
+       "a",
+       "y"
+      ]
+     ],
+     [
+      0.04289003470415803,
+      [
+       "(b * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.061950060985011955,
+      [
+       "(a + sign(a))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.061950060985011955,
+      [
+       "(a + sign(a))",
+       "y"
+      ]
+     ],
+     [
+      0.08565705435567157,
+      [
+       "(a * (a * a))",
+       "(b * sign(c))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0008561832647285597,
+     "largest": 0.004474668525239348,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(a * (b * sign(c)))",
+    "sampled": 0.0067318462556456675,
+    "status": "certified",
+    "bound": 0.09903458948081026,
+    "certify_seconds": 7.7822384799999895,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 107.90917399300001
+ },
+ {
+  "kind": "joined",
+  "i": 1001,
+  "truth": "A",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.19510036999997737,
+   "status": "certified",
+   "bound": 0.09681200948202104,
+   "certify_seconds": 96.812730671,
+   "counterexample": null,
+   "right": true
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9887213179449064,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "a",
+     "(b * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      0
+     ],
+     [
+      "*",
+      [
+       "x",
+       1
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      6.62578359986578e-06,
+      [
+       "a",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.006200885211329911,
+      [
+       "(a + (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.00621766941868906,
+      [
+       "(a - (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.057189375202989674,
+      [
+       "(a + sign(a))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.07325213001281394,
+      [
+       "a",
+       "y"
+      ]
+     ],
+     [
+      0.07325213001281394,
+      [
+       "(a + sign(a))",
+       "y"
+      ]
+     ],
+     [
+      0.07325213001281394,
+      [
+       "(b * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.07880808705760817,
+      [
+       "(a * (a * a))",
+       "(b * sign(c))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009689699913541642,
+     "largest": 0.005589334390906434,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(a * (b * sign(c)))",
+    "sampled": 0.014356305028424426,
+    "status": "certified",
+    "bound": 0.09942534811638186,
+    "certify_seconds": 98.450518311,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 230.009761014
+ },
+ {
+  "kind": "joined",
+  "i": 1002,
+  "truth": "A",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.167512682999984,
+   "status": "certified",
+   "bound": 0.09672333834121838,
+   "certify_seconds": 11.08106719700001,
+   "counterexample": null,
+   "right": true
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.978185029091783,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "a",
+     "(b * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      0
+     ],
+     [
+      "*",
+      [
+       "x",
+       1
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      3.6955400550329163e-06,
+      [
+       "a",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.006395400144582675,
+      [
+       "(a + (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.006419727160805834,
+      [
+       "(a - (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.044339112830014175,
+      [
+       "a",
+       "y"
+      ]
+     ],
+     [
+      0.044339112830014175,
+      [
+       "(b * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.06455710464660602,
+      [
+       "(a + sign(a))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.06455710464660602,
+      [
+       "(a + sign(a))",
+       "y"
+      ]
+     ],
+     [
+      0.09052446713567947,
+      [
+       "(a * (a * a))",
+       "(b * sign(c))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0008684481109786913,
+     "largest": 0.005227719133078526,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(a * (b * sign(c)))",
+    "sampled": 0.007701163716153267,
+    "status": "certified",
+    "bound": 0.09844818710844988,
+    "certify_seconds": 10.552306413000025,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "a",
+     "(b * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      0
+     ],
+     [
+      "*",
+      [
+       "x",
+       1
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      2.74865486418766e-05,
+      [
+       "a",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.000329849487254326,
+      [
+       "(a + (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.00034168302146237443,
+      [
+       "(a - (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.0076080248787556756,
+      [
+       "a",
+       "y"
+      ]
+     ],
+     [
+      0.0076080248787556756,
+      [
+       "(b * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.01139118238871311,
+      [
+       "(a * (a * a))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.01139118238871311,
+      [
+       "(a * (a * a))",
+       "y"
+      ]
+     ],
+     [
+      0.016693667967037504,
+      [
+       "(a + sign(a))",
+       "(b * sign(c))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0008717785928283322,
+     "largest": 0.0052277191330783014,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(a * (b * sign(c)))",
+    "sampled": 0.007701163716153267,
+    "status": "certified",
+    "bound": 0.09844818710844988,
+    "certify_seconds": 10.552306413000025,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 154.108191576
+ },
+ {
+  "kind": "joined",
+  "i": 1003,
+  "truth": "A",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.11977488000002268,
+   "status": "certified",
+   "bound": 0.0965245151618108,
+   "certify_seconds": 73.45965688300001,
+   "counterexample": null,
+   "right": true
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9791020570982987,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "a",
+     "(b * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      0
+     ],
+     [
+      "*",
+      [
+       "x",
+       1
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      6.226427856054878e-06,
+      [
+       "a",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.006242997070466565,
+      [
+       "(a + (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.0062677419255990855,
+      [
+       "(a - (b * b))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.04767909442108236,
+      [
+       "a",
+       "y"
+      ]
+     ],
+     [
+      0.04767909442108236,
+      [
+       "(b * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.06221933746410765,
+      [
+       "(a + sign(a))",
+       "(b * sign(c))"
+      ]
+     ],
+     [
+      0.06221933746410765,
+      [
+       "(a + sign(a))",
+       "y"
+      ]
+     ],
+     [
+      0.08426232874587677,
+      [
+       "(a * (a * a))",
+       "(b * sign(c))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009326314399805323,
+     "largest": 0.005435587660365946,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(a * (b * sign(c)))",
+    "sampled": 0.016309227841258985,
+    "status": "certified",
+    "bound": 0.09893684182532989,
+    "certify_seconds": 11.939089507999995,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 116.053449527
+ },
+ {
+  "kind": "joined",
+  "i": 1000,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1672123929999998,
+   "status": "certified",
+   "bound": 0.0961214132436799,
+   "certify_seconds": 6.8702260849999846,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9663833354520213,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      8.731047545504346e-05,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.03571064800281188,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.03571064800281188,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.19744223034158156,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0015680853756322056,
+     "largest": 0.005799249003360591,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.010638070041326454,
+    "status": "certified",
+    "bound": 0.09828790762770599,
+    "certify_seconds": 7.337037485000025,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      1.3592802088303365e-08,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      7.972017830101115e-05,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      7.972017830101115e-05,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.10542885679409106,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0015681383725738767,
+     "largest": 0.005799249003360535,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.010638070041326454,
+    "status": "certified",
+    "bound": 0.09828790762770599,
+    "certify_seconds": 7.337037485000025,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 180.63594549799998
+ },
+ {
+  "kind": "joined",
+  "i": 1001,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.16582311900000946,
+   "status": "certified",
+   "bound": 0.09517129416481843,
+   "certify_seconds": 8.295496479999997,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9554414675593297,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00014486109517947434,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.07481579450263776,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.07481579450263776,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.2187098600374887,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0019425204726466817,
+     "largest": 0.006643477510037795,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.013567520147199313,
+    "status": "certified",
+    "bound": 0.09772239517058312,
+    "certify_seconds": 7.176192821000001,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      1.8546058621319685e-08,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.00013233168706276418,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.00013233168706276418,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.07529034089877508,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0019431017842066747,
+     "largest": 0.0066400482971561885,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.013567520147199313,
+    "status": "certified",
+    "bound": 0.09772239517058312,
+    "certify_seconds": 7.176192821000001,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 153.694209994
+ },
+ {
+  "kind": "joined",
+  "i": 1002,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.16923675399999638,
+   "status": "certified",
+   "bound": 0.09577723021677356,
+   "certify_seconds": 6.053308313999992,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.968226893507359,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      8.05931576438598e-05,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.04954461285608041,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.04954461285608041,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.1974140460515403,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.001510456246537281,
+     "largest": 0.0060585390434026555,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01098763317025297,
+    "status": "certified",
+    "bound": 0.09794613001051365,
+    "certify_seconds": 5.861011869000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      9.99660242342457e-09,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      7.656080178243644e-05,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      7.656080178243644e-05,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.11155767468436975,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0015102000597286929,
+     "largest": 0.006058539043402783,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01098763317025297,
+    "status": "certified",
+    "bound": 0.09794613001051365,
+    "certify_seconds": 5.861011869000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 167.218497903
+ },
+ {
+  "kind": "joined",
+  "i": 1003,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1038506419999976,
+   "status": "certified",
+   "bound": 0.09543110259942456,
+   "certify_seconds": 4.377200481000017,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9564147801016487,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00010724277009887497,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.026674519532591846,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.026674519532591846,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.2169074401709133,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0017484679676363277,
+     "largest": 0.005955244156869027,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012622025490625223,
+    "status": "certified",
+    "bound": 0.0975869220977926,
+    "certify_seconds": 4.282801415000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      2.738698859812024e-08,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      9.649127921391369e-05,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0017486545178356518,
+     "largest": 0.005955244156868999,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012622025490625223,
+    "status": "certified",
+    "bound": 0.0975869220977926,
+    "certify_seconds": 4.282801415000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 125.13004997800002
+ },
+ {
+  "kind": "joined",
+  "i": 1000,
+  "truth": "C",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.15505676700001914,
+   "status": "certified",
+   "bound": 0.09660620215676012,
+   "certify_seconds": 89.99608258699999,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9743547666999959,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      4.592737410965013e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.008394265339793955,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.008436393864133963,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.04498723321737747,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.04498723321737747,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.056828251214715034,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.056828251214715034,
+      [
+       "(b + sign(b))",
+       "y"
+      ]
+     ],
+     [
+      0.07902159451823933,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009498368374744537,
+     "largest": 0.004713094671902887,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.009633133106158247,
+    "status": "certified",
+    "bound": 0.09858848862641614,
+    "certify_seconds": 90.456839992,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      4.531946844793112e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.002747255197983797,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.0027577592690818196,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.007172486372492431,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.007172486372492431,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.020354031338177488,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.020354031338177488,
+      [
+       "(b * (b * b))",
+       "y"
+      ]
+     ],
+     [
+      0.02234164425681879,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009579745255713418,
+     "largest": 0.004713094671902999,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.009633133106158247,
+    "status": "certified",
+    "bound": 0.09858848862641614,
+    "certify_seconds": 90.456839992,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 232.44326116899998
+ },
+ {
+  "kind": "joined",
+  "i": 1001,
+  "truth": "C",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1715531730000066,
+   "status": "certified",
+   "bound": 0.0967760610804303,
+   "certify_seconds": 103.572680988,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.980185464956151,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      6.637469367240852e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.007624467829502678,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.007652113167255455,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.04622081024405387,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.04622081024405387,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.05431615904064271,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.05431615904064271,
+      [
+       "(b + sign(b))",
+       "y"
+      ]
+     ],
+     [
+      0.07401763731338769,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0010122779768580068,
+     "largest": 0.005319144744062231,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01933348820142473,
+    "status": "certified",
+    "bound": 0.09880321249669248,
+    "certify_seconds": 101.03540628900001,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      1.0826918113280417e-05,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.0007306245834459297,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.0007389311204808087,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.004930265928671021,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.010558531015479124,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.010558531015479124,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.010558531015479124,
+      [
+       "(b * (b * b))",
+       "y"
+      ]
+     ],
+     [
+      0.01960775580230504,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0010189515831977743,
+     "largest": 0.005326237521189836,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01933348820142473,
+    "status": "certified",
+    "bound": 0.09880321249669248,
+    "certify_seconds": 101.03540628900001,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 260.562796946
+ },
+ {
+  "kind": "joined",
+  "i": 1002,
+  "truth": "C",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.19698929599999815,
+   "status": "certified",
+   "bound": 0.09688289282571295,
+   "certify_seconds": 82.79797818900002,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9838412418636533,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      4.057871424173523e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.008908238816834049,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.008930902794287134,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.04634144128899905,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.04634144128899905,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.06308679870091287,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.06308679870091287,
+      [
+       "(b + sign(b))",
+       "y"
+      ]
+     ],
+     [
+      0.07742611837639407,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009248357658206487,
+     "largest": 0.005123547169282264,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01456953660856218,
+    "status": "certified",
+    "bound": 0.09914695483191178,
+    "certify_seconds": 12.69704837399999,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      6.425123856653307e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.0008668208737440951,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.0008803216238227297,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.004533982635297638,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.0065968910544255705,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.0065968910544255705,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.0065968910544255705,
+      [
+       "(b * (b * b))",
+       "y"
+      ]
+     ],
+     [
+      0.007046223501261098,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009274030508794342,
+     "largest": 0.005123547169282152,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01456953660856218,
+    "status": "certified",
+    "bound": 0.09914695483191178,
+    "certify_seconds": 12.69704837399999,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 160.75160277499998
+ },
+ {
+  "kind": "joined",
+  "i": 1003,
+  "truth": "C",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.16683256699997173,
+   "status": "certified",
+   "bound": 0.09694175746751317,
+   "certify_seconds": 97.88157659400002,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9797432156638757,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      4.897592874930653e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.006627985692307473,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.006644165872000153,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.054634821924943344,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.05954649556846905,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.05954649556846905,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.05954649556846905,
+      [
+       "(b + sign(b))",
+       "y"
+      ]
+     ],
+     [
+      0.07494021087626415,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0009922204721523528,
+     "largest": 0.006043121151213233,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.007431396109990156,
+    "status": "certified",
+    "bound": 0.09882379166935544,
+    "certify_seconds": 92.543578102,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 232.52506162
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4008,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1668881059999876,
+   "status": "certified",
+   "bound": 0.09492470691764372,
+   "certify_seconds": 3.8657267709999985,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9530006073578248,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00400349099651191,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.26076045741344184,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0024563688243866445,
+     "largest": 0.009425028421990115,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01588189221705324,
+    "status": "certified",
+    "bound": 0.09756379046258952,
+    "certify_seconds": 3.9464176980000047,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.20271819501663402,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8082840764864513,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0024563688243866453,
+     "largest": 0.009425028421990115,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01588189221705324,
+    "status": "certified",
+    "bound": 0.09756379046258952,
+    "certify_seconds": 3.9464176980000047,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.001789417853220333,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.005365147711808417,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.005365147711808417,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.1492320189325811,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0024555463626648307,
+     "largest": 0.009425028421990115,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01588189221705324,
+    "status": "certified",
+    "bound": 0.09756379046258952,
+    "certify_seconds": 3.9464176980000047,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 196.76410932
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4009,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.18620283600000676,
+   "status": "certified",
+   "bound": 0.09695061250344077,
+   "certify_seconds": 3.206887615999989,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9649455652759147,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.005242851361103388,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.1318671314134037,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.002483569086250101,
+     "largest": 0.009158414817731485,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012544550778835872,
+    "status": "certified",
+    "bound": 0.0977338510969921,
+    "certify_seconds": 2.3740260630000023,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.16528403342203465,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8361788966885392,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.8361788966885392,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.8941690827254725,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.002483569086250091,
+     "largest": 0.009158414817731402,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012544550778835872,
+    "status": "certified",
+    "bound": 0.0977338510969921,
+    "certify_seconds": 2.3740260630000023,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.000266667933979246,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.0025042510750381626,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.0025042510750381626,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.05526922299497942,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.002483587158775043,
+     "largest": 0.00915841481773143,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012544550778835872,
+    "status": "certified",
+    "bound": 0.0977338510969921,
+    "certify_seconds": 2.3740260630000023,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 200.65754091
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4010,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.17519006700001682,
+   "status": "certified",
+   "bound": 0.09500376653454122,
+   "certify_seconds": 5.171739379000002,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9336968020750014,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0028231692424125297,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.2423949370335111,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0026531448141738348,
+     "largest": 0.00992764875555049,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.022335607211042174,
+    "status": "certified",
+    "bound": 0.09665733057564872,
+    "certify_seconds": 5.068065077999989,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.8666567944645778,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      1.0024153176440573,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0026531448141738365,
+     "largest": 0.00992764875555049,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.022335607211042174,
+    "status": "certified",
+    "bound": 0.09665733057564872,
+    "certify_seconds": 5.068065077999989,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0015097529635405848,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.006216008051024418,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0026530171402263355,
+     "largest": 0.009927648755550331,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.022335607211042174,
+    "status": "certified",
+    "bound": 0.09665733057564872,
+    "certify_seconds": 5.068065077999989,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 182.206808021
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4013,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.17147349799998324,
+   "status": "counterexample",
+   "bound": null,
+   "certify_seconds": 0.07851321300000791,
+   "counterexample": 0.11752317891021329,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.956601301867654,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.004809848626065435,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.128618422332949,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.002071030681696172,
+     "largest": 0.00797006613573239,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012715025159054453,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.08193042800000683,
+    "counterexample": 0.11752317891021329,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.17201362593357963,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8295187916801647,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.8295187916801647,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.8906260539268522,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0020710306816961663,
+     "largest": 0.007970066135732319,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012715025159054453,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.08193042800000683,
+    "counterexample": 0.11752317891021329,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00043636571014785705,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.0039051002710640994,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.0039051002710640994,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.07308268699556489,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0020708293530623425,
+     "largest": 0.007970066135732319,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.012715025159054453,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.08193042800000683,
+    "counterexample": 0.11752317891021329,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 195.822142581
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4018,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1538809639999954,
+   "status": "counterexample",
+   "bound": null,
+   "certify_seconds": 0.03700650999999766,
+   "counterexample": 0.1042507976866574,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.958533333821022,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.005882819980873523,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.2415271172252817,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0023650765079156937,
+     "largest": 0.007832381393311137,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015588675157899405,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.0403760379999909,
+    "counterexample": 0.1042507976866574,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.20346441406941154,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.7984827877246384,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0023650765079156937,
+     "largest": 0.007832381393311137,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015588675157899405,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.0403760379999909,
+    "counterexample": 0.1042507976866574,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0003423872238040868,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.003234956210376674,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0023639436846177734,
+     "largest": 0.007832381393310854,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015588675157899405,
+    "status": "counterexample",
+    "bound": null,
+    "certify_seconds": 0.0403760379999909,
+    "counterexample": 0.1042507976866574,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 163.71349097
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4019,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1675765310000088,
+   "status": "certified",
+   "bound": 0.09633200438330067,
+   "certify_seconds": 2.891741327999995,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9629718501658464,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0035139508226374795,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.18065108121895843,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0024272280940999345,
+     "largest": 0.008775316898560037,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.014009891307881798,
+    "status": "certified",
+    "bound": 0.09782747156127312,
+    "certify_seconds": 2.8917674159999933,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.16001755941816861,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.840872054521019,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.840872054521019,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.8999281371562454,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0024272280940999345,
+     "largest": 0.008775316898560037,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.014009891307881798,
+    "status": "certified",
+    "bound": 0.09782747156127312,
+    "certify_seconds": 2.8917674159999933,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0003428587722590307,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.0032643766474365647,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.0032643766474365647,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.11535199601410374,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0024271394595520254,
+     "largest": 0.008775316898560037,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.014009891307881798,
+    "status": "certified",
+    "bound": 0.09782747156127312,
+    "certify_seconds": 2.8917674159999933,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 196.991702356
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4020,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1125038110000105,
+   "status": "certified",
+   "bound": 0.09520690764587746,
+   "certify_seconds": 2.427017847000002,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9461607476714362,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0051997167809299345,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.14775828722044915,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.002398973648670158,
+     "largest": 0.008568345280286748,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015176020541498763,
+    "status": "certified",
+    "bound": 0.09729470773273184,
+    "certify_seconds": 2.41267990099999,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.18433762006307478,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8243955074331081,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.8243955074331081,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 3,
+    "fresh": {
+     "error": 0.0023989736486701536,
+     "largest": 0.008568345280286748,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015176020541498763,
+    "status": "certified",
+    "bound": 0.09729470773273184,
+    "certify_seconds": 2.41267990099999,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00028571564354919215,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.00277685288864805,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.00277685288864805,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.18246828855500768,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0023998200944235137,
+     "largest": 0.008570293071176637,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.015176020541498763,
+    "status": "certified",
+    "bound": 0.09729470773273184,
+    "certify_seconds": 2.41267990099999,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 150.421825862
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4042,
+  "truth": "C",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1865516830000047,
+   "status": "certified",
+   "bound": 0.09631729630047714,
+   "certify_seconds": 5.290962431999986,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9722099757906864,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      3.0073638560553015e-06,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.004489136088323562,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.0045051454519105475,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.023020368397300688,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.03752833806578369,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.04882967010380057,
+      [
+       "(a * sign(c))",
+       "(a * (a * b))"
+      ]
+     ],
+     [
+      0.5161642892519112,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.5161642892519112,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0012269374097372214,
+     "largest": 0.00491592873336957,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01931818309209245,
+    "status": "certified",
+    "bound": 0.09855371126654662,
+    "certify_seconds": 4.899210706000005,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.06340759352449003,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.17568690245525911,
+      [
+       "(a * sign(c))",
+       "(b + sign(b))"
+      ]
+     ],
+     [
+      0.1861906532552017,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.2354124236723291,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.28565344309639795,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.34417640013778505,
+      [
+       "(a * sign(c))",
+       "(a * (a * b))"
+      ]
+     ],
+     [
+      1.0023177466792073,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      1.0023177466792073,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.00122644010667057,
+     "largest": 0.004915928733369851,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01931818309209245,
+    "status": "certified",
+    "bound": 0.09855371126654662,
+    "certify_seconds": 4.899210706000005,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "b",
+     "(a * sign(c))"
+    ],
+    "parts": [
+     [
+      "x",
+      1
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "sign",
+       [
+        "x",
+        2
+       ]
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.0034254340775636996,
+      [
+       "(a * sign(c))",
+       "y"
+      ]
+     ],
+     [
+      0.003864787213872839,
+      [
+       "b",
+       "(a * sign(c))"
+      ]
+     ],
+     [
+      0.003864787213872839,
+      [
+       "b",
+       "y"
+      ]
+     ],
+     [
+      0.009579035551791137,
+      [
+       "(a * sign(c))",
+       "(b + (a * a))"
+      ]
+     ],
+     [
+      0.014772086026256346,
+      [
+       "(a * sign(c))",
+       "(b - (a * a))"
+      ]
+     ],
+     [
+      0.015384558070578293,
+      [
+       "(a * sign(c))",
+       "(b * (b * b))"
+      ]
+     ],
+     [
+      0.015384558070578293,
+      [
+       "(b * (b * b))",
+       "y"
+      ]
+     ],
+     [
+      0.02583707777343606,
+      [
+       "(a * sign(c))",
+       "(a * (a * b))"
+      ]
+     ]
+    ],
+    "same": 11,
+    "fresh": {
+     "error": 0.0012147063509464248,
+     "largest": 0.00492185235870888,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(b * (a * sign(c)))",
+    "sampled": 0.01931818309209245,
+    "status": "certified",
+    "bound": 0.09855371126654662,
+    "certify_seconds": 4.899210706000005,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 175.91019068999998
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4051,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.14237990000000877,
+   "status": "certified",
+   "bound": 0.0967814829997271,
+   "certify_seconds": 3.6226635929999986,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9530795759738737,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.005016971164423253,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.24324854063284748,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0023847105142308003,
+     "largest": 0.009778615549195171,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01279546963704287,
+    "status": "certified",
+    "bound": 0.0973242761702531,
+    "certify_seconds": 3.3184622060000066,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.16602036401722642,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8325482166873893,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0023847105142308024,
+     "largest": 0.009778615549195171,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01279546963704287,
+    "status": "certified",
+    "bound": 0.0973242761702531,
+    "certify_seconds": 3.3184622060000066,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.00031111258964245357,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.002876653231775202,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.002876653231775202,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.10820443620898713,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0023850074724116885,
+     "largest": 0.0097786155491952,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.01279546963704287,
+    "status": "certified",
+    "bound": 0.0973242761702531,
+    "certify_seconds": 3.3184622060000066,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 164.942744059
+ },
+ {
+  "kind": "narrow 2",
+  "i": 4052,
+  "truth": "B",
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.22339279100000908,
+   "status": "certified",
+   "bound": 0.09615263776288104,
+   "certify_seconds": 3.6757728880000116,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9589513088906398,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.004456684055472459,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.1894333624026968,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ]
+    ],
+    "same": 2,
+    "fresh": {
+     "error": 0.0018960517692664786,
+     "largest": 0.006697315125593679,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.013460327885287405,
+    "status": "certified",
+    "bound": 0.09777563685120967,
+    "certify_seconds": 2.796249545000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 2,
+    "why": "found",
+    "middle": [
+     "sign(c)",
+     "(a * b)"
+    ],
+    "parts": [
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ],
+     [
+      "*",
+      [
+       "x",
+       0
+      ],
+      [
+       "x",
+       1
+      ]
+     ]
+    ],
+    "may_be_finished": true,
+    "readable": [
+     [
+      0.1713269325002449,
+      [
+       "sign(c)",
+       "y"
+      ]
+     ],
+     [
+      0.8366154623988549,
+      [
+       "sign(c)",
+       "(a * b)"
+      ]
+     ],
+     [
+      0.8366154623988549,
+      [
+       "(a * b)",
+       "y"
+      ]
+     ],
+     [
+      0.892621165176861,
+      [
+       "sign((a * b))",
+       "y"
+      ]
+     ]
+    ],
+    "same": 4,
+    "fresh": {
+     "error": 0.0018960517692664825,
+     "largest": 0.006697315125593764,
+     "other": null
+    },
+    "second": "(u * v)",
+    "program": "(sign(c) * (a * b))",
+    "sampled": 0.013460327885287405,
+    "status": "certified",
+    "bound": 0.09777563685120967,
+    "certify_seconds": 2.796249545000009,
+    "counterexample": null,
+    "right": true
+   },
+   {
+    "layer": 3,
+    "why": "finished",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 128.96667118300002
+ },
+ {
+  "kind": "none",
+  "i": 1000,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.10715165300001672,
+   "status": "certified",
+   "bound": 0.0969962390684736,
+   "certify_seconds": 11.044380738000001,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9857725034042297,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 78.76739194
+ },
+ {
+  "kind": "none",
+  "i": 1001,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.17372619899998654,
+   "status": "certified",
+   "bound": 0.0969209809440389,
+   "certify_seconds": 91.42018528,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.983453169382135,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 96.599466833
+ },
+ {
+  "kind": "none",
+  "i": 1002,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.17525448099999608,
+   "status": "certified",
+   "bound": 0.09702435223802566,
+   "certify_seconds": 119.300982716,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9772111438325135,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 108.61131014200001
+ },
+ {
+  "kind": "none",
+  "i": 1003,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.175329760000011,
+   "status": "certified",
+   "bound": 0.09670171484984942,
+   "certify_seconds": 91.06064347700001,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9758201929308885,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 98.588772347
+ },
+ {
+  "kind": "none",
+  "i": 1004,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.18552630799999292,
+   "status": "certified",
+   "bound": 0.09696127966181632,
+   "certify_seconds": 96.76364938699999,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9833748588957207,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 103.822029854
+ },
+ {
+  "kind": "none",
+  "i": 1005,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1692988039999932,
+   "status": "certified",
+   "bound": 0.09693289573927448,
+   "certify_seconds": 111.863259269,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9792056240451132,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 113.79521643700001
+ },
+ {
+  "kind": "none",
+  "i": 1006,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1699955139999929,
+   "status": "certified",
+   "bound": 0.09686040614884218,
+   "certify_seconds": 95.060894257,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9833999894315402,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 105.78239050100001
+ },
+ {
+  "kind": "none",
+  "i": 1007,
+  "truth": null,
+  "rival": {
+   "program": "(a * (b * sign(c)))",
+   "parts": [
+    [
+     "x",
+     0
+    ],
+    [
+     "*",
+     [
+      "x",
+      1
+     ],
+     [
+      "sign",
+      [
+       "x",
+       2
+      ]
+     ]
+    ]
+   ],
+   "search_seconds": 0.1661940829999935,
+   "status": "certified",
+   "bound": 0.09687996626489918,
+   "certify_seconds": 114.83548619300001,
+   "counterexample": null,
+   "right": false
+  },
+  "used": [
+   "a",
+   "b",
+   "sign(c)"
+  ],
+  "range": 1.9838144120266348,
+  "layers": [
+   {
+    "layer": 1,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 2,
+    "why": "nothing joined",
+    "right": false
+   },
+   {
+    "layer": 3,
+    "why": "no least set",
+    "right": false
+   },
+   {
+    "layer": 4,
+    "why": "finished",
+    "right": false
+   }
+  ],
+  "seconds": 102.483391747
+ }
+]

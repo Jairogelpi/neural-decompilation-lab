@@ -328,3 +328,52 @@ def test_regions_give_one_region_and_its_program_when_the_order_is_the_same_ever
     import order_regions as R
     layers = R.regions(order.build("base", i)[0], n=300)
     assert any(r["depth"] == 0 and r["regions"][0]["program"] == truth for r in layers)
+
+
+def test_expressions_keep_one_of_each_and_become_programs():
+    import extract as X
+    x = order.inputs(np.random.default_rng(0), 300)
+    names = [X.show(e) for e in X.expressions(x, 2, True)]
+    assert len(set(names)) == len(names) and "(a + a)" not in names and {"a", "sign(c)", "(a * b)", "(a + b)"} <= set(names)
+    e = ("*", ("*", ("x", 0), ("x", 1)), ("sign", ("x", 2)))
+    p = X.program(e)
+    import verifier
+    assert np.allclose([verifier.run(p, q) for q in x], order.target(x)) and np.allclose(X.value(e, x), order.target(x))
+    assert X.program(("sign", ("*", ("x", 0), ("x", 1)))) is None
+
+
+def test_extraction_finds_the_middle_step_and_knows_when_two_sets_say_the_same(monkeypatch):
+    import extract as X
+    a, b, c = ("x", 0), ("x", 1), ("x", 2)
+    s = ("sign", c)
+    monkeypatch.setattr(X, "expressions", lambda v, ops, scale, real=X.expressions: [a, b, c, s, ("*", a, b), ("*", s, a), ("*", s, b)] if scale else real(v, 1, scale))
+    monkeypatch.setattr(X, "CLOSE", .03)                                             # the hand-built networks have an error of up to 0.015 by themselves
+    x = order.inputs(np.random.default_rng(1), 21000)
+    small, turn = dict(seconds=1, bank=30000, tests=300), np.random.default_rng(2)
+    for i, truth in enumerate("ABC"):
+        net = order.build("base", i)[0]
+        r = [q for q in X.extract(net, **small)["layers"] if q["why"] == "found"]
+        assert r and X.same_knowledge(r[0]["parts"], order_limits.state(truth, x), x), (truth, r)
+        assert np.allclose(X.value(X.join(("*", ("x", 0), ("x", 1)), r[0]["parts"]), x), order.target(x))
+        l = r[0]["layer"] - 1                                                       # the same network with the layer rotated: same middle step, same readability
+        W, k, R = net[l]
+        Q = np.linalg.qr(turn.normal(size=(R.shape[1],) * 2))[0]
+        turned = net[:l] + [(W, k, R @ Q), (Q.T @ net[l + 1][0], *net[l + 1][1:])] + net[l + 2:]
+        q = X.extract(turned, **small)["layers"][l]
+        assert q["middle"] == r[0]["middle"] and np.allclose([v for v, _ in q["readable"]], [v for v, _ in r[0]["readable"]], atol=1e-6)
+    y = order.target(x)[:, None]
+    assert X.same_knowledge([("*", a, b), s], np.hstack([y, np.sign(x[:, 2:])]), x)      # EXTRACT.md, section 1
+    assert not X.same_knowledge([("*", a, b), s], y, x)
+
+
+def test_cases_of_the_evaluation_and_its_reading():
+    import extract as X
+    x = order.inputs(np.random.default_rng(3), 500)
+    a, b, c = x.T
+    for name, (state, last) in X.CASES.items():
+        y = {"(": (a + b) * c, "a": a * b * c}.get(name[0], order.target(x)) if "aa" not in name and "a+b, a-b" not in name else a * a - b * b
+        assert np.allclose(last(state(x))[:, 0], y), name
+    good, bad = dict(why="found", right=True, status="certified"), dict(why="no set", right=False)
+    row = lambda truth, layer, rival: dict(kind="case", truth=truth, layers=[bad, layer], rival=dict(right=rival, status="certified"))
+    r = X.reading([row("x", good, False)] * 7 + [row("x", bad, True), row("trap: x", bad, False), row("trap: y", good, False)])
+    assert (r["X1"], r["of"], r["X2"], r["traps"], r["X3"]["only_ours"], r["X3"]["only_rival"]) == (7, 8, 1, 2, 7, 1) and np.isclose(r["X3"]["p"], 9 / 256)
