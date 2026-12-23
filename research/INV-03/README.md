@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 was run and **did not meet its criterion**: no false program was accepted, but true ones were refused with 16 units. Nothing was trained.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. Nothing was trained.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -114,6 +114,11 @@ and both start at the same state, then after t steps the outputs differ by at mo
 - The box may not exist, or be so large that the check fails. For general recurrent ReLU networks equality with an automaton is undecidable (cited in the certificate paper above, not read). **It may answer "cannot say".**
 - It is a simulation proof, a standard tool for programs. The mechanism has the grain of one step: what happens **inside** a step stays unknown.
 
+**Claim 4 (a box that comes back after k steps).** Let B be inside a larger box C. Suppose that every sequence of k allowed inputs takes every state of B back into B, that the states visited between are in C, and that the first condition of claim 3 holds in C. If the first state is in B, the bound of claim 3 holds for every length, and for the output too if its condition holds in C.
+*Proof.* The states after 0, k, 2k, … steps are in B, by induction. All the others are in C. So the relation of one step holds at every step, and the induction of claim 3 does not change. ∎
+
+Claim 3 is the case k = 1 and B = C. The idea is known (k-induction).
+
 ## 6. Against our own proposal
 
 - **It may be old.** Each part is. We made four searches, and this is not evidence of novelty.
@@ -166,7 +171,48 @@ The ten traps follow the program for 30 steps with an error of at most 0.004. Te
 - **It is not a limit of these networks.** By construction each one has a box that one step does not leave. Our way of growing the box does not find it with 16 units, not even with the true coordinates.
 - **A smaller defect:** in the product the state goes to zero, the sequences visit few states, and the reading is up to 2 % wrong. With the true reading one more network of 16 units passes the test near the data, but not the whole proof.
 
-**Proposed repair, not done: a proof by several steps.** If k steps bring the box back inside itself, and the relation of claim 3 holds in all the states visited between, the same induction works. It is a known technique (k-induction). The samples say k = 8 is enough here; they prove nothing, and the verifier may not manage 8 steps of 16 units. New hand-built networks would be needed, because these have been seen.
+### Repair and second test: criterion met, with a warning
+
+[several_steps.py](several_steps.py). It was adjusted only on the networks already seen, and then run **once** on new ones, with the same criterion and at most 25 minutes for each program.
+
+| Version, on the networks seen | True, 4 units | True, 16 units | False |
+|---|---|---|---|
+| 1. Claim 4 with k = 1, 2, 4, 8 | 6 of 6 | 2 of 6 | 0 of 16 |
+| 2. Box grown by following slopes, and coordinates taken from the weights | 6 of 6 | 3 of 6 | 0 of 16 |
+| 3. Reading fitted only where the network was seen to work | 6 of 6 | 3 of 6 | 0 of 16 |
+| 4. Reading fitted also on states from the whole box | stopped with an error (the reading grew without limit) | | |
+| 5. The same, without the error | 6 of 6 | 5 of 6 | 0 of 16 |
+| 6. Another way to fit the reading, and two more conditions | 6 of 6 | 6 of 6 | 0 of 16 |
+
+Only the results of version 6 are kept in a file (several_steps_dev.json).
+
+**An error of ours in the check, found in version 5.** One true program was certified with a reading whose error was 68 times its right size. The check proved that reading and program move together, but not that they start together, nor that the reading gives the **output** of the network. A reading that is always zero passes for the product. Versions 1 to 5 had this gap. Version 6 requires both, and there is a test for it. [one_step.py](one_step.py) does not check them either, so what step 0 calls "certified" lacks these two conditions.
+
+**Second test, new networks** ([several_steps.json](results/several_steps.json)):
+
+| | Required | Result |
+|---|---|---|
+| True program, every length, 1, 4 and 16 units | 12 of 12 | **12 of 12** |
+| False programs, wrong readings and traps | 0 of 40 | **0 of 40**. Always a counterexample |
+| Time for a program | 25 minutes at most | 3 seconds at most |
+
+**Warning: the repair that worked is not the one we proposed.** The 12 proofs use **one** step, in coordinates taken from the weights: directions of the state that depend on one hidden unit only. Our networks have them because we build each spare value with its own unit.
+
+**So we took those coordinates away** ([several_steps_why.json](results/several_steps_why.json), 20 true programs on networks already seen, done after the test, not an evaluation):
+
+| Without those coordinates | 4 units | 16 units |
+|---|---|---|
+| Average | 5 of 5 | 5 of 5 |
+| Product | 5 of 5 | **0 of 5** |
+
+- Several steps do help in some networks of the average: there the proof needs k = 2 or 4.
+- In the product with 16 units there is no proof. The relation of one step is certified in a small box, but the box is not shown to come back, or it has to grow so much that the relation fails.
+
+**When do such coordinates exist?** (Deduction.) A hidden unit has one if its output weights are not a combination of those of the other units. With no more hidden units than state values this is the usual case. With more hidden units than state values it can never hold for all, and with weights in general position it holds for none. So for wide networks the second table is the better guide.
+
+**What is established:** the check can accept true programs and refuse false ones in networks built by hand with up to 16 units. **What is not:** that it works on trained networks. The certificate is about the composed network in floating point; rounding in the composition (about 1e-15) is not covered.
+
+**For step 1, before training:** the cell should be fixed in advance, and both cases should be there, with as many hidden units as state values and with more. A failure in the second would then be expected and not a surprise.
 
 ## 8. What was considered and left out
 

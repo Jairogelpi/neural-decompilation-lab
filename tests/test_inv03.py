@@ -30,3 +30,30 @@ def test_the_check_accepts_the_true_average_and_not_the_near_one():
     P = O.programs("average")
     assert O.check(net, start, P["true"], "average", rng)["every_length"]
     assert not O.check(net, start, P["near"], "average", rng)["every_length"]
+
+
+def test_several_steps_at_once_are_the_same_as_one_after_another():
+    import several_steps as Q
+    rng = np.random.default_rng(7)
+    net, start, _ = O.network("product", 4, 0, rng)
+    h, x = rng.normal(size=(50, 4)) * .3, rng.uniform(-.8, .8, (50, 3))
+    many = O.out(Q.unroll(net, 4, 1, 3), np.hstack([h, x]))
+    for j in range(3):
+        h = O.out(net, np.hstack([h, x[:, j:j + 1]]))
+    assert np.allclose(many, h)
+
+
+def test_the_check_by_several_steps_accepts_the_true_average_and_not_the_near_one():
+    import several_steps as Q
+    net, start, read = O.network("average", 4, 0, np.random.default_rng(8))
+    P = O.programs("average")
+    assert Q.check(net, start, read, P["true"], "average", np.random.default_rng(0))["every_length"]
+    assert not Q.check(net, start, read, P["near"], "average", np.random.default_rng(0))["every_length"]
+
+
+def test_a_reading_that_is_always_zero_agrees_with_the_product_and_is_not_accepted():
+    import several_steps as Q
+    net, start, read = O.network("product", 4, 0, np.random.default_rng(9))
+    p = O.programs("product")["true"]
+    q = Q.check(net, start, read, p, "product", np.random.default_rng(0), reading=(1e-9 * read, 0.))
+    assert not q["every_length"] and any(t["relation"] == "certified" for t in q["tried"])
