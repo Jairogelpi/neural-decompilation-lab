@@ -1,6 +1,6 @@
 # INV-01.07 · Do the errors of a network show the order of its calculation? Design
 
-**Status:** 2026-12-23. Design only. No code, no network trained, not approved to run.
+**Status:** 2026-12-23. Design only, second version: the measure was replaced after a review (section 8). No code, no network trained, not approved to run.
 
 **Question.** For y = s·a·b (s is the sign of c), a network may choose the sign first or multiply first. The right answers are the same. **Are the mistakes different, and do they tell which one it was?**
 
@@ -27,30 +27,52 @@ These are the four changes of [H4](H4.md). H4 looks for them inside, layer by la
 
 ## 3. Measure
 
-For each change: D = size of N(x) − N(x′) for pairs joined by that change, divided by the same size for **random pairs with the same right answer**. Both are root mean squares.
+Fix |a|, |b|, |c| and the right answer y. Only four inputs are left: a and b may each be positive or negative, and then the sign of c is given by y. The error on these four inputs is, exactly, a sum of four parts (the same decomposition by signs, Walsh, as in INV-01.04):
 
-- D near 0: joined before the errors were made. D near 1: not joined.
-- An error that depends only on y disappears by itself, because both inputs have the same y.
-- **Reading:** for each order, the largest D of the changes it joins, divided by the smallest D of the others. The order with the lowest value is the answer. There is no threshold, so it always names one: **it cannot say "no order"**.
+| Part of the error | Stays the same under | Order that shares it |
+|---|---|---|
+| Common to the four | everything | none: it says nothing |
+| Follows the sign of **a** | (a, −b, −s) | **A** |
+| Follows the sign of **c** | (−a, −b, s) | **B** |
+| Follows the sign of **b** | (−a, b, −s) | **C** |
 
-## 4. When it must fail
+**Measure:** the energy (mean square) of each of the last three parts, as a share of their sum, over many values of |a|, |b| and |c|. So S_A + S_B + S_C = 1, and the three orders are treated alike.
 
-The errors made **before** joining are not shared. If ε₁ is the error that reaches the output from the first part and ε₂ that of the second, and they are independent:
+**Reading:** the order with **more than half**. If none has it, or if the three parts are only rounding noise, the answer is **"cannot say"**. One half is not adjusted: it means "more than the other two together".
 
-> D² ≈ ε₁² / (ε₁² + ε₂²) for the changes that are joined, and ≈ 1 for the others.
+No random pairs are needed, and there is no division by the difference between them, which could be almost 0.
 
-So **if almost all the error comes from the first part, nothing can be seen**. If both are equal, D ≈ 0.7. In our joined networks both parts are trained in the same way, so the difference may be small. **This is the greatest risk, and the formula can be tested,** because there we know the two parts.
+## 4. What can be proved, and what cannot
+
+**Proved (short, not reviewed).**
+
+1. *Errors made after joining never mislead.* If the last part of the network sees only the middle step of A, (a, s·b), then with y fixed it sees only a. So its error has no part that follows the sign of b or of c. The same holds for B and C.
+2. So if the inputs are joined exactly, the share of the true order is 1. **A share below 1 only says that some error came before.**
+3. *A share of 1 does not prove the order.* Take a network of order A that keeps v = s·b + δ·b and then multiplies by a. Its error is δ·a·b, that is δ·s·y: it follows only the sign of c. The measure says B, with a share of 1, and the network is A.
+
+**So this gives evidence, not proof,** and all that can mislead it is error made before joining.
+
+**Not proved.** If the error of the first part is spread evenly over the three parts and is not related to that of the second:
+
+> share of the true order = (ε₂² + ε₁²/3) / (ε₁² + ε₂²)
+
+ε₁² and ε₂² are the energies in the three parts of the errors made before and after joining. This is above one half when ε₁² is less than 3 times ε₂². **The even spread is the assumption that may fail**, as in the example of point 3.
 
 ## 5. Development
 
-12 networks joined by parts, of known order (4 each of A, B and C, seeds used before), in three versions: as they are, with the first part trained less, and with the second part trained less.
+**12 networks joined by parts, of known order** (4 each of A, B and C, seeds used before). There we know the exact middle step, so the error can be divided in two without training anything else: the second part fed with the exact middle step gives the later error, and the rest is the earlier one.
 
 | Check | If not |
 |---|---|
-| D follows the formula of section 4 in the three versions | We do not understand the measure: stop |
-| Right order in at least 10 of the 12, as they are | **Closed without evaluation** |
+| The later error is only in the part of the true order (point 1) | The code is wrong |
+| Is the earlier error spread evenly? | The formula is dropped; the measure may still work |
+| Right order in at least 10 of the 12 | **Closed without evaluation** |
 
-Also 8 networks from zero without a narrow layer: which order it names when H4 sees none. If it is almost always the same one, the reading has a bias, and it must be known before the evaluation.
+Then, only with arithmetic: make the earlier error larger or smaller, and see when the answer is lost.
+
+**Controls that must not give a wrong order with confidence:** hand-made errors. Only a function of y: "cannot say". Exact network: "cannot say". The example of point 3: it must say B, and it is kept as a known failure.
+
+**8 networks from zero without a narrow layer:** which order it names when H4 sees none. If it is almost always the same one, the reading has a bias, and it must be known before the evaluation.
 
 ## 6. Evaluation
 
@@ -58,8 +80,8 @@ New seeds. Fixed and published after development.
 
 | | Networks | Met if | If not met |
 |---|---|---|---|
-| **E1** | 30 joined by parts, 10 of each order | Right order in at least 27 | **Closed.** The reading is not corrected |
-| **E2** | 120 from zero with a narrow layer (2 and 3 units) | The value for order B is lower in those where H4 finds B than in those where H4 finds nothing (one-sided rank test, p < 0.01) | It works only in networks that we prepare |
+| **E1** | 30 joined by parts, 10 of each order | Right order in at least 27. "Cannot say" counts as not right | **Closed.** The reading is not corrected |
+| **E2** | 120 from zero with a narrow layer (2 and 3 units) | S_B is higher in those where H4 finds B than in those where H4 finds nothing (one-sided rank test, p < 0.01) | It works only in networks that we prepare |
 
 **Rivals, checked before writing the method**
 - **Always say B.** In the earlier evaluation 25 of the 29 orders found were B, so "agrees with H4" would give 86 % to a rival that looks at nothing. That is why E2 compares networks **with** B and **without** an order.
@@ -75,3 +97,16 @@ Also 60 networks from zero without a narrow layer: described, they decide nothin
 - In which layer the inputs are joined, or with which operation. (a·b, s) and (y, s) join the same inputs, so B does not mean that the sign is still to be applied.
 - That a network has no order.
 - A program. At most it says which middle step to look for, from real inputs. The step from there to a program, which failed in EXTRACT, stays open.
+
+## 8. What changed after the review of 7f6f4ea
+
+| Raised in the review | Now |
+|---|---|
+| The formula needs the covariance of the errors, not only independence | Right. The parts of section 3 are that covariance, divided by signs, and the one assumption left is written and tested |
+| It must be able to say "cannot say" | Added |
+| The division may be by almost 0 | Removed |
+| Errors that mislead | Added. The example of the review, an error 0.01·(a·b)², does **not** mislead: (a·b)² = y², so it is common to the four inputs. The one that does is in section 4 |
+
+**Left out: small changes of the weights.** If the weights after a layer are changed a little, inputs that are equal in that layer still give equal outputs. It is a good way to ask *where* they are joined. But the changed weights also read what is stored in the layer and not used, so two inputs that the network treats as equal would look different. That is the problem of stored and used that we already know ([LIMITS_OF_USE](LIMITS_OF_USE.md)). To change only the constants avoids it, but it sees only slopes, and a sum has the same slope everywhere. It may be a second reading, not a correction of this one.
+
+**Left out: joining many kinds of evidence to reduce the list of programs.** The verifier cannot take part in choosing the order: A, B and C are the same function, and all three are certified. And each filter may throw away the right program, so the losses add up. It needs first one source of evidence that is reliable, and a function that a direct search does not find; for s·a·b a direct search is enough.
