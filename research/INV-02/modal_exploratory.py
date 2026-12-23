@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage
 """
 import importlib
 import json
@@ -14,24 +14,24 @@ TIMEOUT_S, CONTAINERS = 1800, 60    # certify is the largest: 40 jobs, 20 core-h
 
 image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest", "z3-solver").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
-    for d in ("INV-01.07", "INV-02"):
+    for d in ("INV-00", "INV-01.07", "INV-02"):
         for f in (HERE.parent / d).glob("*.py"):
             image = image.add_local_file(f, f"/ndl/research/{d}/{f.name}")
-    for f in ("test_inv02.py", "test_inv0107.py"):
+    for f in ("test_inv02.py", "test_inv0107.py", "test_storage.py"):
         image = image.add_local_file(HERE.parent.parent / "tests" / f, f"/ndl/tests/{f}")
 app = modal.App("inv-02-exploratory", image=image)
 
 
 @app.function(cpu=(1.0, 1.0), memory=(1024, 4096), timeout=TIMEOUT_S, max_containers=CONTAINERS)
 def solve(module, function, job):
-    sys.path[:0] = ["/ndl/research/INV-02", "/ndl/research/INV-01.07"]
+    sys.path[:0] = ["/ndl/research/INV-02", "/ndl/research/INV-01.07", "/ndl/research/INV-00"]
     return json.dumps(getattr(importlib.import_module(module), function)(job))
 
 
 @app.function(cpu=(1.0, 1.0), timeout=TIMEOUT_S)
 def tests():
     import subprocess
-    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "/ndl/tests/test_inv02.py", "/ndl/tests/test_inv0107.py"], capture_output=True, text=True, cwd="/ndl").stdout
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "/ndl/tests/test_inv02.py", "/ndl/tests/test_inv0107.py", "/ndl/tests/test_storage.py"], capture_output=True, text=True, cwd="/ndl").stdout
 
 
 def write(path, rows):
@@ -121,10 +121,16 @@ def main(what: str):
     elif what == "h4_regions":
         import order_regions
         write(old / "results" / "h4_regions.json", run([("order_regions", "run", j) for j in order_regions.jobs()]))
+    elif what in ("storage_dev", "storage"):
+        sys.path.append(str(HERE.parent / "INV-00"))
+        import storage
+        rows = run([("storage", "run", j) for j in (storage.JOBS if what == "storage" else storage.DEV)])
+        write(HERE.parent / "INV-00" / "results" / f"{what}.json", rows)
+        print(storage.reading(rows))
     elif what == "access":
         write(HERE / "results" / "access.json", run([("access", "run_window", ("trained", k, s, 60.0)) for k in (6, 8) for s in range(2000, 2030)]))
     elif what in ("h4_dev", "h4"):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why or h4_regions")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev or storage")

@@ -1,8 +1,8 @@
-# INV-00 · Where is the knowledge stored? Pilot design
+# INV-00 · Where is the knowledge stored? Pilot
 
-**Status:** 2026-12-23. Design. **Nothing has been run.** Category: foundations. No claim of novelty.
+**Status:** 2026-12-23. Sections 1 to 6 were written before running it (commit `5ad60ef`). Section 7 is the result: **the three criteria failed**. Category: foundations. No claim of novelty.
 
-**In short.** "Where" has no single answer until we say what we mean by it: where training **writes**, what the network **uses**, or where it **can be changed**. A successful edit answers only the third. The pilot measures whether the first has a stable answer in the simplest case.
+**In short.** "Where" has no single answer until we say what we mean by it: where training **writes**, what the network **uses**, or where it **can be changed**. A successful edit answers only the third. The pilot measures whether the first has a stable answer in the simplest case. It has none good enough to use: the change can seldom be moved cleanly, no single layer holds it, and it does not pass to networks with another start.
 
 ## 1. The question and the project
 
@@ -81,3 +81,35 @@ In a computer memory the three are the same address. **Hypothesis S1: in a netwo
 - A straight line has two numbers, and 32 units for them. Real knowledge is not like this.
 - The size of a change in the parameters depends on how each layer is scaled, and that can change without changing the function. So P2 is measured in the output and not in the weights.
 - The layers act together: their effects one by one need not add up to the whole. That is why "all but one" is measured too.
+
+## 7. Result
+
+Code: [storage.py](storage.py). 20 groups, seeds 0 to 19; the 80 networks learned their line almost exactly. The code was tried first on two other groups.
+
+| Criterion | Needed | Result | Prediction |
+|---|---|---|---|
+| **P1** moved, same start | 16 of 20 | **4: not met** | Wrong: we expected it to be met |
+| **P2** one layer is enough, always the same | 16 of 20 | **6 (layer 2): not met** | Right |
+| **P3** moved, another start, units matched | 16 of 20 | **0: not met** | Right |
+
+| Network, starting from A (3, 5) | Slope: median and range | Constant |
+|---|---|---|
+| Wanted | 7 | 5 |
+| A + (D − C) | 6.3 (5.1 to 9.7) | 5.0 (3.7 to 6.9) |
+| Another start, matched | 4.9 (2.2 to 6.2) | 5.1 (3.4 to 6.2) |
+| Another start | 2.8 (−0.1 to 5.6) | 5.0 (3.7 to 6.5) |
+| Random change of the same size | 3.2 (1.8 to 6.0) | 5.3 (4.4 to 7.0) |
+| By hand, last layer | 7.0 (7.0 to 7.0) | 5.0 (5.0 to 5.0) |
+
+**What it shows**
+- **The change moves, but badly.** The slope goes above 5 in 20 of 20 groups, and with a random change in 1 of 20. But it is seldom exact, it often moves the constant too, and the result is no longer a straight line.
+- **Writing the 7 by hand in the last layer is better than transferring it**, in every group, and it does not locate anything.
+- **Matching the units helps** (above 5 in 9 of 20, against 1) but it is not enough.
+
+**What does not fit the simple answer "it is nowhere".** Layer 2 has the largest effect in 19 of 20 groups, measured alone and also by taking it away. Its share is 65 % in the median, from 18 % to 107 %. So there is a tendency, not a place.
+- *Hypothesis, not tested:* it is not about the 7. Layer 2 has 1,056 of the 1,153 parameters, and training moves them all at a similar speed.
+- *What would refute it:* that layer 2 still wins when it is no longer the largest.
+
+**An error of section 4:** "by hand, it always works" is true only for the last layer. In the first one it needs a network that is right in a wider range (section 2 said so), and these are not: slope 6.8, constant 5.9, and a clear bend. The argument of section 2 stands for networks that are right there.
+
+**Decision, as written in section 5:** we stop looking for a place in the parameters. This is not a proof that no method can find one. It covers one small architecture, one way of training, whole layers and straight lines.

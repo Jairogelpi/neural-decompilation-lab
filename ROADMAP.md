@@ -4,7 +4,7 @@ Statuses are updated only when supporting evidence is committed.
 
 | ID | Investigation | Category | Status |
 |----|---------------|----------|--------|
-| INV-00 | Anatomy of a Neural Black Box | Foundations | Educational, reproducible. New: [where is the knowledge stored?](research/INV-00/STORAGE.md), pilot designed, not run |
+| INV-00 | Anatomy of a Neural Black Box | Foundations | Educational, reproducible. New: [where is the knowledge stored?](research/INV-00/STORAGE.md), pilot run, its three criteria failed: a constant learned by one network can seldom be moved cleanly to another (4 of 20), and no single layer holds it (6 of 20). We stop looking for a place in the parameters |
 | INV-01 | Neural Interaction Recovery (from exhaustive ablation to compressed sensing) | Foundations + reproduction | Suspended on 2026-12-23, one question open ([decision](papers/decision_2026-12-23.md)) |
 | INV-02 | [Certified functional decompilation](research/INV-02/DESIGN.md): do the weights help to find the program? | Program extraction, novelty not established | Active. Verifier passed its controls on dedicated cores. [Step 3](research/INV-02/STEP3.md) passed with an easy test. [Rare branches](research/INV-02/F4_PILOT.md): [training missed the extreme points](research/INV-02/F4_LEARNING.md); fixed for k = 2, close for k = 4 and not for k = 6, where the verifier is also a limit, and the central prediction Q2 must be reconsidered. [With and without weights](research/INV-02/ACCESS.md): no difference shown when looking for a hidden branch. Evaluation not approved |
 
