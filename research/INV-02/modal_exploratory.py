@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why
 """
 import importlib
 import json
@@ -14,24 +14,24 @@ TIMEOUT_S, CONTAINERS = 3600, 60    # certify is the largest: 40 jobs, 20 core-h
 
 image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest", "z3-solver").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
-    for d in ("INV-00", "INV-01.07", "INV-02"):
+    for d in ("INV-00", "INV-01.07", "INV-02", "INV-03"):
         for f in (HERE.parent / d).glob("*.py"):
             image = image.add_local_file(f, f"/ndl/research/{d}/{f.name}")
-    for f in ("test_inv02.py", "test_inv0107.py", "test_storage.py"):
+    for f in ("test_inv02.py", "test_inv0107.py", "test_storage.py", "test_inv03.py"):
         image = image.add_local_file(HERE.parent.parent / "tests" / f, f"/ndl/tests/{f}")
 app = modal.App("inv-02-exploratory", image=image)
 
 
 @app.function(cpu=(1.0, 1.0), memory=(1024, 4096), timeout=TIMEOUT_S, max_containers=CONTAINERS)
 def solve(module, function, job):
-    sys.path[:0] = ["/ndl/research/INV-02", "/ndl/research/INV-01.07", "/ndl/research/INV-00"]
+    sys.path[:0] = ["/ndl/research/INV-02", "/ndl/research/INV-01.07", "/ndl/research/INV-00", "/ndl/research/INV-03"]
     return json.dumps(getattr(importlib.import_module(module), function)(job))
 
 
 @app.function(cpu=(1.0, 1.0), timeout=TIMEOUT_S)
 def tests():
     import subprocess
-    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "/ndl/tests/test_inv02.py", "/ndl/tests/test_inv0107.py", "/ndl/tests/test_storage.py"], capture_output=True, text=True, cwd="/ndl").stdout
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "/ndl/tests/test_inv02.py", "/ndl/tests/test_inv0107.py", "/ndl/tests/test_storage.py", "/ndl/tests/test_inv03.py"], capture_output=True, text=True, cwd="/ndl").stdout
 
 
 def write(path, rows):
@@ -173,6 +173,14 @@ def main(what: str):
         rows = run([("middle_step", "run", j) for j in middle_step.DEV])
         write(HERE / "results" / "middle_step_dev.json", rows)
         middle_step.table(rows)
+    elif what in ("one_step_hand", "one_step_why"):
+        new = HERE.parent / "INV-03"
+        sys.path.insert(0, str(new))
+        module = importlib.import_module(what.removesuffix("_hand"))
+        rows = run([(module.__name__, "run", j) for j in module.JOBS])
+        (new / "results").mkdir(exist_ok=True)
+        write(new / "results" / f"{what}.json", rows)
+        module.table(rows)
     elif what == "extract_hand":
         write(old / "results" / "extract_hand.json", run([("extract_why", "by_hand", i) for i in range(1000, 1012)]))
     elif what == "extract_why":
@@ -184,4 +192,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev or middle_step_dev")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand or one_step_why")

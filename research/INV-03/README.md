@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs and a proposal. No code, no network. **The proofs have not been reviewed by anyone else. The experiment of section 7 is not approved.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 was run and **did not meet its criterion**: no false program was accepted, but true ones were refused with 16 units. Nothing was trained.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -121,7 +121,7 @@ and both start at the same state, then after t steps the outputs differ by at mo
 - **The program can probably be found from answers alone.** So we do not claim that weights help to discover, only to prove.
 - **Transformers are not covered.** They keep the whole past, so their room grows with the length.
 
-## 7. Proposed experiment (not approved)
+## 7. Proposed experiment (only step 0 was approved and run)
 
 **Hypothesis.** For ordinary recurrent ReLU networks, trained from zero and with more room than needed, an affine reading of the state and a short program can be certified for every length when the task fades (ρ < 1).
 
@@ -139,6 +139,34 @@ and both start at the same state, then after t steps the outputs differ by at mo
 - **Untrained networks and wrong programs:** they must never be certified.
 
 **Predictions:** certified in most networks with 1 and 4 units and fewer with 16; none for every length in the maximum or in keep-or-replace.
+
+**Step 0, fixed before running it** ([one_step.py](one_step.py)). 5 tasks; states of 1, 4 and 16 units; the state is turned at random, so that no unit holds s, and the rest of the units keep memory that nothing needs. The check gets the network, a program and sequences of 30 steps, and never sees how the network was built. η = 0.01.
+
+- **Must be certified for every length:** the true program in the two tasks that fade, for the three sizes. In the other three tasks, the relation of one step, near the data.
+- **Must never be certified:** two false programs for each task (one a little wrong everywhere, one wrong only in rare inputs), the true program with a wrong reading, and the **traps**: networks that follow the program for 45 steps and then leave it.
+- If any of these fails, stop and look for the cause before training.
+
+### Result of step 0: criterion not met
+
+Numbers: [one_step_hand.json](results/one_step_hand.json). The first launch stopped with an error of ours in the draw of the inputs and gave no result.
+
+| | Expected | Result |
+|---|---|---|
+| True program, tasks that fade, every length | 6 of 6 | **4 of 6**: sizes 1 and 4 yes, **16 no**, in both tasks |
+| True program, other three tasks, one step near the data | 9 of 9 | 9 of 9 |
+| False programs, wrong readings and traps | 0 of 50 certified | **0 of 50**. The verifier gives a counterexample for each |
+
+The ten traps follow the program for 30 steps with an error of at most 0.004. Tests of that length would accept them; the check does not.
+
+**The error is on the safe side**: it refuses true programs and never accepted a false one. But with 16 units it is useless, so training does not start.
+
+**Cause** ([one_step_why.py](one_step_why.py), 18 networks, opened by us). It certifies 6 of 6 with 4 units, 2 of 6 with 8 and none of 6 with 16.
+
+- **The question was too strict.** We asked for a box that **one** step does not leave. In turned coordinates the corners of a box mix many units, and one step takes them out, up to 39 times the size of the box, although every sequence fades. **After 8 steps all the sampled corners are back inside**, in the 18 networks and with the three ways of choosing coordinates.
+- **It is not a limit of these networks.** By construction each one has a box that one step does not leave. Our way of growing the box does not find it with 16 units, not even with the true coordinates.
+- **A smaller defect:** in the product the state goes to zero, the sequences visit few states, and the reading is up to 2 % wrong. With the true reading one more network of 16 units passes the test near the data, but not the whole proof.
+
+**Proposed repair, not done: a proof by several steps.** If k steps bring the box back inside itself, and the relation of claim 3 holds in all the states visited between, the same induction works. It is a known technique (k-induction). The samples say k = 8 is enough here; they prove nothing, and the verifier may not manage 8 steps of 16 units. New hand-built networks would be needed, because these have been seen.
 
 ## 8. What was considered and left out
 
