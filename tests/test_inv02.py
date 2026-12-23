@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
 import controls as C  # noqa: E402
 import f4 as F  # noqa: E402
+import f4_learning as L  # noqa: E402
 import rounding as R  # noqa: E402
 import search as S  # noqa: E402
 import verifier as V  # noqa: E402
@@ -75,6 +76,23 @@ def test_numbers_outside_the_proof_are_refused(weight, constant):
         V.verify(net, constant, [(-np.ones(1), np.ones(1))], 1.0)
 
 
+ZERO, CUBE = [(np.zeros((2, 1)), np.zeros(1)), (np.zeros((1, 1)), np.zeros(1))], [(-np.ones(2), np.ones(2))]
+
+
+@pytest.mark.parametrize("net, prog, domain", [
+    (ZERO, ("if", [(0, ">=", 0.0)], 1.0, 0.0), CUBE),                            # was read as <=
+    (ZERO, ("/", A, 4.0), CUBE),                                                 # was read as a product
+    (ZERO, ("+", ("if", [(0, ">", 0.0)], 1.0, 0.0), 0.0), CUBE),
+    (ZERO, ("x", -1), CUBE), (ZERO, ("x", 2), CUBE),
+    (ZERO, 0.0, []), (ZERO, 0.0, [(np.ones(2), -np.ones(2))]), (ZERO, 0.0, [(-np.ones(3), np.ones(3))]),
+    ([(W.astype(np.float32), b) for W, b in ZERO], 0.0, CUBE),
+    ([(W.astype(np.int64), b) for W, b in ZERO], 0.0, CUBE),
+    (ZERO[:1] * 11, 0.0, CUBE)])
+def test_what_is_not_covered_by_the_proof_is_refused(net, prog, domain):
+    with pytest.raises(ValueError):
+        V.verify(net, prog, domain, 100.0)
+
+
 def test_margin_covers_the_rounding():
     assert R.run(1000)["largest_share"] < .25
 
@@ -113,3 +131,20 @@ def test_rare_branch_task_has_the_declared_domain(k):
     v = S.sample(domain[1:], 3000, rng)[:, keys]
     assert (v <= F.OUT).any(1).all()
     assert len(prog[1]) == k and not set(keys) & {prog[2][1][1], prog[2][2][1]}
+
+
+@pytest.mark.parametrize("k, seed", [(2, 1000), (4, 1001), (6, 1002)])
+def test_the_rare_branch_can_be_represented(k, seed):
+    prog, domain, keys = F.task(k, seed)
+    net = L.built(prog, keys, 32, np.random.default_rng(0))
+    assert max(F.largest_error(net, prog, [q], np.random.default_rng(1)) for q in domain) < .1
+
+
+def test_moving_points_to_the_edges_keeps_their_side_and_the_domain():
+    _, domain, keys = F.task(4, 1000)
+    rng = np.random.default_rng(0)
+    x = F.batch(rng, keys, 3000)
+    y = L.to_edges(x, keys, rng)
+    inside = lambda z: (z[:, keys] >= F.IN).all(1)
+    assert (inside(x) == inside(y)).all() and (x != y).any()
+    assert np.any([((y >= lo) & (y <= hi)).all(1) for lo, hi in domain], 0).all()

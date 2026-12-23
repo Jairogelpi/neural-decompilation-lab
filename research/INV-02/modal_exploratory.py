@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage
 """
 import importlib
 import json
@@ -69,5 +69,11 @@ def main(what: str):
         write(HERE / "results" / "rounding.json", run([("rounding", "run", s) for s in range(20)]))
     elif what == "z3":
         write(HERE / "results" / "verifier_z3_r2.json", run([("check_z3", "solve", i) for i in range(40)]))
+    elif what == "learning":
+        import f4_learning
+        write(HERE / "results" / "f4_learning.json", run([("f4_learning", "run", j) for j in f4_learning.JOBS]))
+    elif what == "coverage":
+        import f4_learning
+        write(HERE / "results" / "f4_coverage.json", run([("f4_learning", "run", j) for j in f4_learning.JOBS2]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding or z3")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning or coverage")

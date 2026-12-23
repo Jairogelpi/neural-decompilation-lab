@@ -6,7 +6,7 @@ Statuses are updated only when supporting evidence is committed.
 |----|---------------|----------|--------|
 | INV-00 | Anatomy of a Neural Black Box | Foundations | Educational, reproducible |
 | INV-01 | Neural Interaction Recovery (from exhaustive ablation to compressed sensing) | Foundations + reproduction | Suspended on 2026-12-23, one question open ([decision](papers/decision_2026-12-23.md)) |
-| INV-02 | [Certified functional decompilation](research/INV-02/DESIGN.md): do the weights help to find the program? | Program extraction, novelty not established | Active. Verifier passed its controls on dedicated cores. [Step 3](research/INV-02/STEP3.md) passed with an easy test. [Rare branches](research/INV-02/F4_PILOT.md): the networks do not learn them well enough yet, and the central prediction Q2 must be reconsidered. Evaluation not approved |
+| INV-02 | [Certified functional decompilation](research/INV-02/DESIGN.md): do the weights help to find the program? | Program extraction, novelty not established | Active. Verifier passed its controls on dedicated cores. [Step 3](research/INV-02/STEP3.md) passed with an easy test. [Rare branches](research/INV-02/F4_PILOT.md): [training missed the extreme points](research/INV-02/F4_LEARNING.md); fixed for k = 2, not yet for k = 4 and 6, and the central prediction Q2 must be reconsidered. Evaluation not approved |
 
 ## Next steps
 

@@ -7,7 +7,7 @@ Domain: list of (lo, hi) boxes.
 Bounds: backward linear relaxation of the network with optimised slopes and split constraints (the method of alpha,beta-CROWN), affine forms for the program,
 and the maximum of the linear difference over the box.
 Rounding: every float operation has an error of at most (terms) * 2^-53 * (sum of absolute values). Those sums are accumulated in `mag` and added to the bound,
-multiplied by a constant that is over four times larger than needed. An error in a coefficient multiplies the true value of its unit, which is inside its bounds,
+multiplied by a constant that is proved to be enough. An error in a coefficient multiplies the true value of its unit, which is inside its bounds,
 so the errors add up and do not propagate. Products that underflow have an absolute error instead; TINY covers it, for numbers within LARGEST. Proof: ROUNDING.md.
 """
 import time
@@ -16,7 +16,8 @@ from fractions import Fraction
 import numpy as np
 
 U = 2.0 ** -53
-TINY, LARGEST, LAYERS = 1e-100, 1e12, 10
+TINY = 1e-100
+LARGEST, LAYERS, WIDTH, OPS, DEGREE = 1e12, 10, 10000, 64, 13    # what the proof covers; `check` refuses the rest
 PLAN = ((1, .02), (20, .08), (1, .3), (20, .6))    # (optimisation steps for the bounds of the hidden layers, share of the time). Each phase starts from scratch; the short ones avoid waiting for a phase that will not finish
 
 
@@ -243,24 +244,52 @@ def climb(f, x, lo, hi, step, rounds=40):
     return x, y
 
 
-def constants(prog):
-    """All the numbers of a program."""
-    if not isinstance(prog, (tuple, list)):
-        return [prog]
-    if prog[0] == "x":
-        return []
-    if prog[0] == "if":
-        return [t for _, _, t in prog[1]] + constants(prog[2]) + constants(prog[3])
-    return constants(prog[1]) + constants(prog[2])
+def cost(expr, d):
+    """(operations, degree) of an expression without `if`. Anything else is refused: it would be read as another program."""
+    if type(expr) in (int, float, np.float64):
+        if not abs(expr) <= LARGEST:
+            raise ValueError(f"constant out of range: {expr}")
+        return 0, 1
+    if isinstance(expr, tuple) and len(expr) == 2 and expr[0] == "x" and isinstance(expr[1], (int, np.integer)) and 0 <= expr[1] < d:
+        return 0, 1
+    if not (isinstance(expr, tuple) and len(expr) == 3 and expr[0] in ("+", "-", "*")):
+        raise ValueError(f"not an expression of the language: {expr!r}")
+    (n1, d1), (n2, d2) = cost(expr[1], d), cost(expr[2], d)
+    return n1 + n2 + 1, d1 + d2 if expr[0] == "*" else max(d1, d2)
 
 
 def check(net, prog, domain):
-    """The proof of the rounding needs float64 and numbers of a reasonable size."""
-    arrays = [np.asarray(q) for pair in (*net, *domain) for q in pair]
-    if len(net) > LAYERS or any(q.dtype.kind == "f" and q.dtype != np.float64 or not (abs(q) <= LARGEST).all() for q in arrays):
-        raise ValueError(f"the verifier needs float64, at most {LAYERS} layers and finite numbers up to {LARGEST:g}")
-    if any(not abs(t) <= LARGEST or float(t) != t for t in constants(prog)):
-        raise ValueError(f"the constants of the program must be floats up to {LARGEST:g}")
+    """Refuses what the proof of ROUNDING.md does not cover, and what is not a network, a program or a domain."""
+    def need(ok, what):
+        if not ok:
+            raise ValueError(f"the verifier needs {what}")
+
+    d = len(net[0][0])
+    need(len(net) <= LAYERS, f"at most {LAYERS} layers")
+    n = d
+    for W, b in net:
+        need(all(isinstance(q, np.ndarray) and q.dtype == np.float64 for q in (W, b)), "float64 weights")
+        need(W.ndim == 2 and W.shape[0] == n and b.shape == W.shape[1:] and 0 < max(W.shape) <= WIDTH, f"layers that fit together, of width up to {WIDTH}")
+        need((abs(W) <= LARGEST).all() and (abs(b) <= LARGEST).all(), f"finite weights up to {LARGEST:g}")
+        n = W.shape[1]
+    need(n == 1, "one output")
+    need(len(domain) > 0, "a domain that is not empty")
+    for box in domain:
+        lo, hi = map(np.asarray, box)
+        need(all(q.shape == (d,) and (q.dtype.kind == "i" or q.dtype == np.float64) and (abs(q) <= LARGEST).all() for q in (lo, hi)) and (lo <= hi).all(), f"boxes (lo, hi) of {d} numbers up to {LARGEST:g} with lo <= hi")
+
+    def walk(p):
+        if not (isinstance(p, tuple) and p and p[0] == "if"):
+            ops, degree = cost(p, d)
+            need(ops <= OPS and degree <= DEGREE, f"expressions of at most {OPS} operations and degree {DEGREE}")
+            return
+        need(len(p) == 4 and len(p[1]) > 0, "an `if` with conditions and two branches")
+        for i, op, t in p[1]:
+            need(isinstance(i, (int, np.integer)) and 0 <= i < d and op in (">", "<="), "conditions (input, '>' or '<=', threshold)")
+            cost(t, d) if not isinstance(t, tuple) else need(False, "a number as threshold")
+        walk(p[2]), walk(p[3])
+
+    walk(prog)
 
 
 def verify(net, prog, domain, eps, seconds=60.0):

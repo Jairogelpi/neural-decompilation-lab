@@ -42,14 +42,14 @@ def batch(rng, keys, n):
     return x
 
 
-def train(prog, keys, width, mining, seed, steps=40000, size=768, lr=3e-3):
+def train(prog, keys, width, mining, seed, steps=40000, size=768, lr=3e-3, start=None, power=2, sampler=None):
     rng = np.random.default_rng([seed, len(keys), 405])
     sizes = (DIM, width, width, 1)
-    net = [(rng.normal(0, np.sqrt(2 / n), (n, m)), np.zeros(m)) for n, m in zip(sizes, sizes[1:])]
+    net = [(rng.normal(0, np.sqrt(2 / n), (n, m)), np.zeros(m)) for n, m in zip(sizes, sizes[1:])] if start is None else start
     p = [q for layer in net for q in layer]
     m, v = [np.zeros_like(q) for q in p], [np.zeros_like(q) for q in p]
     for t in range(1, steps + 1):
-        x = batch(rng, keys, size * (3 if mining else 1))
+        x = sampler(net, t, size, rng) if sampler else batch(rng, keys, size * (3 if mining else 1))
         y = S.value(prog, x)
         if mining:                                                  # half with the largest error, half at random
             e = abs(V.output(net, x) - y)
@@ -58,7 +58,8 @@ def train(prog, keys, width, mining, seed, steps=40000, size=768, lr=3e-3):
         h = [x]
         for W, b in net[:-1]:
             h.append(np.maximum(h[-1] @ W + b, 0))
-        g = 2 * (h[-1] @ p[-2] + p[-1] - y[:, None]) / len(x)
+        g = h[-1] @ p[-2] + p[-1] - y[:, None]
+        g = power * g ** (power - 1) / len(x)                       # mean of |error| ** power, power even
         grads = []
         for i in range(len(net) - 1, -1, -1):
             grads = [h[i].T @ g, g.sum(0)] + grads

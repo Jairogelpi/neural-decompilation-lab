@@ -1,6 +1,6 @@
 # INV-02 · Why the verifier's bounds hold in floating point
 
-**Status:** 2026-12-23. A proof on paper of the bounds in `verifier.py`, written by the same author as the code. **Nobody else has reviewed it and no proof assistant has checked it.** It replaces the short argument in the header of the file, which had a gap (section 5).
+**Status:** 2026-12-23. A proof on paper of the bounds in `verifier.py`, written by the same author as the code. Revised after a review: exact inequalities instead of first-order terms, assumptions checked by the code, and the case of units with zero inputs. **Nobody else has reviewed it and no proof assistant has checked it.** It replaces the short argument in the header of the file, which had a gap (section 5).
 
 ## 1. What is claimed
 
@@ -11,10 +11,10 @@ A **counterexample** needs none of this: it is checked in rational arithmetic.
 **Assumptions**
 1. Float64 with rounding to nearest. Sums may be done in any order, with or without fused operations. Results that underflow may be set to 0.
 2. Matrix products are computed as sums of products, not with Strassen-like methods.
-3. At most 10 layers, and all numbers (weights, domain, constants) at most 10¹² in size. `verify` refuses anything else. Widths below 10⁶ and programs of at most 12 operations are assumed and not checked.
+3. The input is inside these limits. **`check` verifies all of them and refuses the rest:** at most 10 layers of width up to 10⁴; float64 weights; every weight, constant and corner of the domain at most 10¹² in size; expressions of at most 64 operations and degree 13; only the operations and conditions of the language; a domain that is not empty.
 4. Python, numpy and the hardware work as documented.
 
-Notation: u = 2⁻⁵³. A sum of n products computed in floats differs from the exact one by at most about n·u·(sum of absolute values), plus an absolute term from underflow (section 5).
+**Notation.** u = 2⁻⁵³ and γₙ = n·u/(1 − n·u). For a sum of n products, in any order, the computed value differs from the exact one by at most γₙ times the sum of absolute values, plus an absolute term from underflow (section 5). This is the standard bound, with no terms left out, and (1 + γₐ)(1 + γ_b) ≤ 1 + γₐ₊_b.
 
 ## 2. In real arithmetic
 
@@ -28,30 +28,55 @@ Notation: u = 2⁻⁵³. A sum of n products computed in floats differs from the
 
 So any α, β, slope a and coefficients give a valid bound. The optimiser needs no proof.
 
-## 3. Errors do not propagate
+## 3. Errors do not propagate, and the margin is enough
 
-After each backward step, the **stored** coefficients C are taken as the exact starting point of the next one. Only the error of the step itself is owed. An error δ in the coefficient of a value v costs |δ|·|v|, and |v| is at most the stored size of that value, `sizes` or `zsize`, which is a bound proved in an earlier layer.
+After each backward step, the **stored** coefficients C are taken as the exact starting point of the next one. Only the error of the step itself is owed. An error δ in the coefficient of a value v costs |δ|·|v|, and |v| is at most the stored `sizes` or `zsize`, a bound proved in an earlier layer.
 
-| Operation | Error at most | Counted in `mag` as |
+Let n be the largest width (inputs included), L the number of layers and **M** the exact value of the sum that `mag` computes.
+
+| Operation | Error at most | Part of M |
 |---|---|---|
-| C·b | n·u·\|C\|·\|b\| | `size @ abs(b)` |
-| C·Wᵀ | n·u·\|C\|·\|W\|ᵀ, times the size of the inputs | `size @ abs(W).T` with `sizes` |
-| Adding β at the last layer | u·(\|C\| + \|β\|)·\|z\| | the two rows above, because `size` = \|C\| + \|β\| |
-| Constants s of the upper line | n·u·(sum) | `add` |
-| pos·a + neg·α + β | 3u·(\|C\| + \|β\|)·\|z\| | `(abs(C) + abs(extra))` with `zsize` |
-| A·xc, D = A − Aₚ and \|D\|·r | (n + 2)·u·(\|A\| + \|Aₚ\|)·(top + r) | the same product |
-| Adding the pieces | (2L + 6)·u·(all of the above) | everything in `mag` |
+| C·b | γₙ·\|C\|·\|b\| | `size @ abs(b)` |
+| C·Wᵀ | γₙ·\|C\|·\|W\|ᵀ·`sizes` | `size @ abs(W).T` with `sizes` |
+| Adding β at the last layer | γ₁·(\|C\| + \|β\|)·\|z\| | the two rows above, because `size` = \|C\| + \|β\| |
+| Constants of the upper line | γₙ·(sum) | `add` |
+| pos·a + neg·α + β (pos or neg is 0) | γ₂·(\|C\| + \|β\|)·`zsize` | `(abs(C) + abs(extra))` with `zsize` |
+| A·xc, A − Aₚ and \|D\|·r | γₙ₊₂·(\|A\| + \|Aₚ\|)·(top + r) | the same product |
+| Adding the at most 2L + 7 pieces | γ₂L₊₇·(1 + γₙ₊₂)·M | all of M |
 
-With L layers, the total is at most (n_max + 2L + 10)·u·`mag`, to first order. The code adds **g·`mag`** with g = 16·Σ(inputs + outputs + 20)·u over the layers. As n_max + 2L + 10 ≤ Σ(inputs + outputs + 20), the margin is about 16 times what is needed. That also pays for the rounding of `mag` itself and the second-order terms.
+**Total error.** At most γ_K·M with K = n + 2L + 12.
+
+**What the code adds.** G = g·`mag`, with g = 16·S·u and S = Σ(inputs + outputs + 20) over the layers. g is exact, because S is a small integer. `mag` is a sum of positive terms, so its computed value is at least (1 − γ₂K)·M. Adding G has one more rounding, at most u·((1 + γ_K)·M + G).
+
+**So it is enough that**
+
+(1 − u)²·(1 − γ₂K)·16·S·u ≥ γ_K + u·(1 + γ_K)
+
+- S ≥ n + 1 + 20L, because one layer has n on one side and at least 1 on the other. For L ≥ 1 this is more than K + 1.
+- S ≤ 200,200 under assumption 3, so S·u < 3·10⁻¹¹.
+- The left side is then more than 15.99·S·u, and the right side less than 1.01·S·u. ∎
+
+The factor 16 is therefore not an estimate: 2 would already be enough.
 
 ## 4. The other places
 
-- **Radius.** r = max(hi − xc, xc − lo)·(1 + 8u). Each subtraction has a relative error of u, so r is not too small. xc need not be the exact centre.
-- **Constant s.** Its error is at most 3u·(|l| + |u′|), and the code adds 8u.
-- **Program.** For + and −, at most (d + 5)·u·`size`. For ×, at most (2d + 8)·u·`size`. The code uses 16·(d + 10)·u.
-- **Bounds of the units.** They come from the same procedure, layer by layer, so they hold by induction. A region is "empty" only if a proved lower bound is above a proved upper one.
-- **Units whose inputs are all exactly 0.** Their value is b exactly, so they get no absolute margin. If the computed bound is below b by less than 10⁻¹⁰⁰, it is raised to b. If it is below by more, the fixed sides contradict each other: the region is empty and any bound is valid.
-- **NaN or infinity.** A NaN fails `<= eps`, so it never certifies.
+- **Radius.** The stored r is at least (hi − xc)·(1 − u)²·(1 + 8u) > hi − xc, and the same for the other side. xc need not be the exact centre.
+- **Constant of the upper line.** a ≤ 1, because the computed u′ − l is at least u′. The errors are at most u·|l| for −l·a, 2u·|u′| for u′ − u′·a, and u·(1 + 3u)·max(|l|, |u′|) for the last sum. Together less than 5u·(|l| + |u′|), and the code adds 8u·(|l| + |u′|), itself computed within a factor (1 − u)³.
+- **Program.** By induction on the expression, with |x − xc| ≤ r. For + and −, the errors of c and A cost at most u·`size`. For ×, those of c and A cost at most γ₂·`size`, and `rad` can fall short by at most γ₂d₊₈·`size`. In both cases, less than γ₂d₊₁₄·`size` with all the sums included. The code adds 16·(d + 10)·u·`size`, with `size` computed within (1 − γ₂d₊₈).
+- **Bounds of the units.** They come from the same procedure, layer by layer, so they hold by induction.
+- **NaN or infinity.** An infinite term makes `mag` infinite or NaN, so the bound is infinite or NaN and fails `<= eps`. It never certifies.
+
+### Units whose inputs are all exactly 0 cannot discard a valid region
+
+These units get no absolute margin (section 5), so they need their own argument. Let z be such a unit, s = ±1, v = s·b, and T the computed bound of s·z.
+
+1. Every input with a weight different from 0 has a stored size of 0. That size is a proved bound, so the input **is** 0 in the whole region. Then s·z = v exactly.
+2. By sections 3 and 5, T is at least the maximum of s·z in the region, minus at most 10⁻¹¹⁴ of underflow.
+3. **If the region has any point**, that maximum is v, so T ≥ v − 10⁻¹¹⁴.
+4. The code leaves T as it is only if T < fl(v − 10⁻¹⁰⁰). If that rounds to v, neighbouring floats are more than 10⁻¹⁰⁰ apart there, so T < v means T < v − 10⁻¹⁰⁰. If it does not, it is at most v − 10⁻¹⁰⁰/2. In both cases T < v − 10⁻¹¹⁴, which contradicts 3. **So the region has no points**, and any bound is valid for it.
+5. Otherwise the code uses max(T, v) ≥ v, which is valid. ∎
+
+**A region is called empty** only if a proved lower bound is above a proved upper one, or if a fixed side contradicts a proved bound strictly. A region with one point satisfies all its proved bounds, so it is never discarded. Fixed sides are closed (z ≥ 0 and z ≤ 0), so the two halves cover the whole.
 
 ## 5. The gap that was found: underflow
 
@@ -59,17 +84,32 @@ The old argument said that every error is relative. A product below about 10⁻�
 
 **It gave a false certificate.** With N = 0, P = x₀·x₁, both inputs near 10⁻²⁰⁰ and ε = 0, the answer was "certified", and the true error is about 10⁻⁴⁰⁰. The case is artificial and no reported result comes near it. But the guarantee as written was false, and 1,000 controls did not show it.
 
-**Correction.** An underflow costs at most 2⁻¹⁰²² ≈ 2·10⁻³⁰⁸ per operation. Multiplied by the largest value that assumption 3 allows (about 10¹⁸⁰ with 10 layers of width 10⁶; 10¹⁵⁶ for a program of 12 operations) and by the number of operations, it stays below 10⁻¹¹⁴. The code adds 10⁻¹⁰⁰ to `mag`, which becomes at least 10⁻¹¹⁴ after g, and 10⁻¹⁰⁰ to s.
+**Correction.** One underflow costs at most 2⁻¹⁰²² < 2.3·10⁻³⁰⁸ in a coefficient or a term, even if the machine sets it to 0.
+- *Network.* It is multiplied by the true value of a unit. With assumption 3 that is below 10¹⁵⁸ in the last hidden layer. A bound has fewer than 10¹⁰ operations. Total below 10⁻¹³⁹.
+- *Program.* A value is at most 2⁶⁴·(10¹²)¹³ < 10¹⁷⁶, with fewer than 10⁸ operations. Total below 10⁻¹²³.
+
+Both are below 10⁻¹¹⁴. The code adds 10⁻¹⁰⁰ to `mag`, which gives at least 3·10⁻¹¹⁴ after multiplying by g, because S ≥ 22. It also adds 10⁻¹⁰⁰ to the constant of the upper line.
 
 **Two first versions of the correction were discarded.** They were sound, but they solved fewer controls. One added the margin to units that are exactly 0, which became undecided. The other set those units to b and so hid that some regions are empty. The comparison with the previous version, case by case, showed it; the pass criterion alone did not, because both met it.
 
-## 6. Checks
+## 6. The second gap: the program was not checked
+
+Found on the same day, while turning the assumptions into code. The verifier trusted the form of the program. It read `>=` as `<=` and any unknown operation, such as `/`, as a product. An empty domain was certified. **Each of these could give a false certificate with ordinary numbers**, unlike the underflow.
+
+Our search only writes `>`, `<=`, `+`, `−` and `×`, so no reported result is affected. Now `check` refuses anything outside the language, and a test covers each case.
+
+## 7. Checks
 
 - **Exact arithmetic** (`rounding.py`, `results/rounding.json`). 400 cases built to be bad for rounding, with halves that almost cancel. No ReLU is undecided and the program has degree 1, so the bound has no other looseness and the true maximum is computed exactly.
   - With the margin: **0 wrong bounds of 400**. Without it: 218 wrong. So the test can detect the fault it looks for.
   - The largest share of the margin used was 0.035 %, over the 366 cases where it can be computed. In the other 34 the version without margin gave no finite bound. The margin is generous; it was not reduced.
 - **The 1,000 controls, repeated on Modal** (`results/verifier_controls_modal_r3.json`): pass, 0 wrong, and the same answer as before in all 1,000.
 - **Z3, repeated** (`results/verifier_z3_r2.json`): agrees on 40 of 40.
-- **Tests:** the false certificate of section 5, and the refusal of numbers outside assumption 3.
+- **Tests:** the false certificate of section 5, and the refusal of everything outside assumption 3.
+- **After adding `check`** the 1,000 controls ran again: pass, 0 wrong, none refused, and the same answer in all 1,000.
 
-These checks support the proof and do not replace it. What is still missing is a review by someone other than the author.
+These checks support the proof and do not replace it.
+
+## 8. What is still missing
+
+**The certification is provisional until someone other than the author reviews this proof.** That cannot be solved here. There is a way to need less trust: store the regions of a certificate and check each one with a small separate program in rational arithmetic. Then sections 3 to 5 would not be needed for that certificate. It has not been built, and its cost with tens of thousands of regions is unknown.

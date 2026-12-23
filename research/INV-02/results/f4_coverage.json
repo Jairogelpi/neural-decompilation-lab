@@ -1,0 +1,1946 @@
+[
+ {
+  "change": "base",
+  "k": 2,
+  "seed": 1010,
+  "seconds": 55.510646626,
+  "inside": 0.19581458440607324,
+  "outside": 0.3011910143664168,
+  "learned": false,
+  "rms": 0.0018818943767988524,
+  "largest_on_training_distribution": 0.047508402021093854,
+  "worst_missing": [
+   14,
+   46,
+   40
+  ]
+ },
+ {
+  "change": "base",
+  "k": 2,
+  "seed": 1011,
+  "seconds": 38.813222832,
+  "inside": 0.24436643448828144,
+  "outside": 0.25822482783319867,
+  "learned": false,
+  "rms": 0.001794499662976546,
+  "largest_on_training_distribution": 0.0827032522279827,
+  "worst_missing": [
+   64,
+   26,
+   10
+  ]
+ },
+ {
+  "change": "base",
+  "k": 2,
+  "seed": 1012,
+  "seconds": 56.846431482,
+  "inside": 0.12162303283245257,
+  "outside": 0.15589107694586546,
+  "learned": true,
+  "rms": 0.0008156321411011806,
+  "largest_on_training_distribution": 0.06494765506719635,
+  "worst_missing": [
+   22,
+   18,
+   60
+  ]
+ },
+ {
+  "change": "base",
+  "k": 2,
+  "seed": 1013,
+  "seconds": 57.960313869,
+  "inside": 0.1745934446134707,
+  "outside": 0.3129206530111096,
+  "learned": false,
+  "rms": 0.0020369472437844266,
+  "largest_on_training_distribution": 0.04760490064726908,
+  "worst_missing": [
+   19,
+   51,
+   30
+  ]
+ },
+ {
+  "change": "base",
+  "k": 4,
+  "seed": 1010,
+  "seconds": 44.026622808,
+  "inside": 0.1509793588314462,
+  "outside": 0.5503578942198026,
+  "learned": false,
+  "rms": 0.0002620394453427924,
+  "largest_on_training_distribution": 0.011246190286713587,
+  "worst_missing": [
+   85,
+   0,
+   5,
+   4,
+   6
+  ]
+ },
+ {
+  "change": "base",
+  "k": 4,
+  "seed": 1011,
+  "seconds": 58.212136553,
+  "inside": 0.18476270767774938,
+  "outside": 0.04278093128665117,
+  "learned": true,
+  "rms": 0.0021267400617395204,
+  "largest_on_training_distribution": 0.03087093110081407,
+  "worst_missing": [
+   6,
+   39,
+   25,
+   17,
+   13
+  ]
+ },
+ {
+  "change": "base",
+  "k": 4,
+  "seed": 1012,
+  "seconds": 55.40394515,
+  "inside": 0.25000124221242725,
+  "outside": 1.2313926159139887,
+  "learned": false,
+  "rms": 0.002587092960103998,
+  "largest_on_training_distribution": 0.054963044581633924,
+  "worst_missing": [
+   75,
+   18,
+   3,
+   1,
+   3
+  ]
+ },
+ {
+  "change": "base",
+  "k": 4,
+  "seed": 1013,
+  "seconds": 57.921717264,
+  "inside": 0.2735953001912481,
+  "outside": 0.6635139558750733,
+  "learned": false,
+  "rms": 0.003059334804544847,
+  "largest_on_training_distribution": 0.06822843472522805,
+  "worst_missing": [
+   26,
+   31,
+   15,
+   15,
+   13
+  ]
+ },
+ {
+  "change": "base",
+  "k": 6,
+  "seed": 1010,
+  "seconds": 70.985921917,
+  "inside": 1.238674670429965,
+  "outside": 0.6405379911068586,
+  "learned": false,
+  "rms": 0.0020301870200884814,
+  "largest_on_training_distribution": 0.1574945162704564,
+  "worst_missing": [
+   57,
+   35,
+   3,
+   3,
+   1,
+   0,
+   1
+  ]
+ },
+ {
+  "change": "base",
+  "k": 6,
+  "seed": 1011,
+  "seconds": 61.129084916000004,
+  "inside": 1.0270256609697035,
+  "outside": 0.8858231906135579,
+  "learned": false,
+  "rms": 0.0020153434033677964,
+  "largest_on_training_distribution": 0.13285348659053176,
+  "worst_missing": [
+   36,
+   56,
+   6,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ {
+  "change": "base",
+  "k": 6,
+  "seed": 1012,
+  "seconds": 59.786477206,
+  "inside": 0.7761096508125835,
+  "outside": 0.05684441169207155,
+  "learned": false,
+  "rms": 0.002312618421827131,
+  "largest_on_training_distribution": 0.033104645648783126,
+  "worst_missing": [
+   4,
+   45,
+   14,
+   4,
+   5,
+   15,
+   13
+  ]
+ },
+ {
+  "change": "base",
+  "k": 6,
+  "seed": 1013,
+  "seconds": 56.610465219000005,
+  "inside": 0.24463687550874919,
+  "outside": 1.7087526666424118,
+  "learned": false,
+  "rms": 0.0006336207654348251,
+  "largest_on_training_distribution": 0.07670996920876944,
+  "worst_missing": [
+   32,
+   35,
+   3,
+   12,
+   6,
+   9,
+   3
+  ]
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1000,
+  "seconds": 66.07167663199999,
+  "inside": 0.021049895759637227,
+  "outside": 0.03251192830780625,
+  "learned": true,
+  "rms": 0.0030481304712885776,
+  "largest_on_training_distribution": 0.027373762690521348,
+  "worst_missing": [
+   0,
+   83,
+   17
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1996063999134322,
+   "seconds": 11.958794759,
+   "boxes": 4912
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1001,
+  "seconds": 57.107827754,
+  "inside": 0.022476842537472563,
+  "outside": 0.017912669359098188,
+  "learned": true,
+  "rms": 0.002298122406418743,
+  "largest_on_training_distribution": 0.021567882723420445,
+  "worst_missing": [
+   100,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999304796696428,
+   "seconds": 10.927781292999995,
+   "boxes": 4969
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1002,
+  "seconds": 49.713542161,
+  "inside": 0.02067750514747796,
+  "outside": 0.011266359159389228,
+  "learned": true,
+  "rms": 0.0015603949969536608,
+  "largest_on_training_distribution": 0.014985193985186884,
+  "worst_missing": [
+   100,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19941233103677988,
+   "seconds": 8.869530865999998,
+   "boxes": 4340
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1003,
+  "seconds": 70.73013657199999,
+  "inside": 0.004215270076343834,
+  "outside": 0.029262420490612673,
+  "learned": true,
+  "rms": 0.0011180251819024151,
+  "largest_on_training_distribution": 0.024562114830194437,
+  "worst_missing": [
+   0,
+   38,
+   62
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19961508427182914,
+   "seconds": 13.924971917000008,
+   "boxes": 5936
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1010,
+  "seconds": 65.611480988,
+  "inside": 0.021050922189052846,
+  "outside": 0.021446012399214842,
+  "learned": true,
+  "rms": 0.0023616626229238822,
+  "largest_on_training_distribution": 0.02042202734575238,
+  "worst_missing": [
+   5,
+   79,
+   16
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1998394003972608,
+   "seconds": 9.880668169000003,
+   "boxes": 3764
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1011,
+  "seconds": 60.76197849,
+  "inside": 0.0588503542634895,
+  "outside": 0.06618174002725308,
+  "learned": true,
+  "rms": 0.0031592489138407417,
+  "largest_on_training_distribution": 0.037505210323435234,
+  "worst_missing": [
+   22,
+   67,
+   11
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19994751231880978,
+   "seconds": 13.044641089000002,
+   "boxes": 7421
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1012,
+  "seconds": 52.578386515,
+  "inside": 0.005713784395469098,
+  "outside": 0.032531238707594556,
+  "learned": true,
+  "rms": 0.0009019778065257316,
+  "largest_on_training_distribution": 0.03610020439659567,
+  "worst_missing": [
+   0,
+   22,
+   78
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.251134015951166,
+   "seconds": 63.59710363400001,
+   "boxes": 28784
+  }
+ },
+ {
+  "change": "edges",
+  "k": 2,
+  "seed": 1013,
+  "seconds": 63.194149016999994,
+  "inside": 0.0184505512192401,
+  "outside": 0.025123485390488476,
+  "learned": true,
+  "rms": 0.0030491737998525393,
+  "largest_on_training_distribution": 0.02317390453587026,
+  "worst_missing": [
+   2,
+   86,
+   12
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999886678247426,
+   "seconds": 13.314152667999991,
+   "boxes": 6164
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1000,
+  "seconds": 53.902390718,
+  "inside": 0.0364504189991259,
+  "outside": 0.3093841042262619,
+  "learned": false,
+  "rms": 0.0019209587965912447,
+  "largest_on_training_distribution": 0.017530376392300137,
+  "worst_missing": [
+   100,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.7677933327554962,
+   "seconds": 7.928877868000001,
+   "boxes": 3067
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1001,
+  "seconds": 67.306015331,
+  "inside": 0.01287428710412275,
+  "outside": 0.20670475734242721,
+  "learned": false,
+  "rms": 0.0005646513847374344,
+  "largest_on_training_distribution": 0.013941855397589187,
+  "worst_missing": [
+   0,
+   82,
+   15,
+   3,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.21423345679671046,
+   "seconds": 10.796247954999998,
+   "boxes": 4863
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1002,
+  "seconds": 50.560621552,
+  "inside": 0.03554355526083619,
+  "outside": 0.028533075067497138,
+  "learned": true,
+  "rms": 0.0039425179409562465,
+  "largest_on_training_distribution": 0.02344935908888865,
+  "worst_missing": [
+   0,
+   60,
+   22,
+   9,
+   9
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2965775612549827,
+   "seconds": 8.840124639999999,
+   "boxes": 4653
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1003,
+  "seconds": 54.483278689,
+  "inside": 0.04415522328106569,
+  "outside": 0.034837439522184044,
+  "learned": true,
+  "rms": 0.004124369223291203,
+  "largest_on_training_distribution": 0.02832289283307529,
+  "worst_missing": [
+   6,
+   74,
+   5,
+   6,
+   9
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.3124353690391393,
+   "seconds": 77.241557075,
+   "boxes": 29464
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1010,
+  "seconds": 58.872969677,
+  "inside": 0.004997089798566778,
+  "outside": 0.019412315115030276,
+  "learned": true,
+  "rms": 0.00014778819481632983,
+  "largest_on_training_distribution": 0.00444895843309101,
+  "worst_missing": [
+   2,
+   74,
+   0,
+   9,
+   15
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 5.264896062816193,
+   "seconds": 65.379177704,
+   "boxes": 38550
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1011,
+  "seconds": 64.35750014999999,
+  "inside": 0.02055641793610452,
+  "outside": 0.02603837079963811,
+  "learned": true,
+  "rms": 0.0033374925451777576,
+  "largest_on_training_distribution": 0.021604803441176768,
+  "worst_missing": [
+   2,
+   56,
+   10,
+   14,
+   18
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.42250494822566187,
+   "seconds": 79.719162282,
+   "boxes": 21474
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1012,
+  "seconds": 73.303468657,
+  "inside": 0.04554258146267487,
+  "outside": 0.0865062272518935,
+  "learned": true,
+  "rms": 0.0029756578718498033,
+  "largest_on_training_distribution": 0.02495905215991978,
+  "worst_missing": [
+   65,
+   35,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.23856894706876763,
+   "seconds": 13.759280278000006,
+   "boxes": 5537
+  }
+ },
+ {
+  "change": "edges",
+  "k": 4,
+  "seed": 1013,
+  "seconds": 64.995126349,
+  "inside": 0.03549905498866113,
+  "outside": 0.027598794479736566,
+  "learned": true,
+  "rms": 0.0036183772814869066,
+  "largest_on_training_distribution": 0.020639394626689067,
+  "worst_missing": [
+   0,
+   34,
+   27,
+   15,
+   24
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.5078679872261922,
+   "seconds": 7.462490802000005,
+   "boxes": 2005
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1000,
+  "seconds": 66.373524911,
+  "inside": 0.05289253094316235,
+  "outside": 1.9192645813064364,
+  "learned": false,
+  "rms": 0.003281505108698643,
+  "largest_on_training_distribution": 0.0334433734437507,
+  "worst_missing": [
+   98,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.691680552615793,
+   "seconds": 12.746857193000011,
+   "boxes": 7256
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1001,
+  "seconds": 55.174745237,
+  "inside": 0.038005343517053314,
+  "outside": 0.06848517602068838,
+  "learned": true,
+  "rms": 0.000639084352301378,
+  "largest_on_training_distribution": 0.022054790756930398,
+  "worst_missing": [
+   90,
+   0,
+   3,
+   6,
+   0,
+   0,
+   1
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.38924567220546424,
+   "seconds": 0.16653977899999717,
+   "boxes": 166
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1002,
+  "seconds": 52.605649656,
+  "inside": 0.04089555406687903,
+  "outside": 0.03932871524087561,
+  "learned": true,
+  "rms": 0.004530935005059425,
+  "largest_on_training_distribution": 0.026938450183052187,
+  "worst_missing": [
+   13,
+   21,
+   15,
+   9,
+   7,
+   22,
+   13
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 65.236037838,
+   "boxes": 37772
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1003,
+  "seconds": 73.27700813899999,
+  "inside": 0.027181382360359274,
+  "outside": 0.052021267093400825,
+  "learned": true,
+  "rms": 0.0003493476840637446,
+  "largest_on_training_distribution": 0.02298713734052238,
+  "worst_missing": [
+   5,
+   86,
+   1,
+   2,
+   1,
+   3,
+   2
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 62.94783138599999,
+   "boxes": 26908
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1010,
+  "seconds": 60.785931665,
+  "inside": 0.04832255167983622,
+  "outside": 0.8447202485369076,
+  "learned": false,
+  "rms": 0.002421295755504417,
+  "largest_on_training_distribution": 0.020908237806749497,
+  "worst_missing": [
+   82,
+   18,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 67.411015999,
+   "boxes": 27056
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1011,
+  "seconds": 68.466440437,
+  "inside": 0.10150381161183378,
+  "outside": 0.050193287329050484,
+  "learned": true,
+  "rms": 0.002504254697712109,
+  "largest_on_training_distribution": 0.027433948016084675,
+  "worst_missing": [
+   78,
+   21,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 67.56868070000002,
+   "boxes": 26068
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1012,
+  "seconds": 72.411479716,
+  "inside": 0.02573126902642972,
+  "outside": 0.04383537761438727,
+  "learned": true,
+  "rms": 0.0036124996658835266,
+  "largest_on_training_distribution": 0.022982963195590678,
+  "worst_missing": [
+   0,
+   53,
+   12,
+   9,
+   6,
+   11,
+   9
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 71.83846102599999,
+   "boxes": 25564
+  }
+ },
+ {
+  "change": "edges",
+  "k": 6,
+  "seed": 1013,
+  "seconds": 68.50378182600001,
+  "inside": 0.013618160174119875,
+  "outside": 0.1213590613351081,
+  "learned": true,
+  "rms": 0.0005837644655878929,
+  "largest_on_training_distribution": 0.04302011239089909,
+  "worst_missing": [
+   0,
+   11,
+   33,
+   37,
+   12,
+   4,
+   3
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 62.34740402099999,
+   "boxes": 25880
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1000,
+  "seconds": 68.697638617,
+  "inside": 0.02109620637269624,
+  "outside": 0.020872151288102492,
+  "learned": true,
+  "rms": 0.002367285621376565,
+  "largest_on_training_distribution": 0.014147760831555223,
+  "worst_missing": [
+   7,
+   29,
+   64
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999101868410487,
+   "seconds": 14.413776304999999,
+   "boxes": 6884
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1001,
+  "seconds": 66.391009721,
+  "inside": 0.014894161181823462,
+  "outside": 0.0482150557055705,
+  "learned": true,
+  "rms": 0.0019291772928692306,
+  "largest_on_training_distribution": 0.02190051694395523,
+  "worst_missing": [
+   51,
+   9,
+   40
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999839168444208,
+   "seconds": 22.334714094999995,
+   "boxes": 16432
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1002,
+  "seconds": 51.962315749,
+  "inside": 0.01576017093847215,
+  "outside": 0.037836751248141454,
+  "learned": true,
+  "rms": 0.0020972962160304533,
+  "largest_on_training_distribution": 0.02459051463413614,
+  "worst_missing": [
+   25,
+   5,
+   70
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19995796450877742,
+   "seconds": 12.607993125,
+   "boxes": 9549
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1003,
+  "seconds": 75.167051908,
+  "inside": 0.02360459323762565,
+  "outside": 0.04478472455931026,
+  "learned": true,
+  "rms": 0.0009251329692459956,
+  "largest_on_training_distribution": 0.0173590466611091,
+  "worst_missing": [
+   4,
+   35,
+   61
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19999866167193725,
+   "seconds": 23.094212342999995,
+   "boxes": 17648
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1010,
+  "seconds": 57.06299298,
+  "inside": 0.02487333539950559,
+  "outside": 0.02609274691750374,
+  "learned": true,
+  "rms": 0.002553714054578577,
+  "largest_on_training_distribution": 0.01564592714718166,
+  "worst_missing": [
+   32,
+   17,
+   51
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19994761516804455,
+   "seconds": 14.222958061,
+   "boxes": 10252
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1011,
+  "seconds": 68.928210325,
+  "inside": 0.01731975757510895,
+  "outside": 0.23962756054690715,
+  "learned": false,
+  "rms": 0.0020926878426538384,
+  "largest_on_training_distribution": 0.020879133776716685,
+  "worst_missing": [
+   92,
+   6,
+   2
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.22679082007758666,
+   "seconds": 0.8497546890000081,
+   "boxes": 548
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1012,
+  "seconds": 68.422814583,
+  "inside": 0.007275852230484214,
+  "outside": 0.016756042034695384,
+  "learned": true,
+  "rms": 0.0005939796285254765,
+  "largest_on_training_distribution": 0.010475396561439698,
+  "worst_missing": [
+   0,
+   13,
+   87
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.199949768538753,
+   "seconds": 21.783532228,
+   "boxes": 16240
+  }
+ },
+ {
+  "change": "search",
+  "k": 2,
+  "seed": 1013,
+  "seconds": 58.502948918,
+  "inside": 0.0692138932602826,
+  "outside": 0.08299769954349323,
+  "learned": true,
+  "rms": 0.0027808151569902744,
+  "largest_on_training_distribution": 0.01733633489805797,
+  "worst_missing": [
+   18,
+   20,
+   62
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19998656477528043,
+   "seconds": 23.004915803000003,
+   "boxes": 19521
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1000,
+  "seconds": 50.46897866,
+  "inside": 0.02441995316853468,
+  "outside": 0.47560364830003965,
+  "learned": false,
+  "rms": 0.0020679869665451525,
+  "largest_on_training_distribution": 0.015174076643728995,
+  "worst_missing": [
+   96,
+   4,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.31474259948428907,
+   "seconds": 0.5609031839999972,
+   "boxes": 555
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1001,
+  "seconds": 63.794770663,
+  "inside": 0.021689159693254134,
+  "outside": 0.012652087951706914,
+  "learned": true,
+  "rms": 0.0004975757669673784,
+  "largest_on_training_distribution": 0.025960153970233824,
+  "worst_missing": [
+   6,
+   5,
+   10,
+   32,
+   47
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.35461732079038344,
+   "seconds": 12.52470242999999,
+   "boxes": 7893
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1002,
+  "seconds": 65.535164714,
+  "inside": 0.03554501588678871,
+  "outside": 0.027609077618521383,
+  "learned": true,
+  "rms": 0.002585381821741256,
+  "largest_on_training_distribution": 0.013647800361921814,
+  "worst_missing": [
+   33,
+   41,
+   4,
+   6,
+   16
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 65.55450095299999,
+   "boxes": 37956
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1003,
+  "seconds": 56.509079427,
+  "inside": 0.059090198375751024,
+  "outside": 0.015273577500466318,
+  "learned": true,
+  "rms": 0.0026628105507652527,
+  "largest_on_training_distribution": 0.017684162236202505,
+  "worst_missing": [
+   71,
+   14,
+   4,
+   4,
+   7
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.30123386683003517,
+   "seconds": 11.429075650000001,
+   "boxes": 6457
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1010,
+  "seconds": 70.260410646,
+  "inside": 0.00767563782217251,
+  "outside": 0.02546729337698317,
+  "learned": true,
+  "rms": 0.00025234241464067874,
+  "largest_on_training_distribution": 0.005967090050249979,
+  "worst_missing": [
+   55,
+   42,
+   1,
+   2,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.45161260592938335,
+   "seconds": 5.968554383999987,
+   "boxes": 1624
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1011,
+  "seconds": 71.027326544,
+  "inside": 0.021031689349942817,
+  "outside": 0.382919962292817,
+  "learned": false,
+  "rms": 0.00240269043529829,
+  "largest_on_training_distribution": 0.01342979043486936,
+  "worst_missing": [
+   46,
+   17,
+   12,
+   12,
+   13
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2814698862285968,
+   "seconds": 10.157646470000003,
+   "boxes": 3789
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1012,
+  "seconds": 70.509459308,
+  "inside": 0.02623085041689438,
+  "outside": 0.1903028538866769,
+  "learned": true,
+  "rms": 0.0021893182412879627,
+  "largest_on_training_distribution": 0.01939580382577577,
+  "worst_missing": [
+   94,
+   6,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.6904292684862592,
+   "seconds": 9.409925246,
+   "boxes": 2479
+  }
+ },
+ {
+  "change": "search",
+  "k": 4,
+  "seed": 1013,
+  "seconds": 68.07460021199999,
+  "inside": 0.031590884531060626,
+  "outside": 0.02562292154325143,
+  "learned": true,
+  "rms": 0.002457612602490432,
+  "largest_on_training_distribution": 0.01103703704591745,
+  "worst_missing": [
+   14,
+   6,
+   5,
+   30,
+   45
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.23074046489798072,
+   "seconds": 60.581705923,
+   "boxes": 70786
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1000,
+  "seconds": 66.20356633,
+  "inside": 0.03180708426369483,
+  "outside": 0.9311750665542391,
+  "learned": false,
+  "rms": 0.0022957536822836955,
+  "largest_on_training_distribution": 0.12194043159659373,
+  "worst_missing": [
+   83,
+   11,
+   2,
+   1,
+   0,
+   2,
+   1
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2787861925728072,
+   "seconds": 20.834467562,
+   "boxes": 22660
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1001,
+  "seconds": 61.802554011,
+  "inside": 0.10303540330325234,
+  "outside": 0.022823444462644227,
+  "learned": true,
+  "rms": 0.0001537816630224443,
+  "largest_on_training_distribution": 0.005463191643462206,
+  "worst_missing": [
+   3,
+   96,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 65.500005283,
+   "boxes": 34212
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1002,
+  "seconds": 70.78313360499999,
+  "inside": 0.06645746529974544,
+  "outside": 0.02451256452570527,
+  "learned": true,
+  "rms": 0.003760732076987527,
+  "largest_on_training_distribution": 0.03587616947134231,
+  "worst_missing": [
+   58,
+   8,
+   13,
+   3,
+   4,
+   3,
+   11
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.3141578543046679,
+   "seconds": 0.10163509299999873,
+   "boxes": 29
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1003,
+  "seconds": 71.257209019,
+  "inside": 0.2058254163681954,
+  "outside": 0.04064286827854713,
+  "learned": false,
+  "rms": 0.000355758724354526,
+  "largest_on_training_distribution": 0.015955050632245227,
+  "worst_missing": [
+   23,
+   67,
+   0,
+   4,
+   0,
+   4,
+   2
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.20582602163420194,
+   "seconds": 0.1557163550000098,
+   "boxes": 61
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1010,
+  "seconds": 54.021668054,
+  "inside": 0.02998102041498385,
+  "outside": 0.8625705922665625,
+  "learned": false,
+  "rms": 0.0023540972227620153,
+  "largest_on_training_distribution": 0.02141306406825305,
+  "worst_missing": [
+   80,
+   19,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 1.1736602540461674,
+   "seconds": 7.967595980999995,
+   "boxes": 3588
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1011,
+  "seconds": 67.305071037,
+  "inside": 0.03262391851797353,
+  "outside": 0.03007280753407815,
+  "learned": true,
+  "rms": 0.0032291830052365673,
+  "largest_on_training_distribution": 0.0205285522282488,
+  "worst_missing": [
+   98,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 61.379504514000004,
+   "boxes": 106740
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1012,
+  "seconds": 71.825933311,
+  "inside": 0.2666949384391055,
+  "outside": 0.0639764814630972,
+  "learned": false,
+  "rms": 0.002339040566144381,
+  "largest_on_training_distribution": 0.010771762123595874,
+  "worst_missing": [
+   7,
+   18,
+   22,
+   5,
+   2,
+   24,
+   22
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.26669493843910586,
+   "seconds": 0.07677069000000358,
+   "boxes": 13
+  }
+ },
+ {
+  "change": "search",
+  "k": 6,
+  "seed": 1013,
+  "seconds": 58.868961822,
+  "inside": 0.015566521734711139,
+  "outside": 1.5600505243428697,
+  "learned": false,
+  "rms": 0.00011147697227418934,
+  "largest_on_training_distribution": 0.005144015419817682,
+  "worst_missing": [
+   11,
+   42,
+   15,
+   3,
+   9,
+   4,
+   16
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.40543227651601466,
+   "seconds": 1.286117229999995,
+   "boxes": 1558
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1000,
+  "seconds": 49.616230812,
+  "inside": 0.020079068017979762,
+  "outside": 0.019989546796498225,
+  "learned": true,
+  "rms": 0.003452810973136089,
+  "largest_on_training_distribution": 0.01668979452462699,
+  "worst_missing": [
+   1,
+   39,
+   60
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19999390122927221,
+   "seconds": 11.654570210000003,
+   "boxes": 9828
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1001,
+  "seconds": 55.539360632000005,
+  "inside": 0.013633212282877838,
+  "outside": 0.022404363683301787,
+  "learned": true,
+  "rms": 0.0019221250996416558,
+  "largest_on_training_distribution": 0.016444013619706377,
+  "worst_missing": [
+   66,
+   28,
+   6
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19998602561096765,
+   "seconds": 11.847043373999995,
+   "boxes": 10080
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1002,
+  "seconds": 69.84235620599999,
+  "inside": 0.013500366517676055,
+  "outside": 0.010294852486061434,
+  "learned": true,
+  "rms": 0.0019219926778894613,
+  "largest_on_training_distribution": 0.011218795148508542,
+  "worst_missing": [
+   99,
+   0,
+   1
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19963836982033503,
+   "seconds": 10.29869273700001,
+   "boxes": 4688
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1003,
+  "seconds": 69.007303516,
+  "inside": 0.009004080946892312,
+  "outside": 0.015137114171275945,
+  "learned": true,
+  "rms": 0.0009888375902681694,
+  "largest_on_training_distribution": 0.014723946490064588,
+  "worst_missing": [
+   3,
+   51,
+   46
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19992134168121709,
+   "seconds": 13.131352045,
+   "boxes": 7440
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1010,
+  "seconds": 70.779026339,
+  "inside": 0.011077214407617442,
+  "outside": 0.030893612800560577,
+  "learned": true,
+  "rms": 0.0023369157004493844,
+  "largest_on_training_distribution": 0.011707515490059162,
+  "worst_missing": [
+   0,
+   31,
+   69
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19973928687476122,
+   "seconds": 10.902737248999983,
+   "boxes": 4136
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1011,
+  "seconds": 75.895979694,
+  "inside": 0.022803608090502636,
+  "outside": 0.023813345017847043,
+  "learned": true,
+  "rms": 0.0028882891741512716,
+  "largest_on_training_distribution": 0.02113816362504984,
+  "worst_missing": [
+   100,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1998705960286928,
+   "seconds": 12.161371073999987,
+   "boxes": 6150
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1012,
+  "seconds": 67.597417272,
+  "inside": 0.008367669240785913,
+  "outside": 0.01941327167414253,
+  "learned": true,
+  "rms": 0.000837214700475058,
+  "largest_on_training_distribution": 0.010698841392634106,
+  "worst_missing": [
+   10,
+   13,
+   77
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19998681008969327,
+   "seconds": 14.498208398000003,
+   "boxes": 10576
+  }
+ },
+ {
+  "change": "both",
+  "k": 2,
+  "seed": 1013,
+  "seconds": 71.97985185399999,
+  "inside": 0.016876511895771773,
+  "outside": 0.02394355114751409,
+  "learned": true,
+  "rms": 0.003209770312191095,
+  "largest_on_training_distribution": 0.01852582825597518,
+  "worst_missing": [
+   1,
+   32,
+   67
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19985601790426696,
+   "seconds": 16.24973672499999,
+   "boxes": 8208
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1000,
+  "seconds": 70.600311133,
+  "inside": 0.015296075657292796,
+  "outside": 0.02553624897432627,
+  "learned": true,
+  "rms": 0.0017116494888903082,
+  "largest_on_training_distribution": 0.013790865443909561,
+  "worst_missing": [
+   100,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.56179880587724,
+   "seconds": 71.30439829100001,
+   "boxes": 22616
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1001,
+  "seconds": 59.248835026,
+  "inside": 0.004668213755744867,
+  "outside": 0.003655992351553339,
+  "learned": true,
+  "rms": 0.0002025592239383194,
+  "largest_on_training_distribution": 0.006896018755342986,
+  "worst_missing": [
+   97,
+   2,
+   0,
+   1,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.41810595303241926,
+   "seconds": 64.21498825799999,
+   "boxes": 32844
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1002,
+  "seconds": 53.471767825,
+  "inside": 0.027961703518149805,
+  "outside": 0.02654901230450049,
+  "learned": true,
+  "rms": 0.0036861704010152123,
+  "largest_on_training_distribution": 0.02100125483865589,
+  "worst_missing": [
+   30,
+   27,
+   9,
+   17,
+   17
+  ],
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19997329104616246,
+   "seconds": 19.56247541500001,
+   "boxes": 26121
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1003,
+  "seconds": 68.963320482,
+  "inside": 0.012723069104398077,
+  "outside": 0.0167979579047125,
+  "learned": true,
+  "rms": 0.002668275662124616,
+  "largest_on_training_distribution": 0.011905846483496574,
+  "worst_missing": [
+   4,
+   32,
+   20,
+   16,
+   28
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.26319716793815034,
+   "seconds": 62.904632135000014,
+   "boxes": 24240
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1010,
+  "seconds": 58.37946866299999,
+  "inside": 0.004078828464583559,
+  "outside": 0.010666951177251693,
+  "learned": true,
+  "rms": 0.00048182248730678035,
+  "largest_on_training_distribution": 0.006916508692280332,
+  "worst_missing": [
+   12,
+   17,
+   46,
+   16,
+   9
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.5527351823957184,
+   "seconds": 62.06062949399998,
+   "boxes": 28252
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1011,
+  "seconds": 54.4092221,
+  "inside": 0.023562854250290366,
+  "outside": 0.019887386500439645,
+  "learned": true,
+  "rms": 0.003758032029045159,
+  "largest_on_training_distribution": 0.014850236346232948,
+  "worst_missing": [
+   24,
+   20,
+   12,
+   17,
+   27
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.2408041660616731,
+   "seconds": 72.240139498,
+   "boxes": 34556
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1012,
+  "seconds": 73.49131527,
+  "inside": 0.032374845764749555,
+  "outside": 0.011473092578935695,
+  "learned": true,
+  "rms": 0.0029140395637021707,
+  "largest_on_training_distribution": 0.021020406528420355,
+  "worst_missing": [
+   100,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2570312234272704,
+   "seconds": 14.468509699999998,
+   "boxes": 6453
+  }
+ },
+ {
+  "change": "both",
+  "k": 4,
+  "seed": 1013,
+  "seconds": 56.946566828,
+  "inside": 0.019958955503039055,
+  "outside": 0.018610125974811043,
+  "learned": true,
+  "rms": 0.0032471186939750773,
+  "largest_on_training_distribution": 0.015001843306916784,
+  "worst_missing": [
+   15,
+   21,
+   8,
+   10,
+   46
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.2411723630898904,
+   "seconds": 61.171067522000016,
+   "boxes": 26438
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1000,
+  "seconds": 64.46027159399999,
+  "inside": 0.0225210973244932,
+  "outside": 0.08812921841539995,
+  "learned": true,
+  "rms": 0.002508449418403832,
+  "largest_on_training_distribution": 0.022043878488354984,
+  "worst_missing": [
+   90,
+   5,
+   2,
+   2,
+   1,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.39317872259702613,
+   "seconds": 0.808327122999998,
+   "boxes": 750
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1001,
+  "seconds": 86.59404697899998,
+  "inside": 0.0002973881815426793,
+  "outside": 0.020570886917821163,
+  "learned": true,
+  "rms": 1.1888736796885717e-05,
+  "largest_on_training_distribution": 0.0009836808903618821,
+  "worst_missing": [
+   0,
+   0,
+   97,
+   3,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 61.710827894999994,
+   "boxes": 31672
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1002,
+  "seconds": 64.946124706,
+  "inside": 0.04248524742008297,
+  "outside": 0.028588900666886463,
+  "learned": true,
+  "rms": 0.0038626844137717832,
+  "largest_on_training_distribution": 0.026927623938793888,
+  "worst_missing": [
+   87,
+   8,
+   0,
+   3,
+   1,
+   1,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 62.48235893500001,
+   "boxes": 28572
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1003,
+  "seconds": 59.170356109,
+  "inside": 0.006667539993338301,
+  "outside": 0.0083290024240837,
+  "learned": true,
+  "rms": 0.0002289726020206064,
+  "largest_on_training_distribution": 0.003942456505425129,
+  "worst_missing": [
+   57,
+   25,
+   6,
+   8,
+   1,
+   1,
+   2
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2024686274072545,
+   "seconds": 0.5538973200000044,
+   "boxes": 714
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1010,
+  "seconds": 58.46613332199999,
+  "inside": 0.02693763774147357,
+  "outside": 0.01928586314019387,
+  "learned": true,
+  "rms": 0.002719637969604528,
+  "largest_on_training_distribution": 0.017860163901103815,
+  "worst_missing": [
+   100,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.43541271657475167,
+   "seconds": 17.092223581,
+   "boxes": 12492
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1011,
+  "seconds": 69.73367216100002,
+  "inside": 0.0289809159491006,
+  "outside": 0.02746163163657761,
+  "learned": true,
+  "rms": 0.003819785891259443,
+  "largest_on_training_distribution": 0.02323597431340313,
+  "worst_missing": [
+   99,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 61.04188404600001,
+   "boxes": 51988
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1012,
+  "seconds": 59.27628849100002,
+  "inside": 0.02725081169980581,
+  "outside": 0.03229798868183455,
+  "learned": true,
+  "rms": 0.003981692326444023,
+  "largest_on_training_distribution": 0.018706502831479996,
+  "worst_missing": [
+   77,
+   12,
+   1,
+   2,
+   0,
+   4,
+   4
+  ],
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 62.066784235,
+   "boxes": 34000
+  }
+ },
+ {
+  "change": "both",
+  "k": 6,
+  "seed": 1013,
+  "seconds": 75.70034438600001,
+  "inside": 0.005469138710087307,
+  "outside": 0.010884639733364398,
+  "learned": true,
+  "rms": 0.0002281916372438044,
+  "largest_on_training_distribution": 0.008466115064898583,
+  "worst_missing": [
+   3,
+   6,
+   32,
+   15,
+   7,
+   23,
+   14
+  ],
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.33859096711864234,
+   "seconds": 1.2086823209999977,
+   "boxes": 1094
+  }
+ }
+]
