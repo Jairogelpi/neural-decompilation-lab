@@ -65,10 +65,10 @@ def with_error(arm, i, wanted):
 STITCHED = ([("stitched", t, None, i) for t in "ABC" for i in range(1000, 1004)] + [("trained", 4, 64, i) for i in range(1000, 1006)])
 
 
-def train(depth, width, seed, steps=30000, size=512, lr=3e-3, draw=O.inputs, goal=lambda x: O.target(x)[:, None], start=None):
+def train(depth, width, seed, steps=30000, size=512, lr=3e-3, draw=O.inputs, goal=lambda x: O.target(x)[:, None], start=None, widths=None, decay=0.):
     rng = np.random.default_rng([seed, depth, width, 601])
     x, y = (lambda q: (q, goal(q)))(draw(rng, 2))
-    sizes = (x.shape[1], *[width] * depth, y.shape[1])
+    sizes = (x.shape[1], *(widths or [width] * depth), y.shape[1])
     p = [q.copy() for layer in start for q in layer[:2]] if start else [q for n, m in zip(sizes, sizes[1:]) for q in (rng.normal(0, np.sqrt(2 / n), (n, m)), np.zeros(m))]
     m, v = [np.zeros_like(q) for q in p], [np.zeros_like(q) for q in p]
     for t in range(1, steps + 1):
@@ -86,8 +86,8 @@ def train(depth, width, seed, steps=30000, size=512, lr=3e-3, draw=O.inputs, goa
         for q, d, a, b in zip(p, grads, m, v):
             a += .1 * (d - a)
             b += .001 * (d * d - b)
-            q -= rate * (a / (1 - .9 ** t)) / (np.sqrt(b / (1 - .999 ** t)) + 1e-8)
-    return [(p[2 * l], p[2 * l + 1], np.eye(width)) for l in range(depth)] + [(p[-2], p[-1])]
+            q -= rate * ((a / (1 - .9 ** t)) / (np.sqrt(b / (1 - .999 ** t)) + 1e-8) + decay * q * (q.ndim == 2))
+    return [(p[2 * l], p[2 * l + 1], np.eye(len(p[2 * l + 1]))) for l in range(depth)] + [(p[-2], p[-1])]
 
 
 def stitched(truth, seed):

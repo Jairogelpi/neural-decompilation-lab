@@ -252,3 +252,28 @@ def test_repair_leaves_a_true_program_alone():
     net = [(*q, np.eye(len(q[1]))) for q in order.plain("A", np.random.default_rng(9))[:-1]] + order.plain("A", np.random.default_rng(9))[-1:]
     r = order_curved.repair(net, 1, "A", 0, steps=20)
     assert r["shifted_before"] < .05 and r["moved"] < .05
+
+
+import order_when  # noqa: E402
+
+
+@pytest.mark.parametrize("program", "AB")
+def test_the_shared_outputs_need_only_the_middle_step(program):
+    rng, goal = np.random.default_rng(10), order_when.shared(program)
+    for m in order.MOVES:
+        p, q = order.pairs(rng, m, 300)
+        assert np.allclose(goal(p), goal(q)) == (m in order.PROGRAMS[program])
+
+
+def test_the_decoy_does_not_change_the_output():
+    a, b = (order_limits.train(4, 8, s, steps=1) for s in (0, 1))
+    x = order.inputs(np.random.default_rng(11), 500)
+    assert np.allclose(order.forward(a, x)[2], order.forward(order_curved.beside(a, b), x)[2])
+
+
+def test_an_order_is_found_only_if_the_other_changes_are_clearly_kept():
+    f = lambda *v: dict(zip(order.MOVES, v))
+    end = f(0, 0, 0, 0)
+    assert order_when.order_found(dict(worst=[f(1.4, 1.3, .06, .05), end])) == "B"
+    assert order_when.order_found(dict(worst=[f(.05, 1.3, 1.2, .4), end])) == "A"
+    assert order_when.order_found(dict(worst=[f(.05, .05, .03, .15), end])) is None and order_when.order_found(dict(worst=[f(1, 1, 1, .4), f(1, 1, .01, .01)])) is None
