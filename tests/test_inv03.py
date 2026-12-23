@@ -71,3 +71,35 @@ def test_the_slopes_used_in_training_agree_with_small_changes_of_the_weights():
             up[k][i] += 1e-6
             down[k][i] -= 1e-6
             assert abs((T.slopes(up, x, s)[0] - T.slopes(down, x, s)[0]) / 2e-6 - g[k][i]) < 1e-6
+
+
+def by_hand(seed=11):
+    """A network built by hand for the average, written like the trained ones."""
+    net, start, read = O.network("average", 4, 0, np.random.default_rng(seed))
+    (W, b), (V, c) = net
+    return dict(W=W, b=b, V=V, c=c, r=read, d=np.zeros(1), u=start)
+
+
+def test_the_program_is_found_from_the_answers_and_proved_and_a_wrong_one_is_not():
+    import prove as R
+    row = dict(task="average", arm="C", seed=0, net=by_hand())
+    good = R.run((row, "proof"))
+    assert good["program"] == {"s": .5, "x": .5} and good["proved"] and not good["broken"] and abs(good["limit"] - .15) < 1e-9
+    assert not R.run((row, "wrong coefficient"))["proved"] and not R.run((row, "other task"))["proved"]
+    assert R.run((row, "unroll 2"))["proved"]
+
+
+def test_the_value_added_to_the_output_counts():
+    import prove as R
+    p = by_hand()
+    p["d"] = np.array([.2])
+    q = R.Q.check([(p["W"], p["b"]), (p["V"], p["c"])], p["u"], p["r"], (R.program({"s": .5, "x": .5}), None), "average", np.random.default_rng(0), d=.2, eta=.05)
+    assert not q["every_length"]
+
+
+def test_a_program_that_does_not_fade_has_no_bound():
+    import prove as R
+    assert R.bound({"s": 1.}, -1, 1, 1, 0)[1] is None
+    rho, limit = R.bound({"sx": 1.}, -1, 1, .5, 0)
+    assert rho == .5 and abs(limit - .15) < 1e-9
+    assert R.bound({"ss": .45}, -1, 1, .5, 0)[1] is None                 # it fades from -1 to 1, but not where the error can take the program

@@ -1,6 +1,6 @@
 # INV-03, step 1 · Can the step of a trained network be proved? Design
 
-**Status:** 2026-12-23. Design, and training of the 6 development networks (section 8): 5 were good enough and 1 was not. **Arm B was changed** from 16 state values and 16 hidden units to 32 and 32, and its 2 new networks are good enough. The 30 networks have not been trained. No program has been searched and no proof tried. It replaces step 1 of [README.md](README.md), section 7.
+**Status:** 2026-12-23. Design, and training of the 6 development networks (section 8): 5 were good enough and 1 was not. **Arm B was changed** from 16 state values and 16 hidden units to 32 and 32, and its 2 new networks are good enough. The proof was rehearsed on the development networks (section 9): **it works without spare room and fails with it**, because of the shape of the region of states. **The 30 networks have not been trained, and should not be with the present check.** It replaces step 1 of [README.md](README.md), section 7.
 
 **Question.** We take ordinary recurrent networks, trained from zero. Can we get a short program from each one and prove that the network follows it for sequences of any length?
 
@@ -99,3 +99,55 @@ All on Modal, one core for each network, at most 25 minutes for each main proof.
 **Change made before the 30 networks:** arm B has **32 state values and 32 hidden units**. In the table above, B is still 16 and 16. The change keeps what B is for: no more hidden units than state values. Arms A and C, the limit of 0.025 and all the criteria stay the same. B will then have more state values than C, which makes its proof harder and not easier. 
 
 **The 2 new networks** ([trained_dev_b.json](results/trained_dev_b.json)), with the chosen training: average 0.000, product **0.016**. Both are good enough. So the three arms have a training that works, seen with one seed for each case. In the evaluation some network may still fail.
+
+## 9. Rehearsal of the proof on the development networks
+
+[prove.py](prove.py), numbers in [prove_dev.json](results/prove_dev.json). 8 networks: the six of the final design and the first arm B (16 and 16, here **B16**), kept as a control with the same number of state values as C. Its product is not good enough (0.035). One seed for each case. **This is development, not a result of the evaluation.**
+
+| Network | Program found | Proved for every length | Largest distance to the program in 1,000 steps | Unrolling proves 2 / 4 / 8 steps |
+|---|---|---|---|---|
+| Average A | s/2 + x/2 | **yes** | 0.000 | yes / yes / no answer |
+| Average B16 | s/2 + x/2 | no | 0.000 | yes / yes / no answer |
+| Average B | s/2 + x/2 | no | 0.000 | yes / yes / no answer |
+| Average C | s/2 + x/2 | no | 0.000 | yes / no answer / no answer |
+| Product A | s·x | **yes** | 0.004 | yes / yes / yes |
+| Product B16 | s·x | no | 0.024 | yes / yes / no answer |
+| Product B | s·x | no | 0.014 | yes / yes / yes |
+| Product C | s·x | no | 0.005 | yes / yes / no answer |
+
+- **Finding the program works**: 8 of 8, only from answers. It was expected to be easy.
+- **Wrong programs:** 0 of 16 certified. The two proofs were attacked and not broken.
+- **The six refusals are failures of the check.** The networks do follow the program in all the long sequences tried. The refusals take seconds: no lack of time.
+- **The prediction for B was wrong.** We expected at least half. The special directions exist there (all 16 and all 32), but they do not help.
+
+### Where it fails
+
+[geometry.py](geometry.py), numbers in [geometry.json](results/geometry.json). All these values come from a search, so the true ones may be larger. They prove nothing.
+
+| | Error of one step |
+|---|---|
+| Worst found on real sequences | at most **0.003** in the 8 networks |
+| Best of the boxes used until now, in the 6 networks with spare room | from 0.05 to 0.8 |
+| Box with one coordinate for each hidden unit, same 6 | from 0.04 to 0.75 |
+
+- **Reading:** good. On real sequences the output works as the state.
+- **Region:** this is what fails. The boxes contain states that no sequence produces, and there the network does something else. After one step some of those states end up hundreds of times outside.
+- **Verifier:** in these refusals it was never the limit. When unrolling 8 steps it was, in 5 of 8 networks.
+
+**One coordinate for each hidden unit.** After the first step every state is c + z·V, with z ≥ 0 the values of the hidden units. A box for z is a region adapted to the network, taken from the weights, and it exists for any width. It lowers the error of one step in 5 of the 6 (not in Product B16), but it is not enough for the product.
+
+**Comparing several steps at once** (claim 5 of [README.md](README.md)). From that same box, largest difference found between network and program:
+
+| Steps at once | Average B16 | Average B | Average C | Product B16 | Product B | Product C |
+|---|---|---|---|---|---|---|
+| 1 | 0.040 | 0.040 | 0.075 | 0.749 | 0.325 | 0.410 |
+| 4 | 0.006 | 0.012 | 0.011 | 0.147 | 0.051 | 0.076 |
+| 8 | 0.001 | 0.002 | 0.001 | 0.013 | 0.004 | 0.007 |
+
+The impossible states are forgotten after a few steps, and with them the difference. In 5 of the 6 the box also comes back after 8 steps, as far as was seen; in Average C it has to be made larger.
+
+**What may still stop it:** the verifier. It would have to prove 4 or 8 steps from a box with 16 to 64 coordinates. Unrolling is an easier question, with one coordinate for the state, and with 8 steps it already gave no answer in 5 of 8.
+
+**Proposed next step, not done:** a check with the box of hidden units and claim 5, developed on these 8 networks, with the same bound of 0.15 and the same wrong programs. Then it is frozen, and only then come the 30 networks. The predictions of section 5 were written for the present check. They stay as they are, and new ones have to be written before the evaluation.
+
+**Still pending:** rounding when the network is composed is not covered by the certificate, so it is not yet a complete formal proof.

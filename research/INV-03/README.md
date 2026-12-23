@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. No proof has been tried on a trained network.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only a rehearsal: it fails when the state has spare room.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -44,6 +44,11 @@ Depth: **F** = full text; **M** = main text, or most of it, without appendices; 
 | [Automata from recurrent networks](https://proceedings.mlr.press/v80/weiss18a/weiss18a.pdf) (2018) and [register automata](https://arxiv.org/abs/2511.19100) (2025), S | Extract the machine from answers. The second allows real numbers, with statistical guarantees | **Finding the program may not need the inside** |
 | [Exact certificate of a finite machine](https://doi.org/10.5281/zenodo.23972276) (2026), S, not peer reviewed | Proof for every length, if the state is a finite code by design. It says that it does not apply to a continuous state | The gap where we want to work |
 
+| [Jacoby, Barrett and Katz](https://arxiv.org/abs/2004.02462) (2020), M | Proofs for recurrent ReLU networks with an interval for each memory unit that every step respects, instead of unrolling. The bounds grow with time and hold up to a chosen length | **The proof by invariant boxes is theirs before ours.** They prove a property of the output, not that the network follows a program |
+| [Harapanahalli, Jafarpour and Coogan](https://arxiv.org/abs/2309.09043) (2023), first part | Finds boxes, and boxes after a linear change of coordinates, that a system with a neural controller never leaves | Finding invariant regions needs no new algorithm |
+| [Harapanahalli and Coogan](https://arxiv.org/abs/2408.01273) (2024), first part | Invariant polytopes: the system is written with more coordinates than its state has, and a box there is a polytope here | Exactly what a wide cell needs: one coordinate for each hidden unit |
+| [Approximate bisimulation for neural networks](https://arxiv.org/abs/2202.01214) (2022), S | A bound of the distance between two networks for the same inputs | Claim 3 is a relation of this family |
+
 **Not read, although the plan named them:** AI Feynman 2.0, hidden symmetries of ReLU networks, minimising neurons, and Kolmogorov or circuit complexity. The counting arguments (not every function has a short program) are textbook results. No code of others was run.
 
 ## 3. The common principle
@@ -58,9 +63,9 @@ Depth: **F** = full text; **M** = main text, or most of it, without appendices; 
 | | What follows |
 |---|---|
 | Room below demand | The function cannot be computed with that error |
-| Room equal to demand | **The step is forced** |
+| Room equal to demand | **The step may be forced.** Counting dimensions is not enough: claim 1 needs a continuous state, an exact function and a step that is not constant on open sets |
 | Room above demand | It may keep anything else. Nothing is guaranteed |
-| No later input and only one output | The demand is the output itself. **No earlier step is forced** |
+| No later input and only one output | The demand is the output itself. **The function alone forces no earlier step.** The architecture still may: a narrow layer, or few layers |
 
 The last row is the case of nearly all our experiments.
 
@@ -103,11 +108,17 @@ The network has a state h, a step h′ = T(h, x) and an output O(h). The program
 and both start at the same state, then after t steps the outputs differ by at most **η′ + L·η·(1 + ρ + … + ρᵗ⁻¹)**. If ρ < 1, that is at most η′ + L·η/(1 − ρ) **for every length**.
 *Proof.* By induction: the difference of states after a step is at most ρ times the previous one, plus η. ∎
 
+**Two conditions that the statement above hid** (found on 23 December, when reviewing it):
+- The program must not amplify differences **where its own state can be**, which is up to the error outside the readings of the box. If ρ depends on the state, it has to be computed there.
+- If they start with a difference e₀, the bound for every length is η′ + L·max(e₀, η/(1 − ρ)).
+
+The programs of step 0 are linear in the state, so their ρ is the same everywhere and nothing changes for them. [prove.py](prove.py) computes both.
+
 **What it gives**
 1. **All four objectives at that level**: a program that runs without the network, a proof for every length, and a correspondence between the inside and the program at each step.
-2. **Causal, not only observed.** It holds for every h in the box, also for states that no input produces. Whatever else h keeps, changing it does not matter beyond η.
+2. **It holds under changes of the state, not only on what was observed.** For every h in the box, also for states that no input produces, changing whatever else h keeps does not matter beyond η. It is a statement about states and the steps between them. **It says nothing about the mechanism inside a step.**
 3. **Three finite questions about one step.** All have the form that the [verifier](../INV-02/verifier.py) of INV-02 already accepts: a network against a formula, on a box.
-4. **Something that answers alone cannot give.** Answers cover the lengths that were tried.
+4. **Something that a finite number of answers cannot give without other assumptions.** Answers cover the lengths that were tried. For some known classes of systems (for example, automata with a known largest size) answers can be enough.
 
 **Limits**
 - If ρ = 1 (a maximum, a sum, a value that is kept), the errors add up and there is a bound only for each length. We expect no proof for every length there unless the network corrects itself.
@@ -118,6 +129,18 @@ and both start at the same state, then after t steps the outputs differ by at mo
 *Proof.* The states after 0, k, 2k, … steps are in B, by induction. All the others are in C. So the relation of one step holds at every step, and the induction of claim 3 does not change. ∎
 
 Claim 3 is the case k = 1 and B = C. The idea is known (k-induction).
+
+**Claim 5 (k steps at once, without the larger box; proposed on 23 December, no proof of a network has used it).** Let B be a set of states that holds the states at times 0, 1, …, k − 1 of every sequence. Suppose that every sequence of k allowed inputs takes B into B, and that for all h in B and all k inputs
+
+- |φ(Tᵏ(h, x₁…x_k)) − Pᵏ(φ(h), x₁…x_k)| ≤ ε,
+- Pᵏ does not amplify a difference of state more than σ < 1 times.
+
+If the difference between φ(h_t) and the state of the program is at most e₀ at the times 0, …, k − 1, then it is at most **max(e₀, ε/(1 − σ)) at every time**.
+*Proof.* For t ≥ k, h_t is the result of k steps from h_{t−k}. By induction h_{t−k} is in B, so h_t is too. Its difference is at most σ times the one at t − k, plus ε. If that one is at most M = max(e₀, ε/(1 − σ)), then σM + ε ≤ M. ∎
+
+σ has to hold where the program can be, as in claim 3. If the output is not the reading, its error η′ on B is added.
+
+**What it changes.** Claims 3 and 4 ask the relation of **one** step on every state of the box, also on states that no sequence produces. Here those states are compared only after k steps, when the network may have forgotten what made them impossible. **What it loses:** it no longer says that the network does the step of the program from every state of the box, only that both agree after k steps. The first k − 1 steps need a separate proof, by unrolling. Comparing after several steps is a standard idea; we do not claim it as new.
 
 ## 6. Against our own proposal
 
@@ -212,7 +235,7 @@ Only the results of version 6 are kept in a file (several_steps_dev.json).
 
 **What is established:** the check can accept true programs and refuse false ones in networks built by hand with up to 16 units. **What is not:** that it works on trained networks. The certificate is about the composed network in floating point; rounding in the composition (about 1e-15) is not covered.
 
-**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its development networks have been trained; no proof has been tried.
+**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its development networks have been trained. In a rehearsal with them the proof worked in 2 of 2 without spare room and in 0 of 6 with it.
 
 **For step 1, before training:** the cell should be fixed in advance, and both cases should be there, with as many hidden units as state values and with more. A failure in the second would then be expected and not a surprise.
 

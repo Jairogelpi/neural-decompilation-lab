@@ -91,8 +91,8 @@ def reach(net, lo, hi, rng, tries=20):
     return best
 
 
-def check(net, start, read, p, task, rng, tilt=None, reading=None):
-    """The output of the network is h @ read, and that of the program is s. `reading` skips the search of the reading, for the tests."""
+def check(net, start, read, p, task, rng, tilt=None, reading=None, d=0., eta=O.ETA):
+    """The output of the network is h @ read + d, and that of the program is s. `reading` skips the search of the reading, for the tests."""
     t0 = time.perf_counter()
     H, w, v = read_state(net, start, p, task, rng)
     if reading is not None:
@@ -125,7 +125,7 @@ def check(net, start, read, p, task, rng, tilt=None, reading=None):
                 continue
             # start: s from -1 to 1, the reading of s·start; output: straight in the state, so its largest value in a box is exact
             begin = float(abs(w @ start - 1) + abs(v))
-            gap = lambda size: float(abs((mid - off) @ back @ (read - w) - v) + abs((size * r) @ back @ (read - w)))
+            gap = lambda size: float(abs((mid - off) @ back @ (read - w) + d - v) + abs((size * r) @ back @ (read - w)))
             row = dict(steps=k, frame=name, start=begin)
             tried.append(row)
             C = np.maximum(1, 1.5 * np.max(far[:-1] + [np.zeros(n)], 0))    # guess of C; the verifier has to accept it
@@ -135,9 +135,9 @@ def check(net, start, read, p, task, rng, tilt=None, reading=None):
             W = np.zeros((n + m,) * 2); W[:n, :n] = (C * r)[:, None] * back; W[n:, n:] = np.eye(m)
             reading = O.after(O.before(W, np.concatenate([(mid - off) @ back, np.zeros(m)]), net), w[:, None], np.array([v]))
             state = ("+", float(mid[0]), ("*", float(C[0] * r[0]), O.S))
-            row["relation"] = O.ask(reading, O.put(O.shift(p[0], n - 1), state), [(np.concatenate([-np.ones(n), low]), np.concatenate([np.ones(n), high]))], O.ETA)["status"]
+            row["relation"] = O.ask(reading, O.put(O.shift(p[0], n - 1), state), [(np.concatenate([-np.ones(n), low]), np.concatenate([np.ones(n), high]))], eta)["status"]
             row["largest_side"], row["output"] = float(C.max()), gap(C)
-            if row["relation"] != "certified" or max(row["start"], row["output"]) > O.ETA:
+            if row["relation"] != "certified" or max(row["start"], row["output"]) > eta:
                 continue
             row["box"] = "certified"
             for j in range(k, 0, -1):
@@ -153,7 +153,7 @@ def check(net, start, read, p, task, rng, tilt=None, reading=None):
                 if row["box"] != "certified":
                     break
             if row["box"] == "certified":
-                return dict(every_length=True, tried=tried)
+                return dict(every_length=True, tried=tried, proof=dict(M=M.tolist(), mid=mid.tolist(), r=r.tolist(), C=C.tolist(), v=float(v)))
             if time.perf_counter() - t0 > LIMIT:
                 return dict(every_length=False, tried=tried)
     return dict(every_length=False, tried=tried)
