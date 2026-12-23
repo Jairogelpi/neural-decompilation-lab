@@ -190,8 +190,9 @@ I expect Q1 to hold. Q3 is almost arithmetic (100,000 questions see a 10⁻⁶ b
 
 1. Review of this design.
 2. Verifier and its controls. **If it fails, stop.**
-3. F1. B, D and E must recover the program in all six. **If not, stop.**
+3. F1. B, D and E must recover the program in all six. **If not, stop.** **Passed on 2026-12-23**, but K1–K6 compute the same function, so it was one easy case ([STEP3.md](STEP3.md)).
 4. The five development networks of INV-01.07, only to see whether their error over the whole of D is small enough to certify. The trained networks have a mean error ≤ 0.006, but **the maximum has never been measured**. If it is above 5 %, ε or the training must be rethought before going on.
+   **Done on 2026-12-23, before step 3:** the largest error found is 2.6–3.9 %, and the true program is certified at 5 % in the five networks. At 1 % and 2 % it cannot be ([figures](../../papers/decision_2026-12-23.md)).
 5. Pilot of F2–F5 with 3 networks each, one audit, and then the evaluation with explicit approval.
 
 The laptop was meant to be enough until step 4; the controls of step 2 needed Modal (1.14 core-hours, about 0.06 $ at list prices). The cost of step 5 is unknown and will be measured in the pilot.

@@ -1,6 +1,6 @@
 # INV-01.07 · Closing summary
 
-**Status:** 2026-12-22, proposed for closing. **No definitive evaluation was run.** Everything here is development work: hand-built networks, five trained networks and five untrained ones. No evaluation seed and no T2 network was used.
+**Status:** 2026-12-22, suspended on 2026-12-23 ([decision](../../papers/decision_2026-12-23.md)); only [K5](K5_DETECTOR.md) stays open. **No definitive evaluation was run.** Everything here is development work: hand-built networks, five trained networks and five untrained ones. No evaluation seed and no T2 network was used.
 
 **Question.** Can interventions on a small trained network give us the program it runs? **Answer: not with the methods tried.**
 

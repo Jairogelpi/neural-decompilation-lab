@@ -1,0 +1,164 @@
+{
+ "verdict": "does not separate",
+ "successes": {
+  "K5 a*b": 1500,
+  "K6 a*b": 1500,
+  "K5 a+b": 1500,
+  "K6 a+b": 992,
+  "planted": 1500
+ },
+ "auroc": {
+  "HPC-S side": {
+   "sanity": 1.0,
+   "main": 0.5,
+   "mirror": 0.5
+  },
+  "HPC-L side": {
+   "sanity": 0.9998328888888889,
+   "main": 0.499,
+   "mirror": 0.49766666666666665
+  },
+  "HPC-PCA side": {
+   "sanity": 0.9998328888888889,
+   "main": 0.499,
+   "mirror": 0.49766666666666665
+  },
+  "HPC-Loc side": {
+   "sanity": 0.9998328888888889,
+   "main": 0.515664,
+   "mirror": 0.49733333333333335
+  },
+  "HPC-S output": {
+   "sanity": 1.0,
+   "main": 0.5153333333333333,
+   "mirror": 0.5
+  },
+  "HPC-L output": {
+   "sanity": 0.9999782222222222,
+   "main": 0.5140446666666667,
+   "mirror": 0.49833333333333335
+  },
+  "HPC-PCA output": {
+   "sanity": 0.983192,
+   "main": 0.44979644444444444,
+   "mirror": 0.725
+  },
+  "HPC-Loc output": {
+   "sanity": 0.9999662222222222,
+   "main": 0.5250155555555556,
+   "mirror": 0.9966666666666667
+  },
+  "HPC-S both": {
+   "sanity": 1.0,
+   "main": 0.5153333333333333,
+   "mirror": 0.5
+  },
+  "HPC-L both": {
+   "sanity": 0.9999573333333334,
+   "main": 0.5130911111111112,
+   "mirror": 0.49833333333333335
+  },
+  "HPC-PCA both": {
+   "sanity": 0.9993233333333333,
+   "main": 0.5092757777777778,
+   "mirror": 0.945
+  },
+  "HPC-Loc both": {
+   "sanity": 0.9999573333333334,
+   "main": 0.5144295555555556,
+   "mirror": 0.498
+  },
+  "layer: nearest": {
+   "sanity": 0.9941655555555555,
+   "main": 0.23618466666666665,
+   "mirror": 0.8485094086021505
+  },
+  "layer: local PCA": {
+   "sanity": 0.9941655555555555,
+   "main": 0.23556422222222223,
+   "mirror": 0.8485003360215054
+  }
+ },
+ "median_score": {
+  "K5 a*b": {
+   "HPC-S side": 0.0,
+   "HPC-L side": 0.0,
+   "HPC-PCA side": 0.0,
+   "HPC-Loc side": 0.0,
+   "HPC-S output": 0.0,
+   "HPC-L output": 0.0,
+   "HPC-PCA output": 0.0,
+   "HPC-Loc output": 0.0,
+   "HPC-S both": 0.0,
+   "HPC-L both": 0.0,
+   "HPC-PCA both": 0.0,
+   "HPC-Loc both": 0.0,
+   "layer: nearest": 0.2457825,
+   "layer: local PCA": 0.244948
+  },
+  "K6 a*b": {
+   "HPC-S side": 0.0,
+   "HPC-L side": 0.0,
+   "HPC-PCA side": 0.0,
+   "HPC-Loc side": 0.0,
+   "HPC-S output": 0.0,
+   "HPC-L output": 0.0,
+   "HPC-PCA output": 0.0,
+   "HPC-Loc output": 0.0,
+   "HPC-S both": 0.0,
+   "HPC-L both": 0.0,
+   "HPC-PCA both": 0.0,
+   "HPC-Loc both": 0.0,
+   "layer: nearest": 0.45019050000000005,
+   "layer: local PCA": 0.45019050000000005
+  },
+  "K5 a+b": {
+   "HPC-S side": 0.0,
+   "HPC-L side": 0.0,
+   "HPC-PCA side": 0.0,
+   "HPC-Loc side": 0.0,
+   "HPC-S output": 0.0,
+   "HPC-L output": 0.0,
+   "HPC-PCA output": 0.0,
+   "HPC-Loc output": 0.0,
+   "HPC-S both": 0.0,
+   "HPC-L both": 0.0,
+   "HPC-PCA both": 0.0,
+   "HPC-Loc both": 0.0,
+   "layer: nearest": 0.404685,
+   "layer: local PCA": 0.404685
+  },
+  "K6 a+b": {
+   "HPC-S side": 0.0,
+   "HPC-L side": 0.0,
+   "HPC-PCA side": 0.0,
+   "HPC-Loc side": 0.0,
+   "HPC-S output": 0.0,
+   "HPC-L output": 0.0,
+   "HPC-PCA output": 0.000154,
+   "HPC-Loc output": 6.1e-05,
+   "HPC-S both": 0.0,
+   "HPC-L both": 0.0,
+   "HPC-PCA both": 8.1e-05,
+   "HPC-Loc both": 0.0,
+   "layer: nearest": 0.666509,
+   "layer: local PCA": 0.6663600000000001
+  },
+  "planted": {
+   "HPC-S side": 0.7373565,
+   "HPC-L side": 0.7373565,
+   "HPC-PCA side": 0.7373565,
+   "HPC-Loc side": 0.7373565,
+   "HPC-S output": 1.102649,
+   "HPC-L output": 0.5285185,
+   "HPC-PCA output": 0.446997,
+   "HPC-Loc output": 0.332177,
+   "HPC-S both": 0.7373565,
+   "HPC-L both": 0.2377985,
+   "HPC-PCA both": 0.237873,
+   "HPC-Loc both": 0.2377985,
+   "layer: nearest": 1.4978405000000001,
+   "layer: local PCA": 1.4978405000000001
+  }
+ }
+}

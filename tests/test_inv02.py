@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
 import controls as C  # noqa: E402
+import search as S  # noqa: E402
 import verifier as V  # noqa: E402
 
 A, B, G = ("x", 0), ("x", 1), ("x", 2)
@@ -57,3 +58,27 @@ def test_largest_error_at_the_edge_of_an_if_is_found_at_once():
     prog = ("if", [(0, "<=", 0.0)], ("*", 0.1, ("x", 0)), ("-", 1.0, ("x", 0)))
     r = V.verify(net, prog, [(-np.ones(1), np.ones(1))], 0.99)
     assert r["status"] == "counterexample" and r["boxes"] < 10
+
+
+RARE = ("if", [(0, ">", .4), (2, "<=", -.3)], ("*", A, B), ("+", A, B))
+
+
+def test_search_finds_a_conjunction_and_abstains_on_noise():
+    rng = np.random.default_rng(1003)
+    x, new = rng.uniform(-1, 1, (2, 3000, 3))
+    exprs, lo, hi = S.library(3, 1, rng), -np.ones(3), np.ones(3)
+    found = S.from_failures(S.Fits(exprs, x, S.value(RARE, x), .01), lo, hi)
+    assert len(found[1]) == 2 and np.mean(abs(S.value(found, new) - S.value(RARE, new)) > 1e-9) < .02
+    noise = S.Fits(exprs, x, rng.normal(size=3000), .01)
+    assert S.from_failures(noise, lo, hi) is None and S.from_folds([(0, 0.0)])(noise, lo, hi) is None
+
+
+def test_folds_are_read_from_the_first_layer():
+    net = [(np.array([[2., 0], [0, 0], [.1, -1]]), np.array([-1., .2])), (np.ones((2, 1)), np.zeros(1))]
+    assert S.folds(net, -np.ones(3), np.ones(3)) == [(0, .5), (2, .2)]
+
+
+@pytest.mark.parametrize("method", "BDE")
+def test_methods_certify_an_exact_network(method):
+    r = S.discover([(np.array([[1., -1], [0, 0]]), np.zeros(2)), (np.ones((2, 1)), np.zeros(1))], [(-np.ones(2), np.ones(2))], .01, method, 0)   # |x0| = if x0 > 0 then x0 else -x0
+    assert r["reason"] == "certified"

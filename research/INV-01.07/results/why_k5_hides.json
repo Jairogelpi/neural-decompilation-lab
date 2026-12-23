@@ -1,0 +1,226 @@
+{
+ "collide": [
+  {
+   "net": "K1",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "K1",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "K5",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.3977
+  },
+  {
+   "net": "K5",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "K6",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "K6",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.7149
+  },
+  {
+   "net": "dev0",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev0",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev0",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev0",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev1",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev1",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev1",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev1",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev2",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev2",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev2",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev2",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev3",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev3",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev3",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev3",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev4",
+   "layer": 1,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev4",
+   "layer": 1,
+   "unused": "a+b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev4",
+   "layer": 2,
+   "unused": "a*b",
+   "collisions": 0.0
+  },
+  {
+   "net": "dev4",
+   "layer": 2,
+   "unused": "a+b",
+   "collisions": 0.0
+  }
+ ],
+ "natural": [
+  {
+   "net": "K5",
+   "layer": 2,
+   "unused": "a*b",
+   "stored": false,
+   "k": 1,
+   "step2": 0.5458739108149667,
+   "this_layer": {
+    "all_units_in_range": 0.0,
+    "as_close_as_natural": 0.0
+   },
+   "next_layer": {
+    "all_units_in_range": 1.0,
+    "as_close_as_natural": 0.9934272300469483
+   }
+  },
+  {
+   "net": "K5",
+   "layer": 2,
+   "unused": "a*b",
+   "stored": false,
+   "k": 4,
+   "step2": 0.5550999487442337,
+   "this_layer": {
+    "all_units_in_range": 0.0,
+    "as_close_as_natural": 0.0
+   },
+   "next_layer": {
+    "all_units_in_range": 1.0,
+    "as_close_as_natural": 0.9646044936903663
+   }
+  },
+  {
+   "net": "K6",
+   "layer": 2,
+   "unused": "a*b",
+   "stored": true,
+   "k": 4,
+   "step2": 1.0,
+   "this_layer": {
+    "all_units_in_range": 0.0,
+    "as_close_as_natural": 0.0
+   },
+   "next_layer": {
+    "all_units_in_range": 0.9996582948915086,
+    "as_close_as_natural": 0.9863317956603451
+   }
+  },
+  {
+   "net": "K1",
+   "layer": 1,
+   "unused": "a*b",
+   "stored": true,
+   "k": 4,
+   "step2": 1.0,
+   "this_layer": {
+    "all_units_in_range": 0.0,
+    "as_close_as_natural": 0.0
+   },
+   "next_layer": {
+    "all_units_in_range": 0.9996582948915086,
+    "as_close_as_natural": 0.9883820263112933
+   }
+  }
+ ]
+}

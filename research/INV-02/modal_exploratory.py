@@ -1,0 +1,63 @@
+"""Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
+
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3
+"""
+import importlib
+import json
+import sys
+from pathlib import Path
+
+import modal
+
+HERE = Path(__file__).resolve().parent
+TIMEOUT_S, CONTAINERS = 300, 60     # step3 is the largest: 154 jobs, 13 core-hours at the very most
+
+image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest").env({"OPENBLAS_NUM_THREADS": "1"})
+if modal.is_local():
+    for d in ("INV-01.07", "INV-02"):
+        for f in (HERE.parent / d).glob("*.py"):
+            image = image.add_local_file(f, f"/ndl/research/{d}/{f.name}")
+    for f in ("test_inv02.py", "test_inv0107.py"):
+        image = image.add_local_file(HERE.parent.parent / "tests" / f, f"/ndl/tests/{f}")
+app = modal.App("inv-02-exploratory", image=image)
+
+
+@app.function(cpu=(1.0, 1.0), memory=(1024, 4096), timeout=TIMEOUT_S, max_containers=CONTAINERS)
+def solve(module, function, job):
+    sys.path[:0] = ["/ndl/research/INV-02", "/ndl/research/INV-01.07"]
+    return json.dumps(getattr(importlib.import_module(module), function)(job))
+
+
+@app.function(cpu=(1.0, 1.0), timeout=TIMEOUT_S)
+def tests():
+    import subprocess
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "/ndl/tests/test_inv02.py", "/ndl/tests/test_inv0107.py"], capture_output=True, text=True, cwd="/ndl").stdout
+
+
+def write(path, rows):
+    path.write_text(json.dumps(rows, indent=1), encoding="utf8", newline="\n")
+    print("written", path.name)
+
+
+@app.local_entrypoint()
+def main(what: str):
+    old = HERE.parent / "INV-01.07"
+    sys.path[:0] = [str(HERE), str(old)]
+    run = lambda jobs: [json.loads(r) for r in solve.starmap(jobs)]      # any failure stops here and nothing is written
+    if what == "tests":
+        print(tests.remote())
+    elif what == "dev":
+        import why_k5_hides as K
+        out = run([("dev_max_error", "run", s) for s in range(5)] + [("why_k5_hides", "collide", j) for j in K.COLLIDE] + [("why_k5_hides", "natural", j) for j in K.NATURAL])
+        n = 5 + len(K.COLLIDE)
+        write(HERE / "results" / "dev_max_error.json", out[:5])
+        write(old / "results" / "why_k5_hides.json", dict(collide=[r for rows in out[5:n] for r in rows], natural=out[n:]))
+    elif what == "k5":
+        import k5_detector as K
+        write(old / "results" / "k5_detector.json", K.summary(run([("k5_detector", "run", c) for c in K.CASES])))
+    elif what == "step3":
+        import step3
+        out = run([("step3", "same_function", 0)] + [("step3", "run", j) for j in step3.JOBS])
+        write(HERE / "results" / "step3.json", dict(largest_difference_between_K1_K6=out[0], runs=out[1:]))
+    else:
+        sys.exit("--what tests, dev, k5 or step3")
