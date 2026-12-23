@@ -4,6 +4,8 @@
 
 **In short.** With a very narrow middle layer, some networks trained from zero find an order by themselves, and it is always the same one: multiply first, then choose the sign (B). Sharing outputs and penalising large weights did not produce a clear one.
 
+**Limit found later:** "multiply first" (B) says too much. Knowing (a·b, s) is the same as knowing (y, s), because s² = 1. So a and b are already joined in that layer, but the sign may have been applied too ([EXTRACT](EXTRACT.md), section 1).
+
 ## 1. What was tried
 
 Networks of 4 layers of 64 units, trained from zero for y = s·a·b, one change at a time, 8 networks each:

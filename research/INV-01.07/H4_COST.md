@@ -6,6 +6,8 @@
 
 **In the evaluation the replacement works in 16 of 29 networks, not in the 80 % required.** The cause is known: most of the others follow the program for one sign of c only, and H4 did not see it because it uses a median.
 
+**Limit found later:** "multiply first" (B) says too much. Knowing (a·b, s) is the same as knowing (y, s), because s² = 1. So a and b are already joined in that layer, but the sign may have been applied too ([EXTRACT](EXTRACT.md), section 1).
+
 ## 1. What "used" can mean when we cut the network at one layer
 
 **Deduction.** If the layer depends only on the variables of the program, h = φ(u, s), and the network is right, then the rest of the network turns φ(u, s) into y. For B, y = u·s. So the rest does the last step of the program **by necessity**.
