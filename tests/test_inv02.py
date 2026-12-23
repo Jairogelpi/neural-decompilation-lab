@@ -182,3 +182,17 @@ def test_the_hidden_window_is_exact_outside_and_its_samples_are_on_the_right_sid
     assert (far[:10000] <= access.NEAR + 1e-9).all() and (far[10000:20000] >= access.FAR - 1e-9).any(1).all()
     assert ((far <= access.NEAR + 1e-9).all(1) | (far >= access.FAR - 1e-9).any(1)).all()
     assert abs(access.V.output(net, x) - access.S.value(prog, x)).max() < 1 / 16 + 1e-6
+
+
+def test_a_function_of_the_middle_step_expands_to_the_same_function_and_a_fit_finds_it():
+    import middle_step as M
+    rng = np.random.default_rng(0)
+    x = rng.uniform(-1, 1, (300, 3))
+    for _ in range(20):
+        u, y = M.function(rng, 3, 3, 3)
+        times, outside = M.inside(y, u)
+        assert times > 1 or outside & M.inside(u, None)[1]
+        assert np.allclose(sum(c * np.prod(x ** np.array(k), 1) for k, c in M.expand(y, 3).items()), V.values(y, x))
+    y = ("*", ("+", ("*", ("x", 0), ("x", 1)), ("x", 2)), ("-", ("x", 0), ("x", 2)))
+    degree, powers, c = M.fit(lambda q: V.values(y, q), 3, rng, 4.)
+    assert degree <= 3 and abs(M.basis(x, powers, degree) @ c - V.values(y, x)).max() < .2

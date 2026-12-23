@@ -1,6 +1,6 @@
 # INV-02 · Which knowledge of a middle step would help to find a program? Design
 
-**Status:** 2026-12-23. Design only. No code, no network, not approved to run. It is not the evaluation of [DESIGN](DESIGN.md), which is still not approved.
+**Status:** 2026-12-23. **Stopped in the first step of development: there is no room for a hint in these functions** (section 8). Levels 1 to 4 were not written, no network was trained and the evaluation was not run. Sections 1 to 7 are the design as it was before running, except the note on SRNet. It is not the evaluation of [DESIGN](DESIGN.md), which is still not approved.
 
 **Question.** We have tried to read the middle steps of a network, always with functions that a search finds in less than a second from the answers alone. **If somebody gave us the middle step, would the search find programs that it does not find now? And how clean would that knowledge have to be?**
 
@@ -72,4 +72,36 @@ The second step comes before the evaluation because it is cheap, and without it 
 
 - That trained networks have the middle step, or that we can read it.
 - Anything about the true mechanism. Here a middle step is a tool to find a program, and not a claim about how the network works.
-- Anything new: to divide a formula in parts to make the search shorter is known, and so is to fit formulas to hidden layers (SRNet, [2204.10529](https://arxiv.org/abs/2204.10529), only a search summary seen). It must be read before writing code.
+- Anything new: to divide a formula in parts to make the search shorter is known, and so is to fit formulas to hidden layers (SRNet, [2204.10529](https://arxiv.org/abs/2204.10529)). SRNet was read after this design and before the code. It fits one formula to each hidden layer of very small networks and compares with LIME and MAPLE. It does not measure whether the layers help against a search from the answers alone, so it did not change the question.
+
+## 8. Result of the first step
+
+**The design had a gap.** With + − · every function is a polynomial. A polynomial can be fitted to the answers by least squares, with no search for a formula and no middle step. This rival was not among the three ways of level 0, and it is the first one that should have been there.
+
+We tried it alone, before writing anything else: 90 functions at random, 10 for each case, with the errors and the margin of section 3. The cases with 6 and 10 inputs are not in the design; they were added before running. Functions equal to a shorter one were not removed. Code: [middle_step.py](middle_step.py); numbers: [middle_step_dev.json](results/middle_step_dev.json).
+
+| Operations of u and g | 3 inputs | 6 inputs | 10 inputs |
+|---|---|---|---|
+| 3 and 3 | **10 of 10** | 10 of 10 | 7 of 10 |
+| 5 and 5 | 9 of 10 | 8 of 10 | 8 of 10 |
+| 8 and 8 | 8 of 10 | 8 of 10 | 4 of 10 |
+
+No fit took more than 5 seconds.
+
+**Why it holds for all the functions of the design (deduction).** With at most 3 operations, u has degree at most 4, and g(x, u) has degree at most 16. With 3 inputs that is at most 969 terms, and the fit admits 3,000. So the true function is always within its reach.
+
+**The 18 that fail, by cause:**
+
+- **5 are a defect of our fit** (the 3 with 3 inputs, and 2 with 6). It stopped too early: 5,000 test points said that the error was small, and 100,000 found 5.05 % to 10.1 %. With 3 inputs the true degree was 8, which is 165 terms, so it was within reach. We did not correct it and run again.
+- **13 reached our limit of 3,000 terms** (2 with 6 inputs, 11 with 10). There a direct fit is too big. But the true functions have only 3 to 187 terms, and there are known methods to fit polynomials with few terms. **We did not try them**, so these cases do not show that a hint is needed.
+
+**Decision.** The rule of section 4 applies: with 3 inputs, up to 8 and 8 operations, we found no size where a hint has room. The design is closed.
+
+**What it does not say**
+
+- That middle steps are useless. No hint was tried.
+- Anything about functions that are not polynomials, such as those with "if".
+- That the fit is a good program. It is independent of the network and can be run, but it may have hundreds of terms. **Our rule for "solved" asked only for a small error, and not for a short program.** Whether a middle step helps to find a *short* program is another question, and this test could not answer it.
+- The errors are the largest found in 100,000 points, and not certified.
+
+**What we learn.** Before asking what is inside a network, compare with the simplest direct fit for that class of functions, and not only with a search of formulas.

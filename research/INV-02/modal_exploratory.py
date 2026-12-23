@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev
 """
 import importlib
 import json
@@ -168,6 +168,11 @@ def main(what: str):
         rows = run([("shared_errors", "run", j) for j in shared_errors.DEV])
         write(old / "results" / "shared_errors_dev.json", rows)
         shared_errors.table(rows)
+    elif what == "middle_step_dev":
+        import middle_step
+        rows = run([("middle_step", "run", j) for j in middle_step.DEV])
+        write(HERE / "results" / "middle_step_dev.json", rows)
+        middle_step.table(rows)
     elif what == "extract_hand":
         write(old / "results" / "extract_hand.json", run([("extract_why", "by_hand", i) for i in range(1000, 1012)]))
     elif what == "extract_why":
@@ -179,4 +184,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why or shared_errors_dev")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev or middle_step_dev")
