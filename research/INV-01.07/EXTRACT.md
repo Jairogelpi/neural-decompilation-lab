@@ -1,6 +1,6 @@
 # INV-01.07 · H4.6: from a network to a program that runs without it. Design
 
-**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and **the rules and limits below are now fixed. The evaluation has not been run.** Code: `extract.py`.
+**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. Code: `extract.py`, `extract_why.py`.
 
 **Goal.** Go all the way once: network → middle step → program without the network → certificate. Until now half of the network was always inside, and the programs to choose from were written by us.
 
@@ -115,3 +115,51 @@ Only abstracts and search summaries were read. **No claim of novelty.** Before a
 The limits of acceptance (1 % and 5 %) were not changed. But the rules were made looking at one function, s·a·b, so **these figures do not measure how good the method is**. The evaluation uses other functions.
 
 **The evaluation counts all the networks,** also those that learn badly. Its code has been checked on the formulas, but no network of the new functions has been trained yet.
+
+## 8. Result of the evaluation
+
+140 new networks, `extract.json`.
+
+| Criterion | Needed | Result |
+|---|---|---|
+| **X1:** right middle step and certified program | 40 of 50 | **0. Not met** |
+| **X2:** middle steps in the traps | At most 1 of 20 | 0. Met |
+| **X3:** more right middle steps than the rival | p < 0.01 | **0 against 30. Not met** |
+
+| Networks (10 each) | Our answer in layer 2 | Rival: right middle step |
+|---|---|---|
+| (a + b)·c, sum first | No least set, 10 | 10 |
+| (a + b)·c, products first | **Finished**, 10 | 0 |
+| a·b·c, ab first | No least set, 10 | 0 |
+| a·b·c, bc first | No least set, 10 | 10 |
+| a² − b², squares | **Finished**, 10 | 10 |
+| Traps, 20 | Nothing joined, 20: the right answer | – |
+
+- **The three predictions about X1 and X3 were wrong,** by a lot. What worked in 22 of 22 networks of s·a·b does not work in any of the new functions. The rules were fitted to one function, as section 7 warned.
+- **The rival certified a program in the 50.** Its 30 right ways are not seen but guessed: it gives the same answer for the two ways of a function, and it is right in one of them.
+- **X2 is met, but it is worth little:** a method that finds nothing also meets it.
+- **Narrow, 60, described only:** a middle step in 10 (9 in layer 1, one more in layer 3) and a certified program in 5. The prediction was made on the networks with error at most 0.01, and the evaluation did not store that error: **it cannot be checked**. That is a mistake in the code.
+- **Wide, 10:** no middle step proposed.
+
+## 9. Why (diagnosis, after seeing the result)
+
+Two networks of each case, layer 2, `extract_why.json`. There are two different causes.
+
+**Cause 1. Products (30 networks): a defect of the rule.** The right set was there, and rebuilds the layer with an error of 0.13 to 0.16 % of the range. But between 2 and 15 worse sets, with 0.8 to 1 %, also get under the limit of 1 %. As the least set must be known by **all** the others, any one of them can block it. For example, (a + sign(c), a + b·c) blocks (a·b, c).
+- In the 6 networks looked at, every blocking set has an error at least 5 times that of the right one.
+- So a limit relative to the best set would let the right one through in those 6. This is seen afterwards: it is not a result.
+
+**Cause 2. Sums (20 networks): a limit, and an error of the design.** There, y alone rebuilds the layer, with an error of 0.05 % of the range or less, and a linear map reads y from it exactly.
+
+**Deduction.** If the rest of the network is linear on the values that the layer takes, replacing a layer by the mean of others with the same y gives y. So the layer looks finished, whatever the way. And a layer that keeps u and v so that a linear map can read them **already gives u + v to anyone who reads it**.
+
+> **For a network, adding is not a step. It is part of reading.** A method that looks at what the rest of the network uses cannot see a last step that is a sum.
+
+- The answer "finished" is therefore not false. What was false is our expected answer: those 20 networks could not be right, and **the highest possible X1 was 30 of 50, below the 40 required**. H4_COST already said that in the last hidden layer everything passes for this reason, and we did not apply it here.
+- The products a·c and b·c are still **stored** there. To look at what is stored would tell the two ways apart, but [H4_CURVED](H4_CURVED.md) showed the price: it also sees what is not used.
+
+**What stays**
+- For s·a·b, the development result: a program without the network, certified. It is not a general method.
+- With these small functions, looking from outside finds the program at once. Opening the network has not yet added anything in an evaluation.
+
+**If it is taken up again:** a limit relative to the best set; "finished" as the right answer when the last step is a sum; store the error of each network; more than one function in development; and new functions and seeds for the evaluation.
