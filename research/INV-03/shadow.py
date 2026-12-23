@@ -168,7 +168,7 @@ def turned(p, prog, kind, a, M, size, k, hi, rng):
     return np.column_stack([p["r"], rest @ np.linalg.eigh(np.cov((d @ rest).T))[1]])
 
 
-def certify(p, net, coef, kind, parts, top, rng):
+def certify(p, net, coef, kind, parts, top, rng, engine=None):
     t0, prog, n, total = time.perf_counter(), Program(coef), len(p["u"]), sum(parts)
     wide = prog.range(top)
     if wide is None:
@@ -216,6 +216,8 @@ def certify(p, net, coef, kind, parts, top, rng):
                 size, way = new, q
             elif group.all():
                 stop = True
+    if engine:                                                        # another way to prove it: difference.py
+        return engine(p, prog, kind, parts, a, M, first, size, cycle, wide, top, t0)
     out = dict()
 
     base, shift = (a @ p["V"], p["c"]) if kind == "units" else (a, np.zeros(n))
@@ -304,17 +306,22 @@ def certify(p, net, coef, kind, parts, top, rng):
     return out | dict(proved=False, why=why, asked=asked)
 
 
+def changed(coef, case, task):
+    """The program found, or a wrong one for the control."""
+    if case == "wrong coefficient":
+        big = max(coef, key=lambda q: abs(coef[q]))
+        return coef | {big: round(coef[big] + .3, 2)}
+    if case == "other task":
+        return {"sx": 1.} if task == "average" else {"s": .5, "x": .5}
+    return coef
+
+
 def run(job):
     row, case, (kind, k) = job
     t0, task = time.perf_counter(), row["task"]
     p, net = R.pieces(row["net"])
     seed = lambda i: np.random.default_rng([list(T.RULE).index(task), list(T.ARMS).index(row["arm"]), row["seed"], 940 + i])
-    coef = R.find(p, task, seed(0))[0]
-    if case == "wrong coefficient":
-        big = max(coef, key=lambda q: abs(coef[q]))
-        coef = coef | {big: round(coef[big] + .3, 2)}
-    if case == "other task":
-        coef = {"sx": 1.} if task == "average" else {"s": .5, "x": .5}
+    coef = changed(R.find(p, task, seed(0))[0], case, task)
     out = certify(p, net, coef, kind, tuple(k), T.RULE[task][1], seed(1))
     if out["proved"]:
         out["error_1000"] = R.far(p, coef, task, seed(2))
@@ -325,6 +332,10 @@ def run(job):
 def table(rows):
     for r in rows:
         print(f"{r['task']:8s} {r['arm']:3s} {r['case']:17s} {r['kind']:5s} {'+'.join(map(str, r['parts'])):8s} | proved {str(r['proved']):5s} {r['seconds']:5.0f} s | {r['why']} | tries {r.get('tries', 0)} rest {r.get('largest', 9):.2f} output {r.get('output', 9):.3f} questions {r.get('asked', 0)}" + (f" | 1000 steps {r['error_1000']:.4f} broken {r['broken']}" if r["proved"] else ""))
+    count(rows)
+
+
+def count(rows):
     for case in ("right",) + WRONG:
         some = {}
         for r in rows:

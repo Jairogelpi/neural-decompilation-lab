@@ -92,8 +92,37 @@ Only version 4 is kept in a file ([shadow_dev.json](results/shadow_dev.json)). F
 
 **Refuted if**, with the method frozen, new networks like B are not proved in most cases.
 
-**The obstacle is now the verifier in wide networks.** It treats the network and the program apart and subtracts the bounds at the end, so it loses what they have in common. The natural step is to bound the **difference** directly along the steps, which is what differential verification does for two networks. Here it would be between a network and its program.
+**The obstacle seemed to be the verifier in wide networks.** We thought that it lost precision by bounding the network and the program apart and subtracting at the end. Section 8 tests this.
 
-**Two ways to go on. Neither was started:**
-1. Freeze this and evaluate it on new networks of arms A and B, with C as a declared limit.
-2. Improve the verifier for the difference first, on these same 8, and evaluate later.
+## 8. Bounding the difference directly: worse, and why
+
+[difference.py](difference.py). The state is split into what the network does if it starts exactly where the program says, and the effect of the rest. In each unit, what is bounded is how much the rest changes it. One pass bounds all the coordinates, and regions are halved by the input that causes most of the error.
+
+**Result, same 8 networks** ([difference_dev.json](results/difference_dev.json), 500 seconds for each description, a third of the time in section 4): **2 of 8**, only the two without spare memory. 0 of 16 wrong programs. Nearest: Product B, with a bound of 1.17 where 1 is needed. In the others the best bound is from 2.7 to thousands. More time would not close that.
+
+**So our explanation was wrong, or at least incomplete.**
+
+**Cause** ([difference_why.py](difference_why.py), [numbers](results/difference_why.json)). We fixed the inputs of the program at 1,000 points and left only the rest as a box. The bound of the new rest has to be below 1.
+
+| Best number of steps for each network | Box used: largest | Box 10 times smaller: largest | How far the anchor alone is, in units of the box used |
+|---|---|---|---|
+| Average B16 | 24 or more | 2.1 | 0.4 to 0.5 |
+| Average B | 600 or more | 3.2 | 0.7 |
+| **Average C** (wide) | 1,700 or more | **0.6** | 0.7 |
+| Product B16 | 2.1 or more | **0.6** | 0.4 |
+| Product B | 3.0 or more | **0.5** | 0.1 |
+| Product C (wide) | 182 or more | 3.7 | 0.3 |
+
+- With the box used, the bound fails even at single points. **Halving the inputs of the program could never prove it.**
+- With a small rest it works in 3 of the 6, and **one of them is a wide network**.
+- But the box cannot be made small: the anchor is a straight line, and it is already wrong by 10 % to 70 % of the box.
+
+**What it teaches.** The two parts need each other: this way of bounding needs a small rest, and a small rest needs a better anchor. We have one: **the network itself, restarted from the state of the program some steps before** (section 2). In Average C, 4 steps after the restart the state differs by 0.1 % of its size, and with the straight line by 16 % (measured with a first version of that script, not kept).
+
+**Hypothesis, not tested:** with the restarted network as anchor, the bound of the difference proves Average C.
+**Against it:** each step of the restart adds an input that may have to be halved, and the number of regions can grow too much. In Product C part of the state is never forgotten, so its rest will not be small. We expect no proof there.
+**Refuted if** Average C is not proved with 25 minutes for each description.
+
+**Rounding:** this check adds a margin of 1e-9 but, unlike the verifier of INV-02, has no proof about rounding.
+
+**Other way to go on:** freeze section 3 and evaluate it on new networks of arms A and B, with C as a declared limit.

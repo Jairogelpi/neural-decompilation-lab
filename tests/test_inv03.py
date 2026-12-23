@@ -136,3 +136,54 @@ def test_a_program_that_grows_has_no_range():
     import shadow as C
     assert C.Program({"s": 1.1, "x": .5}).range(1.) is None
     assert C.Program({"sx": 1.}).range(.5) == 1 and C.Program({"s": .5, "x": .5}).range(1.) == 1
+
+
+def test_the_change_of_a_unit_is_inside_its_bounds():
+    import difference as D
+    rng = np.random.default_rng(20)
+    la, l = rng.normal(size=(2, 4000)); ua, u = la + rng.exponential(size=4000), l + rng.exponential(size=4000)
+    slope, centre, error = D.change(la, ua, l, u)
+    for _ in range(200):
+        a, b = la + (ua - la) * rng.choice([0, 1, rng.random()], 4000), l + (u - l) * rng.choice([0, 1, rng.random()], 4000)
+        assert (abs(np.maximum(a + b, 0) - np.maximum(a, 0) - slope * b - centre) <= error + 1e-12).all()
+
+
+def test_the_bounds_of_the_difference_hold_for_points_and_get_tight():
+    import difference as D
+    import shadow as C
+    import trained as T
+    p, rng = T.start(3, 6, np.random.default_rng(21)), np.random.default_rng(22)
+    prog = C.Program({"s": .5, "sx": .4, "x": .2})
+    for kind in ("line", "units"):
+        for start in (False, True):
+            a, M, size = C.describe(p, prog, kind, 1., rng, 50, 8)
+            d, k = len(size), 2
+            q = D.Question(p, prog, kind, a, k, M, size, M, size, start)
+            mid = rng.uniform(-.6, .6, (300, q.q + q.d)); rad = rng.choice([1e-9, .1, .4], (300, 1))
+            b, _, sure = q.bound(mid - rad, mid + rad)
+            for _ in range(40):
+                t = mid + rad * rng.uniform(-1, 1, mid.shape)
+                if start:                                             # the same, computed step by step
+                    h, s = t[:, :1] * p["u"], t[:, 0]
+                    for i in range(k):
+                        z = np.maximum(np.column_stack([h, t[:, 1 + i]]) @ p["W"] + p["b"], 0)
+                        h, s = z @ p["V"] + p["c"], prog.step(s, t[:, 1 + i])
+                    A = np.column_stack([np.ones(300), s, t[:, k]]) @ a
+                    y = np.column_stack([(z - A) / size if kind == "units" else (h - A) @ M / size, (h @ p["r"] + p["d"] - s) / C.EPS])
+                else:
+                    y = np.column_stack([C.ends(p, prog, kind, a, M, size, k, t, np.full(300, j), np.ones(300))[0] for j in range(d + 1)])
+                    y[:, -1] /= C.EPS
+                assert (abs(y) <= b + 1e-9).all()
+                small = rad[:, 0] < 1e-6
+                assert np.allclose(abs(y[small]), b[small], atol=1e-5)
+            assert (sure <= b + 1e-9).all()
+
+
+def test_the_difference_proves_the_right_program_and_not_the_wrong_ones():
+    import difference as D
+    import shadow as C
+    p = {k: np.array(v) for k, v in by_hand().items()}
+    net = [(p["W"], p["b"]), (p["V"], p["c"])]
+    ask = lambda coef: any(C.certify(p, net, coef, "line", parts, 1., np.random.default_rng(0), D.engine)["proved"] for parts in ((1,), (2,), (2, 2)))
+    assert ask({"s": .5, "x": .5})
+    assert not ask({"s": .2, "x": .5}) and not ask({"sx": 1.})
