@@ -309,3 +309,22 @@ def test_each_pair_sees_a_program_that_is_followed_only_in_part():
     assert d.max() < .1 < np.median(e)
     mixed = Y.each_pair(net, 0, np.vstack([x[:120], y[:80]]), np.vstack([x2[:120], y2[:80]]), z)
     assert np.median(mixed) < .1 and (mixed > .1).mean() > .2                      # the median hides the 40 %
+
+
+def test_regions_are_found_without_being_told():
+    import order_regions as R
+    rng = np.random.default_rng(0)
+    x, x2 = R.points(rng, 600)
+    assert all(np.allclose(order.target(x), order.target(q)) for q in x2.values())
+    label = np.where((x[:, 0] > 0) == (x[:, 2] > 0), 12, 0)                           # two questions at once: no single one helps
+    leaves = R.leaves(R.best_tree(x, label, 2), x)
+    assert np.mean(sum(on * (label == k) for _, on, k in leaves)) > .95
+    one = R.best_tree(x, np.where(x[:, 2] > 0, 12, 0), 2)
+    assert R.leaves(one, x) and np.mean(sum(on * (np.where(x[:, 2] > 0, 12, 0) == k) for _, on, k in R.leaves(one, x))) > .95
+
+
+@pytest.mark.parametrize("i, truth", [pytest.param(0, "A", marks=pytest.mark.xfail(strict=True, reason="known defect: it invents regions, see H4_REGIONS.md")), (1, "B"), (2, "C")])
+def test_regions_give_one_region_and_its_program_when_the_order_is_the_same_everywhere(i, truth):
+    import order_regions as R
+    layers = R.regions(order.build("base", i)[0], n=300)
+    assert any(r["depth"] == 0 and r["regions"][0]["program"] == truth for r in layers)
