@@ -1,6 +1,6 @@
 # INV-03, step 1 · Can the step of a trained network be proved? Design
 
-**Status:** 2026-12-23. Design only. **Nothing has been trained or run.** It replaces step 1 of [README.md](README.md), section 7.
+**Status:** 2026-12-23. Design, and training of the 6 development networks (section 8): 5 are good enough and **1 is not, so arm B has to change before the 30 networks**. No program has been searched and no proof tried. It replaces step 1 of [README.md](README.md), section 7.
 
 **Question.** We take ordinary recurrent networks, trained from zero. Can we get a short program from each one and prove that the network follows it for sequences of any length?
 
@@ -78,3 +78,22 @@ Percentages are over the networks good enough in point 1. An arm with fewer than
 ## 7. Cost
 
 All on Modal, one core for each network, at most 25 minutes for each main proof. The checks of point 3 have the same limit each. New code: training, the search of the program, and a version of the check that takes a trained network and its program.
+
+## 8. Development: training only
+
+[trained.py](trained.py), numbers in [trained_dev.json](results/trained_dev.json). Only the output error was looked at. Largest error on 10,000 new sequences of 10 steps; it must be at most 0.025. Always 256 sequences per step of training and the same seed for each case.
+
+| Training | Average A | Average B | Average C | Product A | Product B | Product C |
+|---|---|---|---|---|---|---|
+| 20,000 steps, rate 0.003 (first) | **1.022** | 0.005 | 0.006 | 0.017 | **0.046** | 0.015 |
+| 20,000, rate 0.01 | 0.001 | 0.004 | 0.004 | 0.013 | **0.038** | 0.016 |
+| 60,000, rate 0.01 | 0.000 | 0.000 | 0.000 | 0.009 | **0.036** | 0.007 |
+| 60,000, rate 0.003, best of 5 starts | 0.001 | 0.000 | 0.002 | 0.009 | **0.027** | 0.012 |
+| 60,000, rate 0.01, best of 5 starts | 0.000 | 0.000 | 0.000 | 0.005 | **0.035** | 0.008 |
+
+- **Average A, first training:** it got stuck. With one number of state, the first weights of the entry and of the output had opposite signs, and to change one it must go through zero.
+- **Product B** never reaches 0.025. With 64 hidden units the same task does, so 16 units are too few for this training. By our estimate 16 units could reach about 0.014 if placed by hand, so it is not proved impossible.
+
+**Chosen training:** the last row. The 5 starts are trained for 2,000 steps, and the one with least output error goes on. The design did not list this among what development could change, so it is said here. It never looks at the state or at a proof.
+
+**Proposed change, not approved or run:** arm B with **32 state values and 32 hidden units**. It keeps what B is for: no more hidden units than state values. Arms A and C, the limit of 0.025 and all the criteria stay the same. B will then have more state values than C, which makes its proof harder and not easier. Two development networks have to be trained first.

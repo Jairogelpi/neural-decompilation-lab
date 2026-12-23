@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. Nothing was trained.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. No proof has been tried on a trained network.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -212,7 +212,7 @@ Only the results of version 6 are kept in a file (several_steps_dev.json).
 
 **What is established:** the check can accept true programs and refuse false ones in networks built by hand with up to 16 units. **What is not:** that it works on trained networks. The certificate is about the composed network in floating point; rounding in the composition (about 1e-15) is not covered.
 
-**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. It has not been run.
+**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its 6 development networks have been trained; no proof has been tried.
 
 **For step 1, before training:** the cell should be fixed in advance, and both cases should be there, with as many hidden units as state values and with more. A failure in the second would then be expected and not a surprise.
 

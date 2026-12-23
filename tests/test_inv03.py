@@ -57,3 +57,17 @@ def test_a_reading_that_is_always_zero_agrees_with_the_product_and_is_not_accept
     p = O.programs("product")["true"]
     q = Q.check(net, start, read, p, "product", np.random.default_rng(0), reading=(1e-9 * read, 0.))
     assert not q["every_length"] and any(t["relation"] == "certified" for t in q["tried"])
+
+
+def test_the_slopes_used_in_training_agree_with_small_changes_of_the_weights():
+    import trained as T
+    rng = np.random.default_rng(10)
+    p = T.start(3, 5, rng)
+    x, s = T.draw("product", 20, 4, rng)
+    g = T.slopes(p, x, s)[1]
+    for k in p:
+        for i in np.ndindex(p[k].shape):
+            up, down = ({a: v.copy() for a, v in p.items()} for _ in range(2))
+            up[k][i] += 1e-6
+            down[k][i] -= 1e-6
+            assert abs((T.slopes(up, x, s)[0] - T.slopes(down, x, s)[0]) / 2e-6 - g[k][i]) < 1e-6
