@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy
 """
 import importlib
 import json
@@ -99,10 +99,16 @@ def main(what: str):
         rows = run([("order_limits", "run_stitched", j) for j in order_limits.EVALUATION])
         write(old / "results" / "h4_trained.json", rows)
         print(order_limits.reading(rows))
+    elif what == "h4_curved":
+        import order_curved
+        write(old / "results" / "h4_curved.json", run([("order_curved", "run", j) for j in order_curved.JOBS]))
+    elif what == "h4_decoy":
+        import order_curved
+        write(old / "results" / "h4_decoy.json", run([("order_curved", "run_decoy", j) for j in order_curved.DECOYS]))
     elif what == "access":
         write(HERE / "results" / "access.json", run([("access", "run_window", ("trained", k, s, 60.0)) for k in (6, 8) for s in range(2000, 2030)]))
     elif what in ("h4_dev", "h4"):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched or h4_trained")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved or h4_decoy")

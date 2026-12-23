@@ -222,3 +222,33 @@ def test_training_from_a_given_network_starts_there():
     net = order_limits.train(2, 8, 0, steps=3)
     same = order_limits.train(2, 8, 1, steps=1, lr=0, start=net)
     assert all(np.allclose(p, q) for a, b in zip(net, same) for p, q in zip(a, b))
+
+
+import order_curved  # noqa: E402
+
+
+def test_curved_redundancy_keeps_the_output_and_hides_what_was_forgotten():
+    net = order_limits.train(4, 8, 0, steps=1)
+    x = order.inputs(np.random.default_rng(0), 3000)
+    more = order_curved.curve(net, 1., np.random.default_rng(1))
+    assert np.allclose(order.forward(net, x)[2], order.forward(more, x)[2])
+    d = lambda n: order.fingerprint(n)[1]["flip_b"]
+    assert abs(d(net) - d(more)) > 1e-3
+
+
+def test_two_networks_with_the_same_function_become_each_other():
+    """H4_CURVED.md, section 1: side by side, the output can be taken from either one and no real input notices."""
+    A, B = (order.plain(t, np.random.default_rng(7)) for t in "AC")
+    both = [(np.hstack([A[0][0], B[0][0]]), np.append(A[0][1], B[0][1]))] + [(np.block([[p[0], np.zeros((len(p[0]), q[0].shape[1]))], [np.zeros((len(q[0]), p[0].shape[1])), q[0]]]), np.append(p[1], q[1])) for p, q in zip(A[1:-1], B[1:-1])]
+    full = lambda last: [(W, b, np.eye(len(b))) for W, b in both] + [(last, np.zeros(1))]
+    first, second = np.vstack([A[-1][0], 0 * B[-1][0]]), np.vstack([0 * A[-1][0], B[-1][0]])
+    x = order.inputs(np.random.default_rng(8), 3000)
+    assert abs(order.forward(full(first), x)[2] - order.forward(full(second), x)[2]).max() < .02
+    one, other = (order.fingerprint(full(last))[1] for last in (first, second))
+    assert one["flip_b"] < .05 < .5 < one["flip_a"] and other["flip_a"] < .05 < .5 < other["flip_b"]
+
+
+def test_repair_leaves_a_true_program_alone():
+    net = [(*q, np.eye(len(q[1]))) for q in order.plain("A", np.random.default_rng(9))[:-1]] + order.plain("A", np.random.default_rng(9))[-1:]
+    r = order_curved.repair(net, 1, "A", 0, steps=20)
+    assert r["shifted_before"] < .05 and r["moved"] < .05
