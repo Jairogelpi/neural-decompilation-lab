@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2
 """
 import importlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import modal
 
 HERE = Path(__file__).resolve().parent
-TIMEOUT_S, CONTAINERS = 1800, 60    # certify is the largest: 40 jobs, 20 core-hours at the very most
+TIMEOUT_S, CONTAINERS = 3600, 60    # certify is the largest: 40 jobs, 20 core-hours at the very most
 
 image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest", "z3-solver").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
@@ -127,12 +127,16 @@ def main(what: str):
         rows = run([("storage", "run", j) for j in (storage.JOBS if what == "storage" else storage.DEV)])
         write(HERE.parent / "INV-00" / "results" / f"{what}.json", rows)
         print(storage.reading(rows))
-    elif what in ("extract_dev", "extract"):
+    elif what in ("extract_dev", "extract", "extract2_dev", "extract2"):
         import extract
-        rows = run([("extract", "run", j) for j in (extract.jobs() if what == "extract_dev" else extract.EVALUATION)])
+        rows = run([("extract", "run", j) for j in dict(extract_dev=extract.jobs, extract2_dev=extract.jobs2, extract=lambda: extract.EVALUATION, extract2=lambda: extract.EVALUATION2)[what]()])
         write(old / "results" / f"{what}.json", rows)
         if what == "extract":
             print(extract.reading(rows))
+        if what == "extract2":
+            print(extract.reading2(rows))
+    elif what == "extract_hand":
+        write(old / "results" / "extract_hand.json", run([("extract_why", "by_hand", i) for i in range(1000, 1012)]))
     elif what == "extract_why":
         import extract_why
         write(old / "results" / "extract_why.json", run([("extract_why", "run", j) for j in extract_why.JOBS]))
@@ -142,4 +146,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract or extract_why")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand or extract2")

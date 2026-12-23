@@ -352,6 +352,7 @@ def test_extraction_finds_the_middle_step_and_knows_when_two_sets_say_the_same(m
     small, turn = dict(seconds=1, bank=30000, tests=300), np.random.default_rng(2)
     for i, truth in enumerate("ABC"):
         net = order.build("base", i)[0]
+        small["own_error"] = X.rms(order.forward(net, x)[2] - order.target(x))
         r = [q for q in X.extract(net, **small)["layers"] if q["why"] == "found"]
         assert r and X.same_knowledge(r[0]["parts"], order_limits.state(truth, x), x), (truth, r)
         assert np.allclose(X.value(X.join(("*", ("x", 0), ("x", 1)), r[0]["parts"]), x), order.target(x))
@@ -370,10 +371,24 @@ def test_cases_of_the_evaluation_and_its_reading():
     import extract as X
     x = order.inputs(np.random.default_rng(3), 500)
     a, b, c = x.T
-    for name, (state, last) in X.CASES.items():
+    for name in X.FIRST:
+        state, last = X.CASES[name]
         y = {"(": (a + b) * c, "a": a * b * c}.get(name[0], order.target(x)) if "aa" not in name and "a+b, a-b" not in name else a * a - b * b
         assert np.allclose(last(state(x))[:, 0], y), name
     good, bad = dict(why="found", right=True, status="certified"), dict(why="no set", right=False)
     row = lambda truth, layer, rival: dict(kind="case", truth=truth, layers=[bad, layer], rival=dict(right=rival, status="certified"))
     r = X.reading([row("x", good, False)] * 7 + [row("x", bad, True), row("trap: x", bad, False), row("trap: y", good, False)])
     assert (r["X1"], r["of"], r["X2"], r["traps"], r["X3"]["only_ours"], r["X3"]["only_rival"]) == (7, 8, 1, 2, 7, 1) and np.isclose(r["X3"]["p"], 9 / 256)
+
+
+def test_new_functions_two_ways_give_the_same_and_the_second_reading():
+    import extract as X
+    x = order.inputs(np.random.default_rng(4), 500)
+    a, b, c = x.T
+    y = {"(a-b)s": (a - b) * np.sign(c), "aab": a * a * b, "(a-c)(b+c)": (a - c) * (b + c), "ab(b+c)": a * b * (b + c), "ab(a-b)": a * b * (a - b), "ab+c": a * b + c}
+    for name, (state, last) in X.NEW.items():
+        assert np.allclose(last(state(x))[:, 0], y[name.split(": ")[-1].split(",")[0]]), name
+    good, bad = dict(why="found", right=True, status="certified"), dict(why="finished", right=False)
+    row = lambda truth, layer, rival: dict(kind="case", truth=truth, layers=[bad, layer], rival=dict(right=rival))
+    r = X.reading2([row("aab, aa first", good, False)] * 8 + [row("sum: ab+c", bad, False), row("trap: (a-b)s", bad, False), row("trap: (a-b)s", good, False)])
+    assert (r["Y1"], r["of"], r["Y2"], r["others"], r["expected_answer"]) == (8, 8, 1, 3, 1) and np.isclose(r["Y3"]["p"], 1 / 256)

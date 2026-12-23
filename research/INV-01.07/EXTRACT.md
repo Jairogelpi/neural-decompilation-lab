@@ -1,6 +1,6 @@
 # INV-01.07 · H4.6: from a network to a program that runs without it. Design
 
-**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. Code: `extract.py`, `extract_why.py`.
+**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10, and its evaluation, **not run**, in section 11. Code: `extract.py`, `extract_why.py`.
 
 **Goal.** Go all the way once: network → middle step → program without the network → certificate. Until now half of the network was always inside, and the programs to choose from were written by us.
 
@@ -163,3 +163,60 @@ Two networks of each case, layer 2, `extract_why.json`. There are two different 
 - With these small functions, looking from outside finds the program at once. Opening the network has not yet added anything in an evaluation.
 
 **If it is taken up again:** a limit relative to the best set; "finished" as the right answer when the last step is a sum; store the error of each network; more than one function in development; and new functions and seeds for the evaluation.
+
+## 10. Second attempt: development
+
+**Changes in the rules**
+1. **Relative limit.** A set is accepted if its error is at most twice that of the best set, and never above 1 %. A set clearly worse than the best one has lost something that the layer keeps.
+2. **The errors of the network do not count.** The limit never goes below the error of the network in its own task. *Why:* in networks made by hand, with an error of 0.7 to 2.6 % that depends on the size of c, the best set was (a·b, c) and not (a·b, sign of c), because it copied even the mistakes. A test found this; the 58 networks below did not. It needs to know that error, so the method now needs some data of the task.
+3. **"Finished" is the expected answer when the last step is a sum** (section 9).
+4. The error of each network is stored.
+
+**Networks:** the 30 of section 7 and 28 with the functions that failed in section 8, new seeds. `extract2_dev.json`; before change 2, `extract2_dev_first.json`, with the same answers.
+
+| Networks | Expected answer in layer 2 (narrow: in some layer) | Certified program |
+|---|---|---|
+| With a middle step to find, 34 | 34 | 32 |
+| Last step a sum, 8 | 8 "finished" | – |
+| Traps, 8 | 8 "nothing joined" | – |
+| Wide, 8, nobody knows | "Nothing joined" in the layers 1 to 3 | – |
+
+- The rival names the right middle step in 12 of the 34.
+- The 2 without certificate are those of section 7: the network itself is more than 5 % away at some point.
+- **One strange proposal:** in the first layer of a network of a·b·c, (a·b, c − sign(a)). Nobody knows what that layer does, but no second half was found, so it gives no program.
+
+**This does not show that the method is good.** The rule was corrected with these same functions. The factor 2 was chosen knowing that the wrong sets had at least 5 times more error.
+
+## 11. Second evaluation, written before running it
+
+**Functions never trained before,** 10 networks each, seeds 7000 to 7009. No network of them has been trained yet; only the formulas have been checked.
+
+| Function | Middle step of layer 2 | Expected answer |
+|---|---|---|
+| (a − b)·s | a − b, s | That one |
+| a·a·b | a², b | That one |
+| (a − c)·(b + c) | a − c, b + c | That one |
+| a·b·(b + c) | a·b, b + c | That one |
+| a·b·(b + c) | a, b·(b + c) | That one |
+| a·b·(a − b) | a·b, a − b | That one |
+| a·b·(a − b) | a, b·(a − b) | That one |
+| (a − b)·s | a·s, −b·s | **Finished** (last step, a sum) |
+| a·b + c | a·b, c | **Finished** |
+| (a − b)·s | a, b, s | **Nothing joined** |
+| a·b·(b + c) | a, b, c | **Nothing joined** |
+
+s is the sign of c. The first seven rows are 70 networks and the last four are 40.
+
+| | Criterion | If not met |
+|---|---|---|
+| **Y1** | In at least 56 of the 70: right middle step and certified program | **We leave this way.** It would be the second evaluation failed |
+| **Y2** | In at most 2 of the 40, a middle step is proposed in layer 2 | The method invents structure |
+| **Y3** | More right middle steps than the rival in the 70 (sign test, one-sided, p < 0.01) | Opening the network has added nothing |
+
+**Can they be met?** Yes, and this time it was checked: the seven middle steps can be written in the language, none ends in a sum, and the rival can be right in at most 50 of the 70, because it gives one answer for each function.
+
+**Also reported, without deciding:** in how many of the 40 the answer is exactly the expected one, and the time of both.
+
+**Predictions:** Y1 between 56 and 70, Y2 and Y3 met. The greatest risk is a·b·(a − b) through b·(a − b): given a, two values of b give the same number, and the difference is small near them.
+
+**What it would not show:** the same as in section 5. The networks are still prepared by us, and the functions are so small that the rival finds the program from outside.

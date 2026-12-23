@@ -31,3 +31,16 @@ def run(job):
     shift = X.rms(N.rest(l, z + spread) - N.rest(l, z)) / N.range                    # as the measure of H4: two inputs with the same y, seen from other inputs
     return dict(case=case, i=i, range=N.range, sd=float(y.std()), error_truth=rebuilt(ub, ut), error_y=N.error(l, [n]), y_not_linear=left(y), good=len(good), blocking=len(block), examples=block[:12],
                 last=[(e, [X.show(N.exprs[j]) for j in s]) for e, s in good[:4]], shift_same_y=shift, network_error=X.rms(N.y - X.CASES[case][1](ut)[:, 0]) / N.range)
+
+
+def by_hand(i):
+    """Hand-built networks of `order`: error of the right set, of the best one and of y, for each layer. Why does the relative limit fail here?"""
+    import order_limits as L
+    truth, attempt = "ABC"[i % 3], 0
+    net = O.build("base", i)[0]
+    N = X.Net(net)
+    a, b, c = (N.exprs.index(("x", j)) for j in range(3))
+    names = [X.show(e) for e in N.exprs]
+    pick = {k: tuple(names.index(q) for q in v) for k, v in {"A": ("a", "(b * sign(c))"), "B": ("sign(c)", "(a * b)"), "C": ("b", "(a * sign(c))"), "ab, c": ("c", "(a * b)")}.items()}
+    clean = X.rms(N.y - O.target(N.test)) / N.range
+    return dict(i=i, truth=truth, network_error=clean, layers=[{k: N.error(l, s) for k, s in pick.items()} | dict(y=N.error(l, [len(names)]), near5={k: N.error(l, s, k=5) for k, s in pick.items()}) for l in range(len(net) - 1)])

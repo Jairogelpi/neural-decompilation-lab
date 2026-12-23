@@ -14,7 +14,7 @@ import order as O
 import order_limits as L
 import order_when as W
 
-NEAR, KNOWN, MOST, CLOSE, CERTIFY = 20, .1, .9, .01, .05      # neighbours; one set knows another if it gives it with an error of 10 % of its size in 90 % of the inputs; and shares of the range of y: to rebuild it, and to certify
+NEAR, KNOWN, MOST, CLOSE, TIMES, CERTIFY = 20, .1, .9, .01, 2, .05      # neighbours; one set knows another if it gives it with an error of 10 % of its size in 90 % of the inputs; share of the range of y to rebuild it, and at most so many times the error of the best set; share to certify
 DOMAIN = [([-1., -1, .2], [1., 1, 1]), ([-1., -1, -1], [1., 1, -.2])]
 OPS = {"+": np.add, "-": np.subtract, "*": np.multiply}
 
@@ -100,11 +100,12 @@ def rms(q):
 class Net:
     """The network with a bank of inputs and other inputs to test, and the answers of every candidate expression in both."""
 
-    def __init__(self, net, seed=0, ops=2, bank=100000, tests=1000):
+    def __init__(self, net, seed=0, ops=2, bank=100000, tests=1000, own_error=0.):
         rng = np.random.default_rng([seed, 604])
         self.net, self.bank, self.test = net, O.inputs(rng, bank), O.inputs(rng, tests)
         (self.h, _, yb), (_, _, self.y) = O.forward(net, self.bank), O.forward(net, self.test)
         self.range = float(np.ptp(yb))
+        self.own_error = own_error / self.range
         self.exprs = expressions(O.inputs(rng, 500), ops, True)
         self.b = np.stack([value(e, self.bank) for e in self.exprs] + [yb], 1)                      # the last column is the output: only to compare, never in a program
         self.t = np.stack([value(e, self.test) for e in self.exprs] + [self.y], 1)
@@ -137,11 +138,14 @@ def middle(N, l):
     """(why, sets, finished?). Set P knows set Q if Q can be told from P. Among the sets that rebuild layer l, the one that all the others know: it is the least.
     It is not the shortest nor the one with fewest numbers. A set with the output inside is never chosen; but if it knows exactly the same, the layer may be already finished."""
     n = len(N.exprs)
-    if N.error(l, [n]) <= CLOSE:
-        return "finished", [], None
+    alone = N.error(l, [n])
     sets = [(i,) for i in range(n)] + list(itertools.combinations(range(n + 1), 2))
     rough = [(e, s) for s in sets if (e := N.error(l, s, 5000, 200, 5)) <= 4 * CLOSE]
-    good = [s for _, s in sorted(rough)[:3000] if N.error(l, s) <= CLOSE]
+    exact = [(N.error(l, s), s) for _, s in sorted(rough)[:3000]]
+    limit = min(CLOSE, max(N.own_error, TIMES * min((e for e, s in exact if not N.final & set(s)), default=CLOSE)))      # a set clearly worse than the best one has lost something, unless it is only the errors of the network
+    if alone <= limit:
+        return "finished", [], None
+    good = [s for e, s in exact if e <= limit]
     knows = {s: N.known(s) for s in good}
     has = lambda p, q: all(knows[p][i] for i in q)
     plain = [s for s in good if not N.final & set(s)]
@@ -206,7 +210,7 @@ def again(N, M, l, s):
 
 
 def extract(net, seconds=600, **sizes):
-    """One answer for each hidden layer."""
+    """One answer for each hidden layer. own_error: error of the network in its own task (root mean square), known to whoever has its data."""
     t = time.perf_counter()
     N, M, done, out = Net(net, **sizes), Net(net, seed=1, **sizes), {}, []
     names = lambda s: [show(N.exprs[i]) if i < len(N.exprs) else "y" for i in s]
@@ -263,12 +267,14 @@ def run(job):
         net, state = joined(truth, i), CASES[truth][0]
     else:
         net, state = L.stitched(truth, i) if kind == "joined" else L.train(4, 64, i, **W.CHANGES[kind]), lambda q: L.state(truth, q)
-    r, rival = extract(net), outside(net)
     x = O.inputs(np.random.default_rng(19), 101000)
+    goal = CASES[truth][1](state(x))[:, 0] if kind == "case" else O.target(x)
+    own = rms(O.forward(net, x)[2] - goal)
+    r, rival = extract(net, own_error=own), outside(net)
     right = lambda q: bool(truth and q.get("parts") and same_knowledge(q["parts"], state(x), x))
     for q in r["layers"] + [rival]:
         q["right"] = right(q)
-    return dict(kind=kind, i=i, truth=truth, rival=rival, **r)
+    return dict(kind=kind, i=i, truth=truth, network_error=own / r["range"], rival=rival, **r)
 
 
 # ---------------------------------------------------------------- evaluation of EXTRACT.md, sections 4 and 5
@@ -303,3 +309,51 @@ def reading(rows):
     return dict(X1=sum(full(r["layers"][1]) for r in known), of=len(known), middle=sum(r["layers"][1]["right"] for r in known), rival_middle=sum(r["rival"]["right"] for r in known),
                 rival_certified=sum(r["rival"]["status"] == "certified" for r in known), X2=sum(r["layers"][1]["why"] == "found" for r in traps), traps=len(traps),
                 X3=dict(only_ours=ours, only_rival=theirs, p=sum(comb(ours + theirs, k) for k in range(ours, ours + theirs + 1)) / 2 ** (ours + theirs)))
+
+
+# ---------------------------------------------------------------- second attempt: development with several functions (EXTRACT.md, section 10)
+
+ANSWER = {"(a+b)c, products first": "finished", "aa-bb, squares": "finished", "trap: a+b, a-b": "nothing joined", "trap: a, b, sign": "nothing joined"}   # a last step that is a sum cannot be seen
+
+
+def jobs2():
+    return jobs() + [("case", i, c) for c in FIRST for i in range(1000, 1004)]
+
+
+def correct(r):
+    """Is the answer for layer 2 the expected one? For the narrow networks, that of any layer. None if nobody knows."""
+    if r["truth"] is None:
+        return None
+    if r["kind"].startswith("narrow"):
+        return any(q["right"] for q in r["layers"])
+    return r["layers"][1]["why"] == ANSWER[r["truth"]] if r["truth"] in ANSWER else r["layers"][1]["right"]
+
+
+# ---------------------------------------------------------------- second evaluation (EXTRACT.md, section 11): functions never trained before
+
+FIRST = tuple(CASES)
+times, plus = lambda u: u[:, :1] * u[:, 1:], lambda u: u[:, :1] + u[:, 1:]
+NEW = {
+    "(a-b)s, difference first": (columns(lambda a, b, c: (a - b, np.sign(c))), times),
+    "aab, aa first": (columns(lambda a, b, c: (a * a, b)), times),
+    "(a-c)(b+c)": (columns(lambda a, b, c: (a - c, b + c)), times),
+    "ab(b+c), ab first": (columns(lambda a, b, c: (a * b, b + c)), times),
+    "ab(b+c), b(b+c) first": (columns(lambda a, b, c: (a, b * (b + c))), times),
+    "ab(a-b), ab first": (columns(lambda a, b, c: (a * b, a - b)), times),
+    "ab(a-b), b(a-b) first": (columns(lambda a, b, c: (a, b * (a - b))), times),
+    "sum: (a-b)s, products first": (columns(lambda a, b, c: (a * np.sign(c), -b * np.sign(c))), plus),
+    "sum: ab+c": (columns(lambda a, b, c: (a * b, c)), plus),
+    "trap: (a-b)s": (columns(lambda a, b, c: (a, b, np.sign(c))), lambda u: (u[:, :1] - u[:, 1:2]) * u[:, 2:]),
+    "trap: ab(b+c)": (columns(lambda a, b, c: (a, b, c)), lambda u: u[:, :1] * u[:, 1:2] * (u[:, 1:2] + u[:, 2:]))}
+CASES |= NEW
+ANSWER |= {c: "finished" if c.startswith("sum") else "nothing joined" for c in NEW if c.startswith(("sum", "trap"))}
+EVALUATION2 = [("case", i, c) for c in NEW for i in range(7000, 7010)]
+
+
+def reading2(rows):
+    """Y1, Y2 and Y3, in layer 2. Every network counts."""
+    known, other = [r for r in rows if r["truth"] not in ANSWER], [r for r in rows if r["truth"] in ANSWER]
+    ours, theirs = (sum(r["layers"][1]["right"] and not r["rival"]["right"] for r in known), sum(r["rival"]["right"] and not r["layers"][1]["right"] for r in known))
+    return dict(Y1=sum(r["layers"][1]["right"] and r["layers"][1].get("status") == "certified" for r in known), of=len(known), middle=sum(r["layers"][1]["right"] for r in known), rival_middle=sum(r["rival"]["right"] for r in known),
+                Y2=sum(r["layers"][1]["why"] == "found" for r in other), others=len(other), expected_answer=sum(correct(r) for r in other),
+                Y3=dict(only_ours=ours, only_rival=theirs, p=sum(comb(ours + theirs, k) for k in range(ours, ours + theirs + 1)) / 2 ** (ours + theirs)))
