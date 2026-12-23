@@ -8,7 +8,7 @@ Bounds: backward linear relaxation of the network with optimised slopes and spli
 and the maximum of the linear difference over the box.
 Rounding: every float operation has an error of at most (terms) * 2^-53 * (sum of absolute values). Those sums are accumulated in `mag` and added to the bound,
 multiplied by a constant that is over four times larger than needed. An error in a coefficient multiplies the true value of its unit, which is inside its bounds,
-so the errors add up and do not propagate.
+so the errors add up and do not propagate. Products that underflow have an absolute error instead; TINY covers it, for numbers within LARGEST. Proof: ROUNDING.md.
 """
 import time
 from fractions import Fraction
@@ -16,6 +16,7 @@ from fractions import Fraction
 import numpy as np
 
 U = 2.0 ** -53
+TINY, LARGEST, LAYERS = 1e-100, 1e12, 10
 PLAN = ((1, .02), (20, .08), (1, .3), (20, .6))    # (optimisation steps for the bounds of the hidden layers, share of the time). Each phase starts from scratch; the short ones avoid waiting for a phase that will not finish
 
 
@@ -132,7 +133,7 @@ def upper(net, k, relax, sizes, C, alpha=None, beta=None):
     return C, const, mag, seen
 
 
-def optimise(net, k, relax, sizes, sides, C, box, g, steps, prog=None):
+def optimise(net, k, relax, sizes, sides, C, box, g, steps, prog=None, tiny=TINY):
     """Certified upper bound of C.y over the box (minus the program, if given), improved by Adam on alpha and beta. Every step gives a valid bound; the best is kept."""
     xc, r, lo, hi, top = box
     c, Ap, rad = prog or (0.0, 0.0, 0.0)
@@ -143,7 +144,7 @@ def optimise(net, k, relax, sizes, sides, C, box, g, steps, prog=None):
     for step in range(1, steps + 1):
         A, const, mag, seen = upper(net, k, relax, sizes, C, alpha, beta)
         D = A - Ap
-        mag = mag + np.einsum("bmn,bn->bm", abs(A) + abs(Ap), top + r) + abs(c) + rad
+        mag = mag + np.einsum("bmn,bn->bm", abs(A) + abs(Ap), top + r) + abs(c) + rad + tiny
         best = np.minimum(best, np.einsum("bmn,bn->bm", A, xc) + const + c + np.einsum("bmn,bn->bm", abs(D), r) + rad + g * mag)
         x = np.where(D > 0, hi[:, None], lo[:, None])           # where the linear bound is reached; its average tends to the optimum of the relaxation
         if step > steps // 2:
@@ -197,7 +198,10 @@ def bounds(net, expr, lo, hi, side, known, inner, steps=20):
         todo = np.flatnonzero(((l < 0) & (u > 0)).any(0))
         if len(todo):
             E = np.eye(W.shape[1])[todo]
-            ub, A, *_ = optimise(net, k, relax, sizes, sides, np.broadcast_to(np.vstack([E, -E]), (n, 2 * len(E), W.shape[1])), box, g, inner)
+            still = (sizes[k] @ (W != 0) == 0)[:, todo]          # every input of the unit is exactly 0: its value is b. TINY there would make decided units undecided
+            ub, A, *_ = optimise(net, k, relax, sizes, sides, np.broadcast_to(np.vstack([E, -E]), (n, 2 * len(E), W.shape[1])), box, g, inner, tiny=np.where(np.hstack([still, still]), 0, TINY))
+            value = np.concatenate([b[todo], -b[todo]])          # below it by more than TINY: the splits contradict each other and the region is empty. That must be kept
+            ub = np.where(np.hstack([still, still]) & (ub >= value - TINY), np.maximum(ub, value), ub)
             u[:, todo], l[:, todo] = np.minimum(u[:, todo], ub[:, :len(E)]), np.maximum(l[:, todo], -ub[:, len(E):])
             slope[:, todo] = abs(A[:, :len(E)])
         zsize = np.maximum(abs(l), abs(u))
@@ -207,7 +211,7 @@ def bounds(net, expr, lo, hi, side, known, inner, steps=20):
         on, mixed = (l >= 0) & (sides[k] >= 0), (l < 0) & (u > 0)
         width = np.where(mixed, u - l, 1)
         up = np.where(on, 1.0, np.where(mixed, u / width, 0))
-        shift = np.where(mixed, np.maximum(-l * up, u - u * up) + 8 * U * (abs(l) + abs(u)), 0)
+        shift = np.where(mixed, np.maximum(-l * up, u - u * up) + 8 * U * (abs(l) + abs(u)) + TINY, 0)
         relax.append((up, shift, np.where(on | mixed & (u > -l), 1.0, 0), mixed, zsize))
         sizes.append(np.maximum(u, 0))
         pre.append((slope, width, np.where(mixed, -l * u / width, 0)))
@@ -239,8 +243,29 @@ def climb(f, x, lo, hi, step, rounds=40):
     return x, y
 
 
+def constants(prog):
+    """All the numbers of a program."""
+    if not isinstance(prog, (tuple, list)):
+        return [prog]
+    if prog[0] == "x":
+        return []
+    if prog[0] == "if":
+        return [t for _, _, t in prog[1]] + constants(prog[2]) + constants(prog[3])
+    return constants(prog[1]) + constants(prog[2])
+
+
+def check(net, prog, domain):
+    """The proof of the rounding needs float64 and numbers of a reasonable size."""
+    arrays = [np.asarray(q) for pair in (*net, *domain) for q in pair]
+    if len(net) > LAYERS or any(q.dtype.kind == "f" and q.dtype != np.float64 or not (abs(q) <= LARGEST).all() for q in arrays):
+        raise ValueError(f"the verifier needs float64, at most {LAYERS} layers and finite numbers up to {LARGEST:g}")
+    if any(not abs(t) <= LARGEST or float(t) != t for t in constants(prog)):
+        raise ValueError(f"the constants of the program must be floats up to {LARGEST:g}")
+
+
 def verify(net, prog, domain, eps, seconds=60.0):
     """Is |N - P| <= eps on the whole domain? certified, counterexample or undetermined."""
+    check(net, prog, domain)
     start, regions, bound = time.perf_counter(), 0, np.inf
     for inner, share in PLAN:
         r = search(net, prog, domain, eps, seconds * share, inner)

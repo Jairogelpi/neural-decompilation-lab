@@ -26,7 +26,7 @@ Its two phases, light and full, took one third and two thirds of the time limit.
 
 ## 4. Result (2026-12-23)
 
-**The verifier: the new order is adopted.** 0 wrong answers in 1,000 controls and the same 6 cases undetermined as before (V2 5 of 200, V4 1 of 300). Total cost 0.39 core-hours instead of 1.14. K4 and K5 at ε = 1 % now take 3 to 4 s instead of 41 s (`results/step3_k4_k5_new_order.json`). The check against Z3 was not repeated: the bounds did not change.
+**The verifier: the new order is adopted.** 0 wrong answers in 1,000 controls and the same 6 cases undetermined as before (V2 5 of 200, V4 1 of 300). Total cost 0.39 core-hours instead of 1.14. K4 and K5 at ε = 1 % now take 3 to 4 s instead of 41 s (`results/step3_k4_k5_new_order.json`). The check against Z3 was repeated later, after the correction in [ROUNDING.md](ROUNDING.md): 40 of 40.
 
 **The networks: no recipe is valid, for any k.** 2 of 24 learned, both with k = 2, and no recipe did in both seeds. By the rule of section 3, no k is evaluated with this recipe.
 

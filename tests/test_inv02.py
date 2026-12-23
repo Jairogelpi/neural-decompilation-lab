@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
 import controls as C  # noqa: E402
 import f4 as F  # noqa: E402
+import rounding as R  # noqa: E402
 import search as S  # noqa: E402
 import verifier as V  # noqa: E402
 
@@ -59,6 +60,23 @@ def test_largest_error_at_the_edge_of_an_if_is_found_at_once():
     prog = ("if", [(0, "<=", 0.0)], ("*", 0.1, ("x", 0)), ("-", 1.0, ("x", 0)))
     r = V.verify(net, prog, [(-np.ones(1), np.ones(1))], 0.99)
     assert r["status"] == "counterexample" and r["boxes"] < 10
+
+
+def test_underflow_does_not_give_a_false_certificate():
+    net = [(np.zeros((2, 1)), np.zeros(1)), (np.zeros((1, 1)), np.zeros(1))]      # N = 0 and the product is about 1e-400, which is 0 in floats
+    r = V.verify(net, ("*", A, B), [(np.full(2, 1e-200), np.full(2, 2e-200))], 0.0, seconds=.5)
+    assert r["status"] != "certified"
+
+
+@pytest.mark.parametrize("weight, constant", [(np.nan, 1.0), (1e13, 1.0), (1.0, float("inf"))])
+def test_numbers_outside_the_proof_are_refused(weight, constant):
+    net = [(np.full((1, 1), weight), np.zeros(1)), (np.ones((1, 1)), np.zeros(1))]
+    with pytest.raises(ValueError):
+        V.verify(net, constant, [(-np.ones(1), np.ones(1))], 1.0)
+
+
+def test_margin_covers_the_rounding():
+    assert R.run(1000)["largest_share"] < .25
 
 
 RARE = ("if", [(0, ">", .4), (2, "<=", -.3)], ("*", A, B), ("+", A, B))

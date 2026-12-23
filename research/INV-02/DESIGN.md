@@ -150,6 +150,8 @@ With a correct verifier, a false explanation is impossible *as a description of 
   - An earlier laptop run was stopped after a few minutes, without looking at its results, to fix the search for the largest error at the edge of an `if`. Another error, which gave incorrect bounds, was found and fixed during development, on cases outside the 1,000. A test covers each one.
   - What this does not show: these networks are small or built by hand, with a margin of 5 %. **Trained networks have not been tried.** They may be harder to certify.
   **Later the same day** the order of the verifier's phases changed, and the 1,000 controls were repeated on Modal: 0 wrong, the same 6 undetermined, 0.39 core-hours instead of 1.14 (`results/verifier_controls_modal_r2.json`).
+
+  **The rounding argument is now written as a proof** ([ROUNDING.md](ROUNDING.md)). Writing it showed a gap: products that underflow could give a false certificate, in an artificial case with numbers near 10⁻²⁰⁰. It is corrected, and the 1,000 controls and Z3 were repeated with the same answers. The proof has not been reviewed by anyone else.
 - **Abstaining too much.** The share of abstentions is measured in F2, where a program exists.
 
 ## 7. Measures and predictions, fixed before running

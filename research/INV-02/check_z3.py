@@ -56,12 +56,16 @@ def z3_answer(net, prog, eps, seconds=60):
     return {"unsat": "certified", "sat": "counterexample"}.get(str(s.check()), "undetermined")
 
 
+def solve(i):
+    net, prog, eps = case(i)
+    r = V.verify(net, prog, [(LO, HI)], eps)
+    return dict(case=i, eps=eps, ours=r["status"], z3=z3_answer(net, prog, eps), seconds=r["seconds"])
+
+
 if __name__ == "__main__":
     rows = []
     for i in range(40):
-        net, prog, eps = case(i)
-        r = V.verify(net, prog, [(LO, HI)], eps)
-        rows.append(dict(case=i, eps=eps, ours=r["status"], z3=z3_answer(net, prog, eps), seconds=r["seconds"]))
+        rows.append(solve(i))
         print(rows[-1], flush=True)
     Path(__file__).with_name("results").mkdir(exist_ok=True)
     (Path(__file__).with_name("results") / "verifier_z3.json").write_text(json.dumps(rows, indent=0), encoding="utf8", newline="\n")

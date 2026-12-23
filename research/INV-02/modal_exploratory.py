@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3
 """
 import importlib
 import json
@@ -12,7 +12,7 @@ import modal
 HERE = Path(__file__).resolve().parent
 TIMEOUT_S, CONTAINERS = 900, 60     # f4 is the largest: 24 jobs, 6 core-hours at the very most (step3 stops itself at 120 s per job)
 
-image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest").env({"OPENBLAS_NUM_THREADS": "1"})
+image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest", "z3-solver").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
     for d in ("INV-01.07", "INV-02"):
         for f in (HERE.parent / d).glob("*.py"):
@@ -65,5 +65,9 @@ def main(what: str):
     elif what == "leak":
         import f4
         write(HERE / "results" / "f4_leak.json", run([("f4", "leak", j) for j in f4.LEAK]))
+    elif what == "rounding":
+        write(HERE / "results" / "rounding.json", run([("rounding", "run", s) for s in range(20)]))
+    elif what == "z3":
+        write(HERE / "results" / "verifier_z3_r2.json", run([("check_z3", "solve", i) for i in range(40)]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4 or leak")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding or z3")

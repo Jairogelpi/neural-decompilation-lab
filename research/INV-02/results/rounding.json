@@ -1,0 +1,202 @@
+[
+ {
+  "seed": 0,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 3,
+  "wrong_without_margin": 11,
+  "largest_share": 4.1383032901431586e-05,
+  "smallest_share": -8.506900480091293e-05
+ },
+ {
+  "seed": 1,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 12,
+  "largest_share": 0.0002555291664540182,
+  "smallest_share": -8.709623088486421e-05
+ },
+ {
+  "seed": 2,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 11,
+  "largest_share": 0.00011353231507550513,
+  "smallest_share": -8.434647194460614e-05
+ },
+ {
+  "seed": 3,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 7,
+  "largest_share": 0.00013360415248095408,
+  "smallest_share": -0.0001170070962558063
+ },
+ {
+  "seed": 4,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 2,
+  "wrong_without_margin": 13,
+  "largest_share": 4.8296064711662325e-05,
+  "smallest_share": -6.669173422599865e-05
+ },
+ {
+  "seed": 5,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 12,
+  "largest_share": 0.00012592654839497722,
+  "smallest_share": -9.013293878698998e-05
+ },
+ {
+  "seed": 6,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 3,
+  "wrong_without_margin": 7,
+  "largest_share": 6.0957344969316255e-05,
+  "smallest_share": -7.643323117620474e-05
+ },
+ {
+  "seed": 7,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 9,
+  "largest_share": 4.674252642108444e-05,
+  "smallest_share": -0.00010316677280041152
+ },
+ {
+  "seed": 8,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 10,
+  "largest_share": 4.3458980105911066e-05,
+  "smallest_share": -2.855234345715895e-05
+ },
+ {
+  "seed": 9,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 12,
+  "largest_share": 0.00034976754224857396,
+  "smallest_share": -1.801004827791904e-05
+ },
+ {
+  "seed": 10,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 1,
+  "wrong_without_margin": 15,
+  "largest_share": 0.0003493392385884848,
+  "smallest_share": -3.07417969888621e-05
+ },
+ {
+  "seed": 11,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 11,
+  "largest_share": 0.00011689196361467155,
+  "smallest_share": -9.303280728693755e-05
+ },
+ {
+  "seed": 12,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 10,
+  "largest_share": 0.00017443074710043585,
+  "smallest_share": -5.498679933466843e-05
+ },
+ {
+  "seed": 13,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 2,
+  "wrong_without_margin": 10,
+  "largest_share": 0.0001307966093142446,
+  "smallest_share": -0.0001456360468715477
+ },
+ {
+  "seed": 14,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 5,
+  "wrong_without_margin": 9,
+  "largest_share": 4.432577209776693e-05,
+  "smallest_share": -0.00017122676785812535
+ },
+ {
+  "seed": 15,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 14,
+  "largest_share": 0.00010921869165817676,
+  "smallest_share": -0.00011176110745156298
+ },
+ {
+  "seed": 16,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 3,
+  "wrong_without_margin": 9,
+  "largest_share": 3.744994433965974e-05,
+  "smallest_share": -0.0001400212853932939
+ },
+ {
+  "seed": 17,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 6,
+  "wrong_without_margin": 11,
+  "largest_share": 6.550419568233661e-05,
+  "smallest_share": -3.8222330838366544e-05
+ },
+ {
+  "seed": 18,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 0,
+  "wrong_without_margin": 10,
+  "largest_share": 5.84757225433493e-05,
+  "smallest_share": -0.00012808412680171102
+ },
+ {
+  "seed": 19,
+  "cases": 20,
+  "skipped": 0,
+  "wrong_with_margin": 0,
+  "not_finite": 4,
+  "wrong_without_margin": 15,
+  "largest_share": 0.00019148642336172823,
+  "smallest_share": -8.765772610749807e-05
+ }
+]
