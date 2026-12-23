@@ -212,7 +212,7 @@ Only the results of version 6 are kept in a file (several_steps_dev.json).
 
 **What is established:** the check can accept true programs and refuse false ones in networks built by hand with up to 16 units. **What is not:** that it works on trained networks. The certificate is about the composed network in floating point; rounding in the composition (about 1e-15) is not covered.
 
-**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its 6 development networks have been trained; no proof has been tried.
+**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its development networks have been trained; no proof has been tried.
 
 **For step 1, before training:** the cell should be fixed in advance, and both cases should be there, with as many hidden units as state values and with more. A failure in the second would then be expected and not a surprise.
 

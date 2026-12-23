@@ -7,10 +7,11 @@ import time
 import numpy as np
 
 RULE = dict(average=(lambda s, x: s / 2 + x / 2, 1.), product=(lambda s, x: s * x, .5))        # the step, and the largest |x|
-ARMS = dict(A=(1, 64), B=(16, 16), C=(16, 64))                         # state values, hidden units
+ARMS = dict(A=(1, 64), B16=(16, 16), C=(16, 64), B=(32, 32))           # state values, hidden units; B16 was arm B until its product was not good enough
 LENGTH, GOOD = 10, .025
 RECIPES = [(20000, 256, 3e-3, 1), (20000, 256, 1e-2, 1), (60000, 256, 1e-2, 1), (60000, 256, 3e-3, 5), (60000, 256, 1e-2, 5)]    # steps, batch, rate, first weights to choose from
-DEV = [(t, a, 0, q) for q in RECIPES for t in RULE for a in ARMS]
+DEV = [(t, a, 0, q) for q in RECIPES for t in RULE for a in ("A", "B16", "C")]
+DEV_B = [(t, "B", 0, RECIPES[-1]) for t in RULE]
 
 
 def start(n, m, rng):

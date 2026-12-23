@@ -1,6 +1,6 @@
 # INV-03, step 1 · Can the step of a trained network be proved? Design
 
-**Status:** 2026-12-23. Design, and training of the 6 development networks (section 8): 5 are good enough and **1 is not, so arm B has to change before the 30 networks**. No program has been searched and no proof tried. It replaces step 1 of [README.md](README.md), section 7.
+**Status:** 2026-12-23. Design, and training of the 6 development networks (section 8): 5 were good enough and 1 was not. **Arm B was changed** from 16 state values and 16 hidden units to 32 and 32, and its 2 new networks are good enough. The 30 networks have not been trained. No program has been searched and no proof tried. It replaces step 1 of [README.md](README.md), section 7.
 
 **Question.** We take ordinary recurrent networks, trained from zero. Can we get a short program from each one and prove that the network follows it for sequences of any length?
 
@@ -13,7 +13,7 @@ One step is h′ = V·relu(W·(h, x) + b) + c. The output is an affine function 
 | Arm | State values | Hidden units | What it tests |
 |---|---|---|---|
 | **A. No spare room** | 1 | 64 | Room equal to demand: the state can hold little more than the answer |
-| **B. Spare room, narrow** | 16 | 16 | The special directions should exist (deduction) |
+| **B. Spare room, narrow** | 32 | 32 | The special directions should exist (deduction) |
 | **C. Spare room, wide** | 16 | 64 | They should not exist. **This is the case that matters** |
 
 - **Tasks**, both with one real number to remember: average s/2 + x/2, with \|x\| ≤ 1, and product s·x, with \|x\| ≤ 0.5. Both fade with ρ = 0.5. Step 0 used 0.8 in the product; there the final bound would be too large to be useful.
@@ -96,4 +96,6 @@ All on Modal, one core for each network, at most 25 minutes for each main proof.
 
 **Chosen training:** the last row. The 5 starts are trained for 2,000 steps, and the one with least output error goes on. The design did not list this among what development could change, so it is said here. It never looks at the state or at a proof.
 
-**Proposed change, not approved or run:** arm B with **32 state values and 32 hidden units**. It keeps what B is for: no more hidden units than state values. Arms A and C, the limit of 0.025 and all the criteria stay the same. B will then have more state values than C, which makes its proof harder and not easier. Two development networks have to be trained first.
+**Change made before the 30 networks:** arm B has **32 state values and 32 hidden units**. In the table above, B is still 16 and 16. The change keeps what B is for: no more hidden units than state values. Arms A and C, the limit of 0.025 and all the criteria stay the same. B will then have more state values than C, which makes its proof harder and not easier. 
+
+**The 2 new networks** ([trained_dev_b.json](results/trained_dev_b.json)), with the chosen training: average 0.000, product **0.016**. Both are good enough. So the three arms have a training that works, seen with one seed for each case. In the evaluation some network may still fail.
