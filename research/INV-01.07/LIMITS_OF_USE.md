@@ -1,6 +1,6 @@
 # INV-01.07 · What can be told apart by looking at what a network uses?
 
-**Status:** 2026-12-23. Statements and proofs, asked for in [EXTRACT](EXTRACT.md), section 14. No network was trained for sections 1 to 7; section 8 is a test with trained ones, written before running it. Checked with numbers and with formulas in place of networks (`limits_of_use.py`, `tests/test_inv0107.py`). **Not reviewed by anyone else. No claim of novelty:** no search was done for this document.
+**Status:** 2026-12-23. Statements and proofs, asked for in [EXTRACT](EXTRACT.md), section 14. No network was trained for sections 1 to 7; section 8 is a test with trained ones, written before running it: **four of the five predictions met, one not** (section 9). Checked with numbers and with formulas in place of networks (`limits_of_use.py`, `tests/test_inv0107.py`). **Not reviewed by anyone else. No claim of novelty:** no search was done for this document.
 
 **In short**
 - Our measures only see a layer **up to changes of linear coordinates, and without the directions that the rest ignores**. That is exactly what they see, no less (section 2).
@@ -151,3 +151,46 @@ With **trained** networks, joined as before, layer 2:
 - **Met** if at least 8 of 10 give the predicted answer, for each row apart. In 3 and 4 the set must say the same as the one in the table. Every network counts, also those that learn badly.
 - **If 1 or 2 fail,** section 4 does not describe trained networks and we stop here. If only 3, 4 or 5 fail, that row is recorded as failed and its cause is looked for.
 - It judges the theory, not the method, and it does not show that the method is useful.
+
+## 9. Result
+
+50 new networks, criteria published before (commit `9187816`). `limits_trained.json`.
+
+| | The layer keeps; the rest does | Prediction | Agree | Needed 8 |
+|---|---|---|---|---|
+| 1 | a, b; exp(a + b) | Finished | 10 of 10 | Met |
+| 2 | exp a, exp b; a + b | Nothing joined | 10 of 10 | Met |
+| 3 | a, b; (a + b)² | a + b | 10 of 10 | Met |
+| 4 | a·b, c, a; (a·b)·c | a·b, c | **1 of 10** | **Not met** |
+| 5 | a, b, c; a·b + c | No set | 8 of 10 | Met, with no margin |
+
+- **Section 4 holds in these trained networks:** a curved step was hidden in 10 of 10, and a sum was visible in 10 of 10.
+- We said that the greatest risk was number 5. It was number 4.
+- In the two failures of 5, the method proposes a pair that says a·b, c and the sign of b: an invention, as in the trap a·b·(b + c).
+
+**Why 4 failed** (diagnosis, after the result, `limits_why.json`). In the 9 failures the answer is a·b, c **and the sign of a or of b**, packed in two numbers. The sign is not needed for the result. The error of the rest, as a share of the range of y (median of the 10 networks):
+
+| Value of a given to the rest | Error |
+|---|---|
+| Its own | 0.10 % |
+| Another one that is possible with that a·b | 0.10 % |
+| Half of it | 0.44 % |
+| Zero | 0.91 % |
+
+- **For values that inputs can produce, the rest does ignore a.** But the mean of inputs with the same a·b and c has a near 0, because (a, b) and (−a, −b) cancel, and a = 0 with a·b ≠ 0 is impossible. Nobody taught the network what to do there. Giving the sign avoids those means.
+- The claims are not refuted: they ask the rest to ignore a **everywhere in the flat space**. What failed is our assumption that a trained network does so.
+
+## 10. What follows
+
+**Deduction, from claim 2 and this result.** This way of looking has two options, and both are bad:
+
+| Layers given to the rest | What is learned |
+|---|---|
+| Possible ones (of real inputs) | Only the function. Nothing of the inside |
+| Impossible ones (means, sums) | Something of the inside, **mixed with what the network does where it was never trained** |
+
+- **So the method fails precisely in the control of something stored and not used**, asked for in EXTRACT as a later phase. Here it had the easiest form, and 9 of 10 failed.
+- A higher limit (the 1 % alone) would accept (a·b, c) in 7 of these 10 networks, and would also let in the inventions of number 5. It is not a matter of the limit.
+- **What is not shown:** that every method has this problem. One that looks at the units and weights of the rest, and not only at what it answers, is outside these claims.
+
+**Decision (2026-12-23):** close the extraction by rebuilding a whole layer, with what it did show (it names the way in simple prepared networks, and its programs are certified), and do not correct its rule again.

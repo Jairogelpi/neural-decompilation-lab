@@ -75,3 +75,23 @@ def reading(rows):
 def verdict(rows):
     """How many of the 10 networks of each prediction agree with it; 8 are needed. Every network counts, also if it learned badly."""
     return {c: sum(r["agrees"] for r in rows if r["case"] == c) for c in FORMULAS if c.startswith("new")}
+
+
+def why_unused(i):
+    """Diagnosis after the test, prediction 4. The layer keeps a·b, c and a, and a is not needed. What happens to the rest when a is moved to values that no input has?"""
+    case = "new: ab, c, a; abc"
+    state, last = FORMULAS[case]
+    net = X.joined(case, i, FORMULAS)
+    N = X.Net(net, seed=i, tests=1000)
+    pick = lambda *names: [[X.show(e) for e in N.exprs].index(q) for q in names]
+    s = pick("c", "(a * b)")
+    sign = np.sign(N.bank[:, :1]), np.sign(N.test[:, :1])
+    with_sign = X.neighbours(np.hstack([N.b[:, s], 9 * sign[0]]), np.hstack([N.t[:, s], 9 * sign[1]]), X.NEAR)
+    second = L.train(2, 64, i + 500, draw=lambda rng, n: state(O.inputs(rng, n)), goal=last)             # the rest alone: it can be given any a
+    u = state(N.test)
+    at = lambda a: X.rms(O.forward(second, np.stack([u[:, 0], u[:, 1], a], 1))[2] - last(u)[:, 0]) / N.range
+    rng = np.random.default_rng(i)
+    p, a = abs(u[:, 0]), u[:, 2]
+    possible = rng.uniform(p, 1) * rng.choice([-1, 1], len(p))                                          # |a| is at least |a·b| in every real input
+    return dict(i=i, error=N.error(1, s), error_with_sign=X.rms(N.rest(1, N.h[1][with_sign].mean(1)) - N.y) / N.range, a_same=at(a), a_other_possible=at(possible), a_half=at(a / 2), a_zero=at(0 * a),
+                a_zero_by_size=[X.rms((O.forward(second, np.stack([u[:, 0], u[:, 1], 0 * a], 1))[2] - last(u)[:, 0])[(p >= lo) & (p < hi)]) / N.range for lo, hi in ((0, .1), (.1, .3), (.3, 1))])

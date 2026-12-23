@@ -1,6 +1,6 @@
 # INV-01.07 · H4.6: from a network to a program that runs without it. Design
 
-**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10. **Its evaluation also failed:** Y1 by one network, 55 of 70, and Y2 clearly, 18 of 40; Y3 was met (sections 11 to 13). What the method can tell apart is now stated and proved in [LIMITS_OF_USE](LIMITS_OF_USE.md), which **corrects sections 1 and 9**. Code: `extract.py`, `extract_why.py`.
+**Status: closed on 2026-12-23** (section 15). Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10. **Its evaluation also failed:** Y1 by one network, 55 of 70, and Y2 clearly, 18 of 40; Y3 was met (sections 11 to 13). What the method can tell apart is now stated and proved in [LIMITS_OF_USE](LIMITS_OF_USE.md), which **corrects sections 1 and 9**. Code: `extract.py`, `extract_why.py`.
 
 **Goal.** Go all the way once: network → middle step → program without the network → certificate. Until now half of the network was always inside, and the programs to choose from were written by us.
 
@@ -273,3 +273,13 @@ s is the sign of c. The first seven rows are 70 networks and the last four are 4
 **What the two evaluations have in common** is not a limit badly chosen. In both, the expected answer was wrong for the same reason: **we do not have a statement of what this method can tell apart and what it cannot.** Without it, neither the traps nor the right answers can be chosen well.
 
 **Proposal** (from an external review, and it is a different work, not a third attempt): first write that statement and prove it, without new networks. What is **stored**, what is **used** and what is **calculated** are three questions, and this method only answers the second. The known pieces are: the sign already applied (section 1), adding as part of reading (section 9), and the proofs of [INVARIANCE](INVARIANCE.md) and [H4_CURVED](H4_CURVED.md). Whether to go on is not decided here.
+
+## 15. Closed
+
+The statement was written and tested in [LIMITS_OF_USE](LIMITS_OF_USE.md). With something stored and not used, in its easiest form, the method adds it to the answer in 9 of 10 networks. The cause is in the way of looking: it gives the rest of the network layers that no input can produce. **Extraction by rebuilding a whole layer is closed.** Its rule is not corrected again.
+
+**What stays**
+- In simple networks prepared by us, it names the way used better than a rival that only sees answers (p = 0.002), and the 55 programs with the right middle step were certified.
+- The two evaluations not met, as they are.
+
+**What is not closed:** the goal. Methods that look at the units and weights of the rest are outside these proofs. That would be a new line, and it is not decided.
