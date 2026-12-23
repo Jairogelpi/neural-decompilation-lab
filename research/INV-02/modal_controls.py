@@ -1,7 +1,7 @@
 """The 1,000 controls of controls.py on Modal: one case at a time per container, one dedicated core, one thread.
 
   modal run research/INV-02/modal_controls.py --smoke    # 4 development cases (indices >= 1000), nothing written
-  modal run research/INV-02/modal_controls.py            # the 1,000 cases -> results/verifier_controls_modal.json
+  modal run research/INV-02/modal_controls.py            # the 1,000 cases -> results/<name>.json
 
 Same cases, verifier, 60 s and criterion as controls.py. A case stopped at TIMEOUT_S counts as undetermined.
 """
@@ -38,10 +38,10 @@ def solve(family, i, expected):
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False):
+def main(smoke: bool = False, name: str = "verifier_controls_modal"):
     sys.path.insert(0, str(HERE))
     import controls
-    out = HERE / "results" / "verifier_controls_modal.json"
+    out = HERE / "results" / f"{name}.json"
     if out.exists() and not smoke:
         sys.exit(f"{out} already exists")
     jobs = [(f, 1001) for f in controls.SIZES] if smoke else [(f, i) for f, n in controls.SIZES.items() for i in range(n)]

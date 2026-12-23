@@ -52,10 +52,10 @@ The idea of E, taking candidate conditions from the weights of the first layer t
 3. **The weights gave no advantage here.** 500 answers were enough to place the condition. This is the tie that `DESIGN.md` expected in the easy families; it says nothing about F4.
 4. E did read useful conditions in the trained networks: 64 to 100 % of its thresholds on c fall in the gap, where chance gives 20 %.
 
-**A fault to fix before measuring times.** K4 and K5 at ε = 1 % take 41 s with all three methods, and almost all of it is verification. The verifier spends a third of its time limit (40 of 120 s) in a light phase that does not finish, and then the second phase solves the case in about one second. Q2 compares times, so this would hide any difference. Changing it means repeating the 1,000 controls.
+**A fault to fix before measuring times.** K4 and K5 at ε = 1 % take 41 s with all three methods, and almost all of it is verification. The verifier spends a third of its time limit (40 of 120 s) in a light phase that does not finish, and then the second phase solves the case in about one second. Q2 compares times, so this would hide any difference. Changing it means repeating the 1,000 controls. **Fixed the same day: 3 to 4 s, and the controls pass** ([F4_PILOT.md](F4_PILOT.md)).
 
 ## 5. Next
 
-1. Fix the order of the phases of the verifier and repeat its 1,000 controls.
-2. Give E conjunctions, and train **F4** networks (10 inputs, a rare branch behind k = 2, 4 or 6 thresholds). It is the only family that can tell D from E.
+1. Done: the order of the phases of the verifier, and its 1,000 controls.
+2. Tried: **F4** networks (10 inputs, a rare branch behind k = 2, 4 or 6 thresholds). They do not learn the branch well enough, and D meets it at once, so F4 may not tell D from E either. **E does not get conjunctions until Q2 is reconsidered.**
 3. Pilot, one audit, and the evaluation only with explicit approval.

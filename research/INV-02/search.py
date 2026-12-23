@@ -121,6 +121,7 @@ def value(prog, x):
 def discover(net, domain, eps, method, seed, seconds=120.0):
     """Returns the program (or None), the reason, the certificate and the costs."""
     start, rng = time.perf_counter(), np.random.default_rng([seed, 303])
+    history = []                                                   # (seconds, answer, conditions of the program) of every verification
     left = lambda: seconds - (time.perf_counter() - start)
     lo, hi = np.min([q[0] for q in domain], 0).astype(float), np.max([q[1] for q in domain], 0).astype(float)
     ask = lambda x: V.output(net, x)
@@ -131,7 +132,7 @@ def discover(net, domain, eps, method, seed, seconds=120.0):
         Y = ask(X)
         asked += len(X)
     propose = from_folds(folds(net, lo, hi)) if method == "E" else from_failures
-    answer = lambda prog, reason, cert=None: dict(program=prog, reason=reason, certificate=cert, seconds=time.perf_counter() - start, verifying=verifying, asked=asked, rounds=rounds)
+    answer = lambda prog, reason, cert=None: dict(program=prog, reason=reason, certificate=cert, seconds=time.perf_counter() - start, verifying=verifying, asked=asked, rounds=rounds, history=history)
 
     for ops in range(1, MAX_OPS + 1):
         exprs = library(len(lo), ops, np.random.default_rng(0))
@@ -155,6 +156,7 @@ def discover(net, domain, eps, method, seed, seconds=120.0):
                 t = time.perf_counter()
                 cert = V.verify(net, prog, domain, eps, max(left(), 1.0))
                 verifying += time.perf_counter() - t
+                history.append((time.perf_counter() - t, cert["status"], len(prog[1]) if isinstance(prog, tuple) and prog[0] == "if" else 0))
                 if cert["status"] != "counterexample":
                     return answer(prog, cert["status"], cert)
                 c = np.array(cert["x"], float)

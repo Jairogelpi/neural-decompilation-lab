@@ -1,6 +1,6 @@
 # INV-02 · Certified functional decompilation: do the weights help to *find* the program? — draft
 
-**Status:** 2026-12-22, draft for review. The concept was approved in review; running experiments was not. Revised twice the same day: after the reading (§3), and after the review of that version (three answers of the verifier, scale of Q2, unsolved networks, check that the rare branch is learned). The verifier (step 2) was approved, and its controls ran on 2026-12-23: failed on a saturated laptop, passed on dedicated cores (§6). **The evaluation is not approved.** The number INV-02 is a proposal: the question is no longer the one of INV-01.
+**Status:** 2026-12-22, draft for review. The concept was approved in review; running experiments was not. Revised twice the same day: after the reading (§3), and after the review of that version (three answers of the verifier, scale of Q2, unsolved networks, check that the rare branch is learned). The verifier (step 2) was approved, and its controls ran on 2026-12-23: failed on a saturated laptop, passed on dedicated cores (§6). **The evaluation is not approved.** **Open problem since 2026-12-23:** the pilot of F4 shows that Q2 cannot be confirmed as written, because D also reads the weights through its verifier ([F4_PILOT.md](F4_PILOT.md)). Q2 is left as it was; the change is proposed there and not adopted. The number INV-02 is a proposal: the question is no longer the one of INV-01.
 
 ## 1. Question
 
@@ -149,6 +149,7 @@ With a correct verifier, a false explanation is impossible *as a description of 
   - "60 s" depends on the machine, so **times can only be compared on dedicated cores**. This affects Q2: D and E must be timed there, never on a busy laptop.
   - An earlier laptop run was stopped after a few minutes, without looking at its results, to fix the search for the largest error at the edge of an `if`. Another error, which gave incorrect bounds, was found and fixed during development, on cases outside the 1,000. A test covers each one.
   - What this does not show: these networks are small or built by hand, with a margin of 5 %. **Trained networks have not been tried.** They may be harder to certify.
+  **Later the same day** the order of the verifier's phases changed, and the 1,000 controls were repeated on Modal: 0 wrong, the same 6 undetermined, 0.39 core-hours instead of 1.14 (`results/verifier_controls_modal_r2.json`).
 - **Abstaining too much.** The share of abstentions is measured in F2, where a program exists.
 
 ## 7. Measures and predictions, fixed before running
@@ -193,7 +194,7 @@ I expect Q1 to hold. Q3 is almost arithmetic (100,000 questions see a 10⁻⁶ b
 3. F1. B, D and E must recover the program in all six. **If not, stop.** **Passed on 2026-12-23**, but K1–K6 compute the same function, so it was one easy case ([STEP3.md](STEP3.md)).
 4. The five development networks of INV-01.07, only to see whether their error over the whole of D is small enough to certify. The trained networks have a mean error ≤ 0.006, but **the maximum has never been measured**. If it is above 5 %, ε or the training must be rethought before going on.
    **Done on 2026-12-23, before step 3:** the largest error found is 2.6–3.9 %, and the true program is certified at 5 % in the five networks. At 1 % and 2 % it cannot be ([figures](../../papers/decision_2026-12-23.md)).
-5. Pilot of F2–F5 with 3 networks each, one audit, and then the evaluation with explicit approval.
+5. Pilot of F2–F5 with 3 networks each, one audit, and then the evaluation with explicit approval. **F4 tried on 2026-12-23: only 2 of 24 networks learned the rare branch, both with k = 2**, so no k has a valid recipe yet.
 
 The laptop was meant to be enough until step 4; the controls of step 2 needed Modal (1.14 core-hours, about 0.06 $ at list prices). The cost of step 5 is unknown and will be measured in the pilot.
 

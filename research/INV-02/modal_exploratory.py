@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak
 """
 import importlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import modal
 
 HERE = Path(__file__).resolve().parent
-TIMEOUT_S, CONTAINERS = 300, 60     # step3 is the largest: 154 jobs, 13 core-hours at the very most
+TIMEOUT_S, CONTAINERS = 900, 60     # f4 is the largest: 24 jobs, 6 core-hours at the very most (step3 stops itself at 120 s per job)
 
 image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
@@ -59,5 +59,11 @@ def main(what: str):
         import step3
         out = run([("step3", "same_function", 0)] + [("step3", "run", j) for j in step3.JOBS])
         write(HERE / "results" / "step3.json", dict(largest_difference_between_K1_K6=out[0], runs=out[1:]))
+    elif what == "f4":
+        import f4
+        write(HERE / "results" / "f4_pilot.json", run([("f4", "run", j) for j in f4.JOBS]))
+    elif what == "leak":
+        import f4
+        write(HERE / "results" / "f4_leak.json", run([("f4", "leak", j) for j in f4.LEAK]))
     else:
-        sys.exit("--what tests, dev, k5 or step3")
+        sys.exit("--what tests, dev, k5, step3, f4 or leak")

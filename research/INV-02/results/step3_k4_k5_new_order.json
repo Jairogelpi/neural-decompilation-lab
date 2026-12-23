@@ -1,0 +1,1028 @@
+[
+ {
+  "net": "K4",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     -0.0009117849312110238
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 13575,
+   "seconds": 2.925402489,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.018769094,
+  "verifying": 2.92544484,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     4.664356791965474e-05
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 13575,
+   "seconds": 2.899280702,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.0171379249999997,
+  "verifying": 2.8993560789999995,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     0.00405543775802758
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 13063,
+   "seconds": 2.9407302260000003,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.04939452,
+  "verifying": 2.940862592,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     -0.0009117849312110238
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 12039,
+   "seconds": 3.1133185810000006,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.151943429,
+  "verifying": 3.1133597009999994,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.11336414,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     4.664356791965474e-05
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 13575,
+   "seconds": 3.0384943079999998,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.0705039619999996,
+  "verifying": 3.0385268299999995,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.03854239,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     0.00405543775802758
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 11015,
+   "seconds": 3.201532519,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.240548791,
+  "verifying": 3.2016179439999997,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.2016526709999997,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 17159,
+   "seconds": 2.8738691849999993,
+   "bound": 0.03897361325011646
+  },
+  "seconds": 2.9079013339999995,
+  "verifying": 2.8739119439999996,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    2.873913054,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 12039,
+   "seconds": 3.1440773699999998,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.1849362670000003,
+  "verifying": 3.1441054139999998,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.144107297,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K4",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 13063,
+   "seconds": 3.020795521,
+   "bound": 0.03897361325011622
+  },
+  "seconds": 3.0544607089999998,
+  "verifying": 3.0209045759999995,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.020905858,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     -0.0009117849312110238
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 9807,
+   "seconds": 3.618850399,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.735962604,
+  "verifying": 3.6189292319999997,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     4.664356791965474e-05
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 9295,
+   "seconds": 3.8229026200000003,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.938220278,
+  "verifying": 3.822925885,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "B",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     0.00405543775802758
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 11855,
+   "seconds": 3.42360251,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.527045441,
+  "verifying": 3.42365018,
+  "asked": 100000,
+  "rounds": 1,
+  "history": [],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     -0.0009117849312110238
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 9295,
+   "seconds": 3.437420071,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.473001174,
+  "verifying": 3.437488011,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.4374891210000005,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     4.664356791965474e-05
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 9807,
+   "seconds": 3.6684768830000003,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.6764730649999997,
+  "verifying": 3.6684918510000006,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.6685268880000006,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "D",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     "<=",
+     0.00405543775802758
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 14415,
+   "seconds": 3.1583533279999996,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.181901637,
+  "verifying": 3.1583794170000004,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.1583915150000004,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 0,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 8271,
+   "seconds": 3.704918183,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.7417840979999997,
+  "verifying": 3.705058729,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.705190258,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 1,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 9295,
+   "seconds": 3.5304546530000005,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.5335087220000005,
+  "verifying": 3.5305501890000004,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.530559246,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ },
+ {
+  "net": "K5",
+  "method": "E",
+  "eps": 0.04,
+  "seed": 2,
+  "recovered": true,
+  "program": [
+   "if",
+   [
+    [
+     2,
+     ">",
+     -0.2
+    ]
+   ],
+   [
+    "+",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   [
+    "*",
+    [
+     "x",
+     0
+    ],
+    [
+     "x",
+     1
+    ]
+   ]
+  ],
+  "reason": "certified",
+  "certificate": {
+   "status": "certified",
+   "boxes": 8783,
+   "seconds": 3.632448496,
+   "bound": 0.03443043406410231
+  },
+  "seconds": 3.66325628,
+  "verifying": 3.632521346,
+  "asked": 500,
+  "rounds": 1,
+  "history": [
+   [
+    3.632550783,
+    "certified",
+    1
+   ]
+  ],
+  "folds_on_c": 3,
+  "folds_in_gap": 1
+ }
+]

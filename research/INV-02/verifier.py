@@ -16,7 +16,7 @@ from fractions import Fraction
 import numpy as np
 
 U = 2.0 ** -53
-PLAN = ((1, 1 / 3), (20, 2 / 3))    # (optimisation steps for the bounds of the hidden layers, share of the time): light first, then from scratch with tight bounds
+PLAN = ((1, .02), (20, .08), (1, .3), (20, .6))    # (optimisation steps for the bounds of the hidden layers, share of the time). Each phase starts from scratch; the short ones avoid waiting for a phase that will not finish
 
 
 # ---------------------------------------------------------------- programs

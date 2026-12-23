@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
 import controls as C  # noqa: E402
+import f4 as F  # noqa: E402
 import search as S  # noqa: E402
 import verifier as V  # noqa: E402
 
@@ -22,7 +23,7 @@ def test_bound_is_never_below_the_error_of_sampled_points(seed):
     hi = lo + rng.uniform(.01, .8, (20, 3))
     side = rng.choice([-1, 0, 1], (20, 14), p=[.1, .8, .1]).astype(np.int8)
     known = np.tile(np.array([[-np.inf], [np.inf]]), (20, 1, 14))
-    ub = np.minimum(*(V.bounds(net, expr, lo, hi, side, known, inner)[0] for inner, _ in V.PLAN))
+    ub = np.min([V.bounds(net, expr, lo, hi, side, known, inner)[0] for inner in {i for i, _ in V.PLAN}], 0)
     seen = 0
     for i in range(20):
         x = rng.uniform(lo[i], hi[i], (4000, 3))
@@ -82,3 +83,15 @@ def test_folds_are_read_from_the_first_layer():
 def test_methods_certify_an_exact_network(method):
     r = S.discover([(np.array([[1., -1], [0, 0]]), np.zeros(2)), (np.ones((2, 1)), np.zeros(1))], [(-np.ones(2), np.ones(2))], .01, method, 0)   # |x0| = if x0 > 0 then x0 else -x0
     assert r["reason"] == "certified"
+
+
+@pytest.mark.parametrize("k", (2, 4, 6))
+def test_rare_branch_task_has_the_declared_domain(k):
+    prog, domain, keys = F.task(k, 1000)
+    rng = np.random.default_rng(1004)
+    for x in (F.batch(rng, keys, 3000), S.sample(domain, 3000, rng)):
+        homes = np.sum([((x >= lo) & (x <= hi)).all(1) for lo, hi in domain], 0)
+        assert (homes == 1).all()
+    v = S.sample(domain[1:], 3000, rng)[:, keys]
+    assert (v <= F.OUT).any(1).all()
+    assert len(prog[1]) == k and not set(keys) & {prog[2][1][1], prog[2][2][1]}
