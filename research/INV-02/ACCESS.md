@@ -45,3 +45,20 @@ k = 6 is reported with the same table, as secondary. **Prediction:** k = 8 above
 - Times depend on our programs. The number of questions is also reported.
 - With questions, the weights of a ReLU network can be recovered in polynomial time, except for units that almost never change sign ([2310.08708](https://arxiv.org/abs/2310.08708)). That rival is not here.
 - One family of tasks, small networks, one recipe.
+
+## 5. Result (run after commit `96917e2`)
+
+`results/access.json`, 60 new networks. All four methods found the branch in all of them.
+
+| | Best search | Uniform points | Verifier | Ratio, median (95 %) | Networks where the verifier is faster |
+|---|---|---|---|---|---|
+| k = 6 | 0.14 s | 0.06 s | 0.05 s | 0.94 (0.68 to 1.16) | 11 of 30 |
+| **k = 8** | 3.2 s | 1.4 s | 0.56 s | **2.95 (0.81 to 7.27)** | 20 of 30 |
+
+**By the rule of section 3, no difference is shown for k = 8.** The interval contains 1. The prediction for k = 8 fails; the one for k = 6 holds.
+
+**Strict reading**
+- This is not evidence that the weights are useless. The ratio goes from 0.02 to 46: the verifier is much faster in some networks and much slower in others, and 30 networks are few for that spread.
+- More networks could narrow the interval, but deciding it now, after seeing the result, would be choosing when to stop. It would need a new registration.
+- In 25 of the 30 networks with k = 8, the largest error seen inside the branch is above 0.2. They have the branch, but did not learn it well.
+- **What the weights have given in all our tests is the certificate, not the discovery.** Questions can never certify.

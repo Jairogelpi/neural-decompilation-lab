@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained
 """
 import importlib
 import json
@@ -88,10 +88,21 @@ def main(what: str):
         write(HERE / "results" / "access_dev.json", run([("access", "run", (k, s, 60.0)) for k in (2, 4, 6, 8) for s in (1000, 1001, 1002, 1003, 1020, 1021, 1022, 1023)]))
     elif what == "window_dev":
         write(HERE / "results" / "window_dev.json", run([("access", "run_window", (a, k, s, 60.0)) for a in ("built", "trained") for k in (2, 4, 6, 8) for s in (1000, 1001, 1002, 1003, 1020, 1021, 1022, 1023)]))
+    elif what == "h4_limits":
+        import order_limits
+        write(old / "results" / "h4_limits.json", run([("order_limits", "run", j) for j in order_limits.JOBS]))
+    elif what == "h4_stitched":
+        import order_limits
+        write(old / "results" / "h4_stitched.json", run([("order_limits", "run_stitched", j) for j in order_limits.STITCHED]))
+    elif what == "h4_trained":
+        import order_limits
+        rows = run([("order_limits", "run_stitched", j) for j in order_limits.EVALUATION])
+        write(old / "results" / "h4_trained.json", rows)
+        print(order_limits.reading(rows))
     elif what == "access":
         write(HERE / "results" / "access.json", run([("access", "run_window", ("trained", k, s, 60.0)) for k in (6, 8) for s in range(2000, 2030)]))
     elif what in ("h4_dev", "h4"):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4 or access")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched or h4_trained")

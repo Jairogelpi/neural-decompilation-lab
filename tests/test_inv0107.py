@@ -205,3 +205,20 @@ def test_in_the_last_layer_a_becomes_b_with_a_pair_and_a_change_of_coordinates()
     fit = lambda k, z: shares.fit(k, z, 0, 1)
     start, end = h[:, :2] * w[:2], h2[:, :2] * w2[:2]
     assert fit(start, p) < 1e-6 < .2 < fit(start, p2) and fit(end, p2) < 1e-6 < .2 < fit(end, p)
+
+
+import order_limits  # noqa: E402
+
+
+@pytest.mark.parametrize("truth", "ABC")
+def test_the_true_program_is_used_in_full_at_its_middle_step_and_the_others_are_not(truth):
+    net = order.plain(truth, np.random.default_rng(6))
+    net = [(*q, np.eye(len(q[1]))) for q in net[:-1]] + net[-1:]
+    u = order_limits.use(net)[0 if truth == "B" else 1]
+    assert u[truth] < .05 and min(v for p, v in u.items() if p != truth) > .5
+
+
+def test_training_from_a_given_network_starts_there():
+    net = order_limits.train(2, 8, 0, steps=3)
+    same = order_limits.train(2, 8, 1, steps=1, lr=0, start=net)
+    assert all(np.allclose(p, q) for a, b in zip(net, same) for p, q in zip(a, b))
