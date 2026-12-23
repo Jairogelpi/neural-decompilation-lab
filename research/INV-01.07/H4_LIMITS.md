@@ -1,6 +1,6 @@
 # INV-01.07 · H4: formal definition, limits, and first trained networks
 
-**Status:** 2026-12-23. Sections 1 to 5 are **development**: no criterion was fixed before looking. Section 6 is an evaluation written now and **not run**. Follows [H4](H4.md).
+**Status:** 2026-12-23. Sections 1 to 5 are **development**: no criterion was fixed before looking. Section 6 is an evaluation, committed before running; its result is in section 7. Follows [H4](H4.md).
 
 ## 1. What "forgotten" means (H4.1)
 
@@ -72,7 +72,7 @@ In the true programs the error is at most 0.05; in `early`, at least 0.69. **Cur
 
 **Hypothesis H4b.** For this function, training from zero does not find stages: the network approximates y by pieces of the input space, and the output only comes together at the end. If so, there is no short program inside to extract, and extraction should look for the pieces or change the training. *Against it:* one function, small networks, one recipe. *What would refute it:* a change of coordinates, linear or not, in which a middle layer of these networks forgets one of the changes and that also predicts interventions on new inputs.
 
-## 6. Evaluation, written now and not run
+## 6. Evaluation, written before running
 
 **Networks, new seeds (from 3000):** 30 joined and trained on (10 of each order), and 30 of 4 × 64 from zero.
 
@@ -87,3 +87,28 @@ In the true programs the error is at most 0.05; in `early`, at least 0.69. **Cur
 **The limit of 0.125** was chosen with the data above. With 0.25, 12 of the 30 networks from zero would give the list {stretch}, which is the partial forgetting of section 4 and not a stage. Between 0.125 and 0.15 the list is the expected one in all the joined networks (36 of 36) and empty in all those from zero. With 0.1 it is right in 35 of 36. The margin is narrow.
 
 **Even if all is met**, the four changes come from knowing the function. Finding them from the network is the next problem (H4.5), and curved redundancy must be solved before saying "this network has no order".
+
+## 7. Result (run after commit `eb719cf`)
+
+`results/h4_trained.json`, 60 new networks, errors of at most 0.0021.
+
+| Criterion | Result | Needed |
+|---|---|---|
+| Joined: only the true program is kept | **30 of 30** | 28 |
+| Joined: the list without programs is the expected one | **30 of 30** | 28 |
+| From zero: nothing kept, no partial list | **30 of 30** | 28 |
+
+**The three are met.** 30 of 30 means at least 88 % (95 % interval) for each one.
+
+**Without criterion**
+- After 10 % of noise and more training: the true program is kept in 27 of 30, no false one in any, and the list is right in 30 of 30. The three failures miss a limit by little.
+- In no network was something forgotten and then seen again in a later layer.
+
+**Strict reading**
+1. **H4 separates two kinds of trained networks with the same function, the same size and similar error.** That is the result.
+2. **The joined networks are an easy case.** Their middle step passes through two numbers, because we joined them there. More training kept it. It is not an order that training found by itself.
+3. **"No stages" means "none that H4 sees".** The networks from zero have small partial forgetting: `stretch` goes down to 0.15, near the limit of 0.125, and the lowest score of a program is 0.45, which is "undecided" and not "refuted".
+4. **Curved redundancy is still open.** With it H4 misses a true order, so H4b remains a hypothesis.
+5. The list without programs still uses four changes that come from knowing the function.
+
+**Next.** Decide between "there are no stages" and "H4 does not see them": add curved redundancy to the joined networks, where the order is known, find a measure that resists it, and only then look again at the networks from zero.
