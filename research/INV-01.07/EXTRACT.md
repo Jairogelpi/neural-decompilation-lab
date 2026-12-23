@@ -1,6 +1,6 @@
 # INV-01.07 · H4.6: from a network to a program that runs without it. Design
 
-**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10. **Its evaluation also failed:** Y1 by one network, 55 of 70, and Y2 clearly, 18 of 40; Y3 was met (sections 11 to 13). Code: `extract.py`, `extract_why.py`.
+**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10. **Its evaluation also failed:** Y1 by one network, 55 of 70, and Y2 clearly, 18 of 40; Y3 was met (sections 11 to 13). What the method can tell apart is now stated and proved in [LIMITS_OF_USE](LIMITS_OF_USE.md), which **corrects sections 1 and 9**. Code: `extract.py`, `extract_why.py`.
 
 **Goal.** Go all the way once: network → middle step → program without the network → certificate. Until now half of the network was always inside, and the programs to choose from were written by us.
 
@@ -11,6 +11,8 @@
 So H4 cannot tell "it has multiplied, and the sign is still to be applied" from "y is finished, and it also keeps the sign". What we called **B, multiply first**, only means: *in that layer there is the product up to a known sign, and the sign*. It is right that a and b are already joined. It is not shown that the sign comes later.
 
 In general, **what a layer forgets gives its middle step only up to a change of names that loses nothing.** To go further we must look at how easy each version is to read (step 3 below).
+
+> **Corrected later** ([LIMITS_OF_USE](LIMITS_OF_USE.md), section 4): they forget the same inputs, but H4 does tell them apart when the rest simply reads y, because then it ignores s. The limit remains only for a rest that does strange things with s for values that no input produces.
 
 ## 2. What opening the network can add
 
@@ -155,6 +157,8 @@ Two networks of each case, layer 2, `extract_why.json`. There are two different 
 
 > **For a network, adding is not a step. It is part of reading.** A method that looks at what the rest of the network uses cannot see a last step that is a sum.
 
+> **Corrected later** ([LIMITS_OF_USE](LIMITS_OF_USE.md), section 4): this holds only if the layer keeps the parts so that they are read linearly. In general, what hides a step is that the values with the same result lie flat in the layer. A sum can be visible, and a curved step hidden.
+
 - The answer "finished" is therefore not false. What was false is our expected answer: those 20 networks could not be right, and **the highest possible X1 was 30 of 50, below the 40 required**. H4_COST already said that in the last hidden layer everything passes for this reason, and we did not apply it here.
 - The products a·c and b·c are still **stored** there. To look at what is stored would tell the two ways apart, but [H4_CURVED](H4_CURVED.md) showed the price: it also sees what is not used.
 
@@ -259,6 +263,8 @@ s is the sign of c. The first seven rows are 70 networks and the last four are 4
 
 **3. Trap (a − b)·s: our expected answer was wrong (10 networks).** By section 9, adding and subtracting are part of reading. A layer that keeps a, b and s, followed by something that only reads a − b, is for this method the same as one that keeps a − b. The method gave (a − b, s) in the 10, as it had to. **We had written this limit and did not apply it when choosing the traps.** Section 11 says that the criteria had been checked; it was done for Y1 and Y3, not for Y2.
 - *It does not save Y2:* without those 10, there are 8 inventions in 30, still too many.
+
+**Found later** ([LIMITS_OF_USE](LIMITS_OF_USE.md), section 7): all the networks were examined with the same sample of inputs, so these failures are not independent of each other. And in the trap a·b·(b + c) "nothing joined" was an impossible answer: the best one was "no set". The verdicts do not change.
 
 ## 14. Decision
 

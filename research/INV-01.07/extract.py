@@ -103,7 +103,7 @@ class Net:
     def __init__(self, net, seed=0, ops=2, bank=100000, tests=1000, own_error=0.):
         rng = np.random.default_rng([seed, 604])
         self.net, self.bank, self.test = net, O.inputs(rng, bank), O.inputs(rng, tests)
-        (self.h, _, yb), (_, _, self.y) = O.forward(net, self.bank), O.forward(net, self.test)
+        (self.h, yb), (_, self.y) = self.whole(self.bank), self.whole(self.test)
         self.range = float(np.ptp(yb))
         self.own_error = own_error / self.range
         self.exprs = expressions(O.inputs(rng, 500), ops, True)
@@ -113,11 +113,16 @@ class Net:
         y = (yb - yb.mean()) / yb.std()
         self.final = {i for i in range(self.b.shape[1]) if rms(y - (q := (self.b[:, i] - self.b[:, i].mean()) / self.sd[i]) * np.sign(q @ y)) <= .05}      # columns that are the output itself
         x2, self.used = self.test[rng.permutation(tests)], []                                         # what the network uses of each input: nothing, its sign or its value
-        moved = lambda i, q: rms(O.forward(net, np.where(np.arange(3) == i, q, self.test))[2] - self.y) > CLOSE * self.range
+        moved = lambda i, q: rms(self.whole(np.where(np.arange(3) == i, q, self.test))[1] - self.y) > CLOSE * self.range
         for i in range(3):
             only_sign = ("sign", ("x", i)) in self.exprs and not moved(i, abs(x2) * np.sign(self.test))
             if moved(i, x2):
                 self.used.append(self.exprs.index(("sign", ("x", i)) if only_sign else ("x", i)))
+
+    def whole(self, x):
+        """The hidden layers and the output."""
+        hs, _, y = O.forward(self.net, x)
+        return hs, y
 
     def rest(self, l, h):
         return O.forward(self.net[l + 1:], h)[2]
@@ -291,9 +296,9 @@ CASES = {                                                           # middle ste
 EVALUATION = [("case", i, c) for c in CASES for i in range(6000, 6010)] + [("none", i, None) for i in range(6000, 6010)] + [("narrow 2", i, None) for i in range(6000, 6060)]
 
 
-def joined(case, seed):
+def joined(case, seed, formulas=CASES):
     """As order_limits.stitched, for any middle step."""
-    state, last = CASES[case]
+    state, last = formulas[case]
     first = L.train(2, 64, seed, goal=state)
     second = L.train(2, 64, seed + 500, draw=lambda rng, n: state(O.inputs(rng, n)), goal=last)
     (V, c), (M, b, R) = first[-1], second[0]

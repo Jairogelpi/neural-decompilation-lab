@@ -392,3 +392,61 @@ def test_new_functions_two_ways_give_the_same_and_the_second_reading():
     row = lambda truth, layer, rival: dict(kind="case", truth=truth, layers=[bad, layer], rival=dict(right=rival))
     r = X.reading2([row("aab, aa first", good, False)] * 8 + [row("sum: ab+c", bad, False), row("trap: (a-b)s", bad, False), row("trap: (a-b)s", good, False)])
     assert (r["Y1"], r["of"], r["Y2"], r["others"], r["expected_answer"]) == (8, 8, 1, 3, 1) and np.isclose(r["Y3"]["p"], 1 / 256)
+
+
+# ---------------------------------------------------------------- LIMITS_OF_USE.md: the claims, with numbers
+
+def test_a_layer_and_what_is_read_linearly_from_it_give_the_same_numbers():
+    rng = np.random.default_rng(0)
+    u, V = rng.normal(size=(200, 5)), rng.normal(size=(5, 2))
+    g = lambda q: np.sin(q[:, 0]) * q[:, 1] ** 2
+    w = rng.normal(size=(300, 200))
+    w[:, 0] += 1 - w.sum(1)                                                     # any combination with weights that add up to 1, not only means
+    assert np.allclose(g(w @ u @ V), g(w @ (u @ V)))
+    a, b, s = rng.uniform(-1, 1, 1000), rng.uniform(-1, 1, 1000), rng.choice([-1, 1], 1000)
+    group = rng.integers(0, 20, 1000)
+    m = lambda q: np.array([q[group == k].mean() for k in range(20)])
+    assert np.allclose((m(a) - m(b)) * m(s), m(a - b) * m(s))                   # (a - b)·s: keeping a and b, or a - b
+
+
+def test_acceptance_is_not_a_property_of_the_real_inputs_and_may_have_no_least_set():
+    T = lambda u, v: (1 - u ** 2) * (1 - v ** 2)
+    u, v = np.array([1, 1, -1, -1.]), np.array([1, -1, 1, -1.])
+    assert not T(u, v).any()                                                    # for real inputs the output is always 0
+    assert all(T(u[q].mean(), v[q].mean()) == 0 for q in (u > 0, u < 0, v > 0, v < 0))      # u is enough, and v is enough
+    assert T(u.mean(), v.mean()) == 1                                           # what both know, nothing, is not
+
+
+def test_the_loss_of_a_product_is_the_covariance_inside_each_group():
+    rng = np.random.default_rng(1)
+    u, v = rng.uniform(-1, 1, 5000), rng.uniform(-1, 1, 5000)
+    assert np.isclose(u.mean() * v.mean() - (u * v).mean(), -np.cov(u, v, bias=True)[0, 1])
+
+
+def test_flat_level_sets_hide_a_step_and_curved_ones_show_a_sum():
+    a = np.linspace(-.5, 1, 50)
+    b = .5 - a                                                                  # all with a + b = 0.5
+    assert np.isclose(np.exp(a.mean() + b.mean()), np.exp(.5))
+    assert np.log(np.exp(a).mean()) + np.log(np.exp(b).mean()) > .6
+    s = np.array([1., -1])                                                      # y = 0.3 kept as (y, s) or as (a·b, s)
+    assert np.isclose(np.array([.3, .3]).mean(), .3) and np.isclose((.3 * s).mean() * s.mean(), 0)
+    t, p, y = np.array([.2, .7]), np.array([.2, .7]), .5                        # a·b + c = y is flat along a fixed and along b fixed
+    assert np.isclose(.4 * t.mean() + (y - .4 * t).mean(), y) and np.isclose(p.mean() * -.3 + (y + .3 * p).mean(), y)
+
+
+def test_a_layer_may_be_finished_and_the_next_one_not():
+    k = np.linspace(-1, 1, 101)
+    T2 = lambda y, p, q: y + abs(p) - q                                         # the next layer keeps y, k and |k|
+    assert np.allclose(T2(.3, k, abs(k)), .3)                                   # seen from the layer before, k does nothing
+    assert abs(T2(.3, k.mean(), abs(k).mean()) - .3) > .4                       # seen from this one, forgetting k breaks the output
+
+
+def test_the_method_on_formulas_uses_the_same_code():
+    import limits_of_use as U
+    N = U.Ideal(U.FORMULAS["B"], bank=5000, tests=200, ops=1)
+    x = order.inputs(np.random.default_rng(3), 50)
+    assert np.allclose(N.rest(0, N.whole(x)[0][0]), N.whole(x)[1]) and np.allclose(N.whole(x)[1], order.target(x))
+    assert set(U.THEORY) == set(U.FORMULAS) and len(U.TRAINED) == 50
+    r = U.judge(N, 0, "B")
+    assert r["agrees"] and r["why"] == "found"
+    assert U.verdict([dict(case="new: a, b; (a+b)^2", agrees=True)] * 3)["new: a, b; (a+b)^2"] == 3

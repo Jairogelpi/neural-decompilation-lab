@@ -1,0 +1,2624 @@
+[
+ {
+  "case": "A",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15673123365605554,
+   "a, y": 0.0005254861734195601,
+   "b, y": 0.15761978220746356
+  }
+ },
+ {
+  "case": "A",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15673123365605554,
+   "a, y": 0.0005254861734195601,
+   "b, y": 0.15761978220746356
+  }
+ },
+ {
+  "case": "A",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1505695601785982,
+   "a, y": 0.0004942983017723729,
+   "b, y": 0.14985906392402262
+  }
+ },
+ {
+  "case": "A",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1505695601785982,
+   "a, y": 0.0004942983017723729,
+   "b, y": 0.14985906392402262
+  }
+ },
+ {
+  "case": "A",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15849605426341426,
+   "a, y": 0.0005578922522674935,
+   "b, y": 0.15718947911699913
+  }
+ },
+ {
+  "case": "A",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15849605426341426,
+   "a, y": 0.0005578922522674935,
+   "b, y": 0.15718947911699913
+  }
+ },
+ {
+  "case": "B",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15832599869751451,
+   "a, y": 0.1580688467616996,
+   "b, y": 0.15761974824593905
+  }
+ },
+ {
+  "case": "B",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15832599869751451,
+   "a, y": 0.1580688467616996,
+   "b, y": 0.15761974824593905
+  }
+ },
+ {
+  "case": "B",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14956344578666383,
+   "a, y": 0.14891663946349556,
+   "b, y": 0.1498590558824303
+  }
+ },
+ {
+  "case": "B",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14956344578666383,
+   "a, y": 0.14891663946349556,
+   "b, y": 0.1498590558824303
+  }
+ },
+ {
+  "case": "B",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1577925139356627,
+   "a, y": 0.15909708264102904,
+   "b, y": 0.15718923327821463
+  }
+ },
+ {
+  "case": "B",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1577925139356627,
+   "a, y": 0.15909708264102904,
+   "b, y": 0.15718923327821463
+  }
+ },
+ {
+  "case": "C",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15716943668847502,
+   "a, y": 0.15806891031458445,
+   "b, y": 0.0005094471952145301
+  }
+ },
+ {
+  "case": "C",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15716943668847502,
+   "a, y": 0.15806891031458445,
+   "b, y": 0.0005094471952145301
+  }
+ },
+ {
+  "case": "C",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14922729666462178,
+   "a, y": 0.14891685818975944,
+   "b, y": 0.0005029468613408773
+  }
+ },
+ {
+  "case": "C",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14922729666462178,
+   "a, y": 0.14891685818975944,
+   "b, y": 0.0005029468613408773
+  }
+ },
+ {
+  "case": "C",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15674999570167109,
+   "a, y": 0.15909741029228464,
+   "b, y": 0.0006006425792612595
+  }
+ },
+ {
+  "case": "C",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.15674999570167109,
+   "a, y": 0.15909741029228464,
+   "b, y": 0.0006006425792612595
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.13095858356615053,
+   "a, y": 0.05181203766058637,
+   "b, y": 0.050516969664954094
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.13095858356615053,
+   "a, y": 0.05181203766058637,
+   "b, y": 0.050516969664954094
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + (b - c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.12405261445291223,
+   "a, y": 0.04932567418145153,
+   "b, y": 0.04816684571066339
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + (b - c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.12405261445291223,
+   "a, y": 0.04932567418145153,
+   "b, y": 0.04816684571066339
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + (b - c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.13306356752184034,
+   "a, y": 0.05112385822338866,
+   "b, y": 0.04818322376872364
+  }
+ },
+ {
+  "case": "(a+b)c, sum first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a + (b - c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.13306356752184034,
+   "a, y": 0.05112385822338866,
+   "b, y": 0.04818322376872364
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 0.0005212437367851786,
+   "a, y": 0.0011955039649203766,
+   "b, y": 0.0011485692973499592
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 0.0005212437367851786,
+   "a, y": 0.0011955039649203766,
+   "b, y": 0.0011485692973499592
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.430288104996173e-05,
+   "a, y": 0.0008462148045399611,
+   "b, y": 0.0006204160480105329
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.430288104996173e-05,
+   "a, y": 0.0008462148045399611,
+   "b, y": 0.0006204160480105329
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.511693496523161e-05,
+   "a, y": 0.0008190978078626247,
+   "b, y": 0.0006224208601025187
+  }
+ },
+ {
+  "case": "(a+b)c, products first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.511693496523161e-05,
+   "a, y": 0.0008190978078626247,
+   "b, y": 0.0006224208601025187
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10546229843032183,
+   "a, y": 0.10716520822921537,
+   "b, y": 0.10631550508113534
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10546229843032183,
+   "a, y": 0.10716520822921537,
+   "b, y": 0.10631550508113534
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09877288563434332,
+   "a, y": 0.09985845124495032,
+   "b, y": 0.09915831446025619
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09877288563434332,
+   "a, y": 0.09985845124495032,
+   "b, y": 0.09915831446025619
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10232762436980063,
+   "a, y": 0.10231222656528526,
+   "b, y": 0.10249859734753643
+  }
+ },
+ {
+  "case": "abc, ab first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10232762436980063,
+   "a, y": 0.10231222656528526,
+   "b, y": 0.10249859734753643
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a + (b * c))",
+   "(a - (b * c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10543746836398331,
+   "a, y": 0.0010030479246340524,
+   "b, y": 0.10631660863904256
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a + (b * c))",
+   "(a - (b * c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10543746836398331,
+   "a, y": 0.0010030479246340524,
+   "b, y": 0.10631660863904256
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a + (b * c))",
+   "(a - (b * c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09828274720073582,
+   "a, y": 0.00043480877481694163,
+   "b, y": 0.09915971089904371
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a + (b * c))",
+   "(a - (b * c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09828274720073582,
+   "a, y": 0.00043480877481694163,
+   "b, y": 0.09915971089904371
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10273041963534281,
+   "a, y": 0.0015592504962461465,
+   "b, y": 0.10249758202375032
+  }
+ },
+ {
+  "case": "abc, bc first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10273041963534281,
+   "a, y": 0.0015592504962461465,
+   "b, y": 0.10249758202375032
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 0,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.5795342122944517e-05,
+   "a, y": 0.0005976167333807542,
+   "b, y": 0.0005889074187241088
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 0,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.5795342122944517e-05,
+   "a, y": 0.0005976167333807542,
+   "b, y": 0.0005889074187241088
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 1,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.529949881720621e-05,
+   "a, y": 0.000540158728511972,
+   "b, y": 0.0005771572488559522
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 1,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.529949881720621e-05,
+   "a, y": 0.000540158728511972,
+   "b, y": 0.0005771572488559522
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 2,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.9502554853622318e-05,
+   "a, y": 0.0005889831285013577,
+   "b, y": 0.0005682487556220665
+  }
+ },
+ {
+  "case": "aa-bb, squares",
+  "seed": 2,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.9502554853622318e-05,
+   "a, y": 0.0005889831285013577,
+   "b, y": 0.0005682487556220665
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 0,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.20898138936548905,
+   "a, y": 0.21722494412430088,
+   "b, y": 0.21232674604906285
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 0,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.20898138936548905,
+   "a, y": 0.21722494412430088,
+   "b, y": 0.21232674604906285
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 1,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.20067327773444604,
+   "a, y": 0.20636995152696289,
+   "b, y": 0.2042126684645845
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 1,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.20067327773444604,
+   "a, y": 0.20636995152696289,
+   "b, y": 0.2042126684645845
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 2,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.2037822997442211,
+   "a, y": 0.21243153143040303,
+   "b, y": 0.21173466483976613
+  }
+ },
+ {
+  "case": "trap: a+b, a-b",
+  "seed": 2,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.2037822997442211,
+   "a, y": 0.21243153143040303,
+   "b, y": 0.21173466483976613
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 0,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.165518086951246,
+   "a, y": 0.1580697700230616,
+   "b, y": 0.15761448294245906
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 0,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.165518086951246,
+   "a, y": 0.1580697700230616,
+   "b, y": 0.15761448294245906
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 1,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.15682036227008983,
+   "a, y": 0.14891657600885633,
+   "b, y": 0.1498535233982178
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 1,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.15682036227008983,
+   "a, y": 0.14891657600885633,
+   "b, y": 0.1498535233982178
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 2,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.165089573040096,
+   "a, y": 0.1590975155970342,
+   "b, y": 0.1571852257465426
+  }
+ },
+ {
+  "case": "trap: a, b, sign",
+  "seed": 2,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.165089573040096,
+   "a, y": 0.1590975155970342,
+   "b, y": 0.1571852257465426
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19633178188641612,
+   "a, y": 0.07151957123325005,
+   "b, y": 0.07255973096930456
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19633178188641612,
+   "a, y": 0.07151957123325005,
+   "b, y": 0.07255973096930456
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1853739413624203,
+   "a, y": 0.07194849811550119,
+   "b, y": 0.07138587226952532
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1853739413624203,
+   "a, y": 0.07194849811550119,
+   "b, y": 0.07138587226952532
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19081044384585377,
+   "a, y": 0.07534937988150951,
+   "b, y": 0.06858452599616441
+  }
+ },
+ {
+  "case": "(a-b)s, difference first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19081044384585377,
+   "a, y": 0.07534937988150951,
+   "b, y": 0.06858452599616441
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(a))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01810431480534533,
+   "a, y": 0.0003719163265979341,
+   "b, y": 0.0003194322548939736
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(a))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01810431480534533,
+   "a, y": 0.0003719163265979341,
+   "b, y": 0.0003194322548939736
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(a))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01825183035703087,
+   "a, y": 0.0003502239948984661,
+   "b, y": 0.00029727224545008263
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "b",
+   "(a * sign(a))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01825183035703087,
+   "a, y": 0.0003502239948984661,
+   "b, y": 0.00029727224545008263
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "no least set",
+  "middle": null,
+  "right": false,
+  "theory": "right",
+  "agrees": false,
+  "error": {
+   "y": 0.01802419740330514,
+   "a, y": 0.0005566044443017387,
+   "b, y": 0.0004304067758015752
+  }
+ },
+ {
+  "case": "aab, aa first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "no least set",
+  "middle": null,
+  "right": false,
+  "theory": "right",
+  "agrees": false,
+  "error": {
+   "y": 0.01802419740330514,
+   "a, y": 0.0005566044443017387,
+   "b, y": 0.0004304067758015752
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.16290835027528522,
+   "a, y": 0.07789817436698361,
+   "b, y": 0.07587248243124878
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.16290835027528522,
+   "a, y": 0.07789817436698361,
+   "b, y": 0.07587248243124878
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14705972489793973,
+   "a, y": 0.07061917866803237,
+   "b, y": 0.07450272703093158
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14705972489793973,
+   "a, y": 0.07061917866803237,
+   "b, y": 0.07450272703093158
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14429999360195894,
+   "a, y": 0.07618547219130947,
+   "b, y": 0.0724040032928794
+  }
+ },
+ {
+  "case": "(a-c)(b+c)",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - c)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.14429999360195894,
+   "a, y": 0.07618547219130947,
+   "b, y": 0.0724040032928794
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.08531064226622169,
+   "a, y": 0.0846313765126595,
+   "b, y": 0.01588682543344947
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.08531064226622169,
+   "a, y": 0.0846313765126595,
+   "b, y": 0.01588682543344947
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.07542822679925028,
+   "a, y": 0.07533229789988805,
+   "b, y": 0.015872111216032422
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.07542822679925028,
+   "a, y": 0.07533229789988805,
+   "b, y": 0.015872111216032422
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.07932083756245466,
+   "a, y": 0.07957606519820633,
+   "b, y": 0.015717518647508845
+  }
+ },
+ {
+  "case": "ab(b+c), ab first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a * b)",
+   "(b + c)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.07932083756245466,
+   "a, y": 0.07957606519820633,
+   "b, y": 0.015717518647508845
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014303501404553972,
+   "a, y": 0.0002962965132252069,
+   "b, y": 0.015888531997373872
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014303501404553972,
+   "a, y": 0.0002962965132252069,
+   "b, y": 0.015888531997373872
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014746058829223118,
+   "a, y": 0.0002936374137889566,
+   "b, y": 0.0158750658778551
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014746058829223118,
+   "a, y": 0.0002936374137889566,
+   "b, y": 0.0158750658778551
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014605134570240466,
+   "a, y": 0.00034153239533458963,
+   "b, y": 0.015713029512344198
+  }
+ },
+ {
+  "case": "ab(b+c), b(b+c) first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (b + c))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.014605134570240466,
+   "a, y": 0.00034153239533458963,
+   "b, y": 0.015713029512344198
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.023391554984572828,
+   "a, y": 0.022602704568350385,
+   "b, y": 0.021378572066349435
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.023391554984572828,
+   "a, y": 0.022602704568350385,
+   "b, y": 0.021378572066349435
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.02343803313734516,
+   "a, y": 0.02154014493993963,
+   "b, y": 0.021136066975825634
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.02343803313734516,
+   "a, y": 0.02154014493993963,
+   "b, y": 0.021136066975825634
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.023152190051660325,
+   "a, y": 0.02172454640262098,
+   "b, y": 0.02164449175669061
+  }
+ },
+ {
+  "case": "ab(a-b), ab first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a - b)",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.023152190051660325,
+   "a, y": 0.02172454640262098,
+   "b, y": 0.02164449175669061
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01893430641583897,
+   "a, y": 0.00028098672550547254,
+   "b, y": 0.021380736113537073
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01893430641583897,
+   "a, y": 0.00028098672550547254,
+   "b, y": 0.021380736113537073
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01912215878622644,
+   "a, y": 0.00023992047570218762,
+   "b, y": 0.02113215663418983
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01912215878622644,
+   "a, y": 0.00023992047570218762,
+   "b, y": 0.02113215663418983
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01911322799295811,
+   "a, y": 0.00048368628068124175,
+   "b, y": 0.02164840544294803
+  }
+ },
+ {
+  "case": "ab(a-b), b(a-b) first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "a",
+   "(b * (a - b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.01911322799295811,
+   "a, y": 0.00048368628068124175,
+   "b, y": 0.02164840544294803
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 0,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 2.804060122149052e-05,
+   "a, y": 0.0007344765213159942,
+   "b, y": 0.0007409898304351659
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 0,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 2.804060122149052e-05,
+   "a, y": 0.0007344765213159942,
+   "b, y": 0.0007409898304351659
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 1,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.7413611994089406e-05,
+   "a, y": 0.0006837408121845765,
+   "b, y": 0.0006726588628243714
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 1,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 1.7413611994089406e-05,
+   "a, y": 0.0006837408121845765,
+   "b, y": 0.0006726588628243714
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 2,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 7.815839217372125e-05,
+   "a, y": 0.0007433834143365335,
+   "b, y": 0.0007789255406931606
+  }
+ },
+ {
+  "case": "sum: (a-b)s, products first",
+  "seed": 2,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 7.815839217372125e-05,
+   "a, y": 0.0007433834143365335,
+   "b, y": 0.0007789255406931606
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 0,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 0.00033194325083689527,
+   "a, y": 0.001095728677888606,
+   "b, y": 0.0010699520067938284
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 0,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 0.00033194325083689527,
+   "a, y": 0.001095728677888606,
+   "b, y": 0.0010699520067938284
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 1,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 7.486087586390121e-05,
+   "a, y": 0.0008479568541673603,
+   "b, y": 0.0007437791495975518
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 1,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 7.486087586390121e-05,
+   "a, y": 0.0008479568541673603,
+   "b, y": 0.0007437791495975518
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 2,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 2.2763600629891782e-05,
+   "a, y": 0.0006726367358278191,
+   "b, y": 0.0007181179869741901
+  }
+ },
+ {
+  "case": "sum: ab+c",
+  "seed": 2,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 2.2763600629891782e-05,
+   "a, y": 0.0006726367358278191,
+   "b, y": 0.0007181179869741901
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19633178188641612,
+   "a, y": 0.07151957123325005,
+   "b, y": 0.07255973096930456
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19633178188641612,
+   "a, y": 0.07151957123325005,
+   "b, y": 0.07255973096930456
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1853739413624203,
+   "a, y": 0.07194849811550119,
+   "b, y": 0.07138587226952532
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.1853739413624203,
+   "a, y": 0.07194849811550119,
+   "b, y": 0.07138587226952532
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19081044384585377,
+   "a, y": 0.07534937988150951,
+   "b, y": 0.0685845259961644
+  }
+ },
+ {
+  "case": "trap: (a-b)s",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "sign(c)",
+   "(a - b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.19081044384585377,
+   "a, y": 0.07534937988150951,
+   "b, y": 0.0685845259961644
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a * (b + c))",
+   "(b + sign(c))"
+  ],
+  "right": false,
+  "theory": "no set",
+  "agrees": false,
+  "error": {
+   "y": 0.08515674613489478,
+   "a, y": 0.0846401235768497,
+   "b, y": 0.015884617223657593
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a * (b + c))",
+   "(b + sign(c))"
+  ],
+  "right": false,
+  "theory": "no set",
+  "agrees": false,
+  "error": {
+   "y": 0.08515674613489478,
+   "a, y": 0.0846401235768497,
+   "b, y": 0.015884617223657593
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 1,
+  "own": 0.0,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.07536528639188488,
+   "a, y": 0.07533179805218403,
+   "b, y": 0.01587369862143331
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 1,
+  "own": 0.001,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.07536528639188488,
+   "a, y": 0.07533179805218403,
+   "b, y": 0.01587369862143331
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 2,
+  "own": 0.0,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.07921127494096136,
+   "a, y": 0.07957702989424607,
+   "b, y": 0.01571354376336523
+  }
+ },
+ {
+  "case": "trap: ab(b+c)",
+  "seed": 2,
+  "own": 0.001,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.07921127494096136,
+   "a, y": 0.07957702989424607,
+   "b, y": 0.01571354376336523
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 0,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.4700300117099414e-05,
+   "a, y": 0.00044364078461165394,
+   "b, y": 0.00043354676050355714
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 0,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.4700300117098005e-05,
+   "a, y": 0.00044364078461165367,
+   "b, y": 0.00043354676050355655
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 1,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.571242113670656e-05,
+   "a, y": 0.00041659626908734093,
+   "b, y": 0.0004394174882408327
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 1,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 4.571242113670656e-05,
+   "a, y": 0.00041659626908734093,
+   "b, y": 0.0004394174882408327
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 2,
+  "own": 0.0,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 5.388698310299349e-05,
+   "a, y": 0.0004456489224622108,
+   "b, y": 0.00045461305862592446
+  }
+ },
+ {
+  "case": "new: a, b; exp(a+b)",
+  "seed": 2,
+  "own": 0.001,
+  "why": "finished",
+  "middle": null,
+  "right": false,
+  "theory": "finished",
+  "agrees": true,
+  "error": {
+   "y": 5.388698310299349e-05,
+   "a, y": 0.0004456489224622108,
+   "b, y": 0.00045461305862592446
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.243929301553438,
+   "a, y": 0.0456769526107661,
+   "b, y": 0.04664307468530187
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.243929301553438,
+   "a, y": 0.0456769526107661,
+   "b, y": 0.04664307468530187
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.24300186161663187,
+   "a, y": 0.04393080188883149,
+   "b, y": 0.045743084506198864
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.24300186161663187,
+   "a, y": 0.04393080188883149,
+   "b, y": 0.045743084506198864
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.2480497160988028,
+   "a, y": 0.044105155413898894,
+   "b, y": 0.04181262253644002
+  }
+ },
+ {
+  "case": "new: a, b; (a+b)^2",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(a + b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.2480497160988028,
+   "a, y": 0.044105155413898894,
+   "b, y": 0.04181262253644002
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 0,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.04541976961266339,
+   "a, y": 0.000589714797267955,
+   "b, y": 0.0005755908615642192
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 0,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.04541976961266339,
+   "a, y": 0.000589714797267955,
+   "b, y": 0.0005755908615642192
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 1,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.044762516826740005,
+   "a, y": 0.0005663865760640431,
+   "b, y": 0.0005797022452651621
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 1,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.044762516826740005,
+   "a, y": 0.0005663865760640431,
+   "b, y": 0.0005797022452651621
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 2,
+  "own": 0.0,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.045644633912259584,
+   "a, y": 0.000559288930153488,
+   "b, y": 0.0005756054227825653
+  }
+ },
+ {
+  "case": "new: exp a, exp b; a+b",
+  "seed": 2,
+  "own": 0.001,
+  "why": "nothing joined",
+  "middle": null,
+  "right": false,
+  "theory": "nothing joined",
+  "agrees": true,
+  "error": {
+   "y": 0.045644633912259584,
+   "a, y": 0.000559288930153488,
+   "b, y": 0.0005756054227825653
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 0,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10546229843032183,
+   "a, y": 0.10716520822921537,
+   "b, y": 0.10631550508113534
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 0,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "c",
+   "(a * b)"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10546229843032183,
+   "a, y": 0.10716520822921537,
+   "b, y": 0.10631550508113534
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 1,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09877288563434332,
+   "a, y": 0.09985845124495032,
+   "b, y": 0.09915831446025619
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 1,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.09877288563434332,
+   "a, y": 0.09985845124495032,
+   "b, y": 0.09915831446025619
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 2,
+  "own": 0.0,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10232762436980063,
+   "a, y": 0.10231222656528526,
+   "b, y": 0.10249859734753643
+  }
+ },
+ {
+  "case": "new: ab, c, a; abc",
+  "seed": 2,
+  "own": 0.001,
+  "why": "found",
+  "middle": [
+   "(c + (a * b))",
+   "(c - (a * b))"
+  ],
+  "right": true,
+  "theory": "right",
+  "agrees": true,
+  "error": {
+   "y": 0.10232762436980063,
+   "a, y": 0.10231222656528526,
+   "b, y": 0.10249859734753643
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 0,
+  "own": 0.0,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.05121256215486856,
+   "a, y": 0.0011109918929596062,
+   "b, y": 0.0010884284608061435
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 0,
+  "own": 0.001,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.05121256215486856,
+   "a, y": 0.0011109918929596062,
+   "b, y": 0.0010884284608061435
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 1,
+  "own": 0.0,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.04947249455563179,
+   "a, y": 0.0008641865406885776,
+   "b, y": 0.00076618446284897
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 1,
+  "own": 0.001,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.04947249455563179,
+   "a, y": 0.0008641865406885776,
+   "b, y": 0.00076618446284897
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 2,
+  "own": 0.0,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.04693931563670186,
+   "a, y": 0.0006956260658907516,
+   "b, y": 0.0007497232087732361
+  }
+ },
+ {
+  "case": "new: a, b, c; ab+c",
+  "seed": 2,
+  "own": 0.001,
+  "why": "no set",
+  "middle": null,
+  "right": false,
+  "theory": "no set",
+  "agrees": true,
+  "error": {
+   "y": 0.04693931563670186,
+   "a, y": 0.0006956260658907516,
+   "b, y": 0.0007497232087732361
+  }
+ }
+]
