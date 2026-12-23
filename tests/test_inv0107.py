@@ -143,3 +143,65 @@ def test_the_networks_of_h1_compute_their_function_and_hold_their_mechanism(arm,
     error, bound = H.analyse(net, f1, f0)
     assert f1 != f0 and truth == "ABC"[i % 3] and error < 0.04      # a * b is interpolated: 1/64
     assert arm == "rotated" or bound[truth] < 0.04
+
+
+# ---------------------------------------------------------------- H4: order of the computation
+
+import order  # noqa: E402
+
+
+def test_moves_keep_the_output_and_each_order_computes_it():
+    rng = np.random.default_rng(0)
+    for m in order.MOVES:
+        p, q = order.pairs(rng, m, 500)
+        assert abs(order.target(p) - order.target(q)).max() < 1e-12 and abs(p - q).max(1).min() > 0
+    x = order.inputs(rng, 5000)
+    for t in "ABC":
+        net = order.plain(t, rng)
+        net = [(*q, np.eye(len(q[1]))) for q in net[:-1]] + net[-1:]
+        assert abs(order.forward(net, x)[2] - order.target(x)).max() < .02
+
+
+def test_gradients_of_every_layer():
+    net, _ = order.build("both", 1000)
+    x, e = order.inputs(np.random.default_rng(1), 40), 1e-6
+    for l, g in enumerate(order.gradients(net, x)):
+        h, v = order.forward(net, x)[0][l], np.random.default_rng(2).normal(size=g.shape[1])
+        tail = net[l + 1:]
+        out = lambda z: order.forward(tail, z)[2]
+        assert np.median(abs((out(h + e * v) - out(h - e * v)) / (2 * e) - g @ v)) < 1e-4
+
+
+@pytest.mark.parametrize("kind", ("step", "gradient"))
+def test_the_fingerprint_ignores_coordinates_and_exact_pairs(kind):
+    rng = np.random.default_rng(3)
+    net = order.plain("A", rng)
+    full = lambda n: [(W, b, np.eye(len(b))) for W, b in n[:-1]] + [n[-1]]
+    base, more = order.fingerprint(full(net), kind), order.fingerprint(full(order.with_pairs(net, 64, rng)), kind)
+    R = [rng.normal(size=(len(b), len(b))) for _, b in net[:-1]]
+    turned = [(W if l == 0 else np.linalg.inv(R[l - 1]) @ W, b, R[l]) for l, (W, b) in enumerate(net[:-1])] + [(np.linalg.inv(R[-1]) @ net[-1][0], net[-1][1])]
+    for other in (more, order.fingerprint(turned, kind)):
+        assert max(abs(p[m] - q[m]) for p, q in zip(base, other) for m in order.MOVES) < 1e-6
+
+
+def test_folded_units_do_not_change_the_output():
+    net = order.plain("B", np.random.default_rng(4))
+    full = lambda n: [(W, b, np.eye(len(b))) for W, b in n[:-1]] + [n[-1]]
+    x = order.inputs(np.random.default_rng(5), 2000)
+    assert abs(order.forward(full(net), x)[2] - order.forward(full(order.folded(net)), x)[2]).max() < 1e-9
+
+
+def test_in_the_last_layer_a_becomes_b_with_a_pair_and_a_change_of_coordinates():
+    """INVARIANCE.md, section 2, with numbers: H1 keeps A and refutes B before, and the opposite after, for the same output."""
+    x = shares.points(np.random.default_rng(12))
+    a, b, g = x[:, 0], x[:, 1], (x[:, 2] > 0) * 1.
+    f1, f0 = a + b, a - b
+    p, q, p2, q2 = g * f1, (1 - g) * f0, f0, g * (f1 - f0)
+    h = np.stack([p, q, p2, p2], 1)                                 # the parts of A, and the pair with weights 1 and -1
+    w = np.array([1., 1, 1, -1])
+    R = np.array([[1, 1, 0, -1], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 1, -1.]])
+    h2, w2 = h @ R.T, np.linalg.inv(R).T @ w
+    assert abs(np.linalg.det(R)) > .5 and np.allclose(h2 @ w2, h @ w) and np.allclose(w2, [1, 1, 0, 0]) and np.allclose(h2[:, 0], q2)
+    fit = lambda k, z: shares.fit(k, z, 0, 1)
+    start, end = h[:, :2] * w[:2], h2[:, :2] * w2[:2]
+    assert fit(start, p) < 1e-6 < .2 < fit(start, p2) and fit(end, p2) < 1e-6 < .2 < fit(end, p)

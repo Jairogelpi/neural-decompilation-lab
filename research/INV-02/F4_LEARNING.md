@@ -116,6 +116,7 @@ A refuted network has not learned, whatever the search says. Counting only those
 1. **The criterion of `DESIGN.md` §5 (search over 100,000 points and ascent) accepts networks that fail.** For k = 4 and 6 it was wrong in at least 15 of 37. The answer of the verifier must count too.
 2. **For k = 6 the limit is now certification.** 0 of the 24 trained networks were certified in 60 s, and the hand-built one almost never is. Without that, no method can solve k = 6, and Q2 needs it.
 3. **A hint for the central question, not a result.** With the weights, the verifier found failures that a search with questions only had missed. That search was modest and was not designed as a rival. A fair test needs a strong one with a budget fixed beforehand.
+   **The hint did not hold** against a stronger search: see the correction in section 9.
 
 **Next (section 8):** (a) add the verifier's counterexamples to the training points, a known idea (CARe, `DESIGN.md` §3); (b) measure how long certification takes for k = 4 and 6 with more than 60 s. Neither relaxes the error of 0.2.
 
@@ -158,4 +159,5 @@ At the end, one verification of the true program with **600 s** instead of 60. S
 **What else it shows**
 1. **More time does decide.** For k = 4, 15 of the 16 trained networks are certified or refuted within 600 s. A certificate costs 79 to 603 s in trained networks, and 3 s in hand-built ones with the same function.
 2. **The search with questions is blind here.** It found no error above 0.2 in any of the 32 trained networks. The verifier found one in **18**, up to 0.47 in `verifier` and 0.56 in `more`. This adds to the 15 of section 6. That search is still not a strong rival, so it is a reason to do the comparison and not its result.
+   **Corrected later the same day: it was that search, not questions in general.** A stronger one ([ACCESS.md](ACCESS.md)), also with questions only, found errors above 0.2 in 8 of 16 networks trained with recipe `more` and the same seeds, in at most 35 s each. In those runs the verifier found 5, with the same limit of 60 s.
 3. **Why the counterexamples did not help for k = 6.** In 4 of the 6 refuted networks the rounds, of 20 s each, found one counterexample or none; in 3 of them the final one took more than 80 s. Longer rounds are the first thing to try. This is an explanation after the fact, not tested.

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
+import access  # noqa: E402
 import controls as C  # noqa: E402
 import f4 as F  # noqa: E402
 import f4_learning as L  # noqa: E402
@@ -153,3 +154,31 @@ def test_moving_points_to_the_edges_keeps_their_side_and_the_domain():
 def test_training_with_counterexamples_of_the_verifier_runs():
     r = L.certify(("verifier", 2, 1000), steps=300, rounds=2, extra=100, short=1.0, long=1.0)
     assert [q["status"] for q in r["rounds"]] == ["counterexample"] * 2 and r["true_program"]["status"] == "counterexample"
+
+
+def test_gradient_from_the_weights_is_the_one_estimated_with_questions():
+    rng = np.random.default_rng(3)
+    net = [(rng.normal(size=(a, b)), rng.normal(size=b)) for a, b in ((4, 9), (9, 7), (7, 1))]
+    x, e = rng.uniform(-1, 1, (50, 4)), 1e-6
+    g = np.stack([(V.output(net, x + e * v) - V.output(net, x - e * v)) / (2 * e) for v in np.eye(4)], 1)
+    assert np.median(abs(access.slope(net, lambda z: 0, x) - g).max(1)) < 1e-6
+
+
+@pytest.mark.parametrize("method", access.METHODS + ("uniform",))
+def test_every_level_of_access_finds_an_easy_branch_and_reports_a_checked_point(method):
+    prog, domain, keys = F.task(2, 1000)
+    net, cube = L.built(prog, keys, 32, np.random.default_rng(0)), [(-np.ones(10), np.ones(10))]
+    r = access.refute(method, net, prog[3], cube, 1.0, 10.0, 0)
+    assert r["found"] and V.exact_error(net, prog[3], r["x"]) > 1
+    assert not access.refute(method, net, prog, domain, 0.2, 1.0, 0)["found"]
+
+
+@pytest.mark.parametrize("k", (2, 8))
+def test_the_hidden_window_is_exact_outside_and_its_samples_are_on_the_right_side(k):
+    prog, keys, c = access.window(k, 5)
+    net, rng = access.window_built(prog, keys, c, np.random.default_rng(0)), np.random.default_rng(1)
+    x = access.window_batch(keys, c)(None, 0, 30000, rng)
+    far = abs(x[:, keys] - c)
+    assert (far[:10000] <= access.NEAR + 1e-9).all() and (far[10000:20000] >= access.FAR - 1e-9).any(1).all()
+    assert ((far <= access.NEAR + 1e-9).all(1) | (far >= access.FAR - 1e-9).any(1)).all()
+    assert abs(access.V.output(net, x) - access.S.value(prog, x)).max() < 1 / 16 + 1e-6
