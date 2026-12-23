@@ -297,3 +297,15 @@ def test_only_the_true_program_can_replace_the_first_layers():
         s = K.swap(order_limits.O.build("base", {"A": 0, "B": 1, "C": 2}[truth])[0], n=100)
         best = min(s[:-1], key=lambda r: r[truth])                # in the last layer only y is read, and every program can replace it
         assert best[truth] < .05 and all(best[p] > .1 for p in "ABCy" if p != truth), (truth, s)
+
+
+def test_each_pair_sees_a_program_that_is_followed_only_in_part():
+    import order_why as Y
+    rng = np.random.default_rng(0)
+    net, z = order.build("base", 1)[0], order.inputs(rng, 100)                       # B
+    x, x2 = order.pairs(rng, "flip_ab", 200)
+    y, y2 = order.pairs(rng, "flip_a", 200)
+    d, e = Y.each_pair(net, 0, x, x2, z), Y.each_pair(net, 0, y, y2, z)
+    assert d.max() < .1 < np.median(e)
+    mixed = Y.each_pair(net, 0, np.vstack([x[:120], y[:80]]), np.vstack([x2[:120], y2[:80]]), z)
+    assert np.median(mixed) < .1 and (mixed > .1).mean() > .2                      # the median hides the 40 %

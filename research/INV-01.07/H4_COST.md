@@ -1,8 +1,10 @@
 # INV-01.07 · H4: is the order really used, and does the cheapest order win?
 
-**Status:** 2026-12-23. **Development**, except section 5: an evaluation written now and **not run**. Follows [H4_WHEN](H4_WHEN.md).
+**Status:** 2026-12-23. **Development**, except section 5, an evaluation written before running it (commit `17e2f58`), and section 6, its result: **not met**. Section 7 is the diagnosis. Follows [H4_WHEN](H4_WHEN.md).
 
 **In short.** The first layers can be replaced by the program, in the 4 networks with an order, and in only 1 of the 19 without one. H4c (the cheapest order wins) failed its first test.
+
+**In the evaluation the replacement works in 16 of 29 networks, not in the 80 % required.** The cause is known: most of the others follow the program for one sign of c only, and H4 did not see it because it uses a median.
 
 ## 1. What "used" can mean when we cut the network at one layer
 
@@ -75,7 +77,7 @@ H4c predicts: b and c joined first, in the first case and more than in the secon
 - **Known work:** Jacot ([2209.15055](https://arxiv.org/abs/2209.15055), [2305.19008](https://arxiv.org/abs/2305.19008)) defines the rank of a function by the narrowest middle step through which it can pass, and studies the balance between few dimensions and regularity. The basis of H4c is not new. We read only the abstracts; a full search is pending.
 - **We do not go on with narrow layers for their own sake.** The question of the project is to extract from networks already trained. What this line gives it is a set of networks from zero with an order that nobody put there, to test the extraction.
 
-## 5. Evaluation of the replacement, written now and not run
+## 5. Evaluation of the replacement, written before running it
 
 **Networks:** the 120 narrow ones of [H4_WHEN](H4_WHEN.md), section 5, trained again with the same seeds. Which ones have an order is already known (29); the replacement has not been measured in them.
 
@@ -86,3 +88,43 @@ H4c predicts: b and c joined first, in the first case and more than in the secon
 | The rule holds in at least 80 % of the networks with an order | The order found is a program that can replace the first layers | The four changes of H4 accept networks that the program does not describe: H4 needs a stricter first condition |
 
 **Prediction:** 80 to 95 %. The limits were chosen after seeing the 4 networks of section 2, where all of them pass.
+
+## 6. Result: not met
+
+| Networks | With an order | The program can replace the first layers |
+|---|---|---|
+| Narrow, 2 units | 18 | 11 |
+| Narrow, 3 units | 11 | 5 |
+| **Total** | **29** | **16 (55 %)**, and 80 % was required |
+
+- **The criterion and the prediction (80 to 95 %) failed.** The 4 development networks gave a wrong idea.
+- As section 5 says, H4 needs a stricter first condition. The limits stay as they were.
+- 6 of the 68 networks without an order pass the replacement in some layer.
+- Training again with the same seed does not give exactly the same network: one of the 120 crossed the error limit (0.008 and 0.013). The 29 are the same ones.
+
+## 7. Why (diagnosis, after seeing the result)
+
+**The errors are not gradual:** 0.001 in some networks, 0.2 in others, and H4 gives about 0.02 to both. So we looked at each pair of inputs and not at the median.
+
+| Kind | Networks | Replacement works in |
+|---|---|---|
+| **The program holds everywhere:** at most 5 % of the pairs fail | 10 (9 B, 1 C), all with 2 units | 10 |
+| **It holds for one sign of c only:** no pair fails for one sign, 68 to 100 % fail for the other (worst change) | 15, all B | 5 |
+| Other: one more almost like the previous ones (6 % and 94 %), and 3 mixed ones (A, C, C) | 4 | 1 |
+
+**In the 15 networks of the second kind, on the good side of c, the replacement error is at most 0.003.** So the program is exact there, and false on the other side.
+
+**Where H4 was wrong.** Its measure is the median over pairs. A program followed in a little more than half of the cases gets a perfect mark. This is a defect of the method, not a limit of the problem.
+
+**Not the cause:** H4 only tries |a| and |b| from 0.3 up. The failures are as common below as above.
+
+**What it changes in earlier results**
+- "29 of 98 find an order" (H4_WHEN) is what the registered rule says, and it stays. But in only **10 of 98** the order holds for all inputs. Against 0 of 60, p = 0.007, with a count made after seeing the data.
+- "No order" is also in doubt. A network with a different program for each sign may get no order from the median. This includes the wide ones. **Not checked.**
+- The 12 joined networks of section 2 are not affected. The other networks where H4 kept a program have not been looked at again pair by pair.
+
+**Hypothesis H4d: a network can have one program for each region of the inputs, and not one for all.** To extract it, regions and programs must be found together.
+- *Known:* a ReLU network is made of linear pieces, and programs with branches are nothing new. Not searched whether this has been done for extraction.
+- *What supports it:* the 15 networks, with one side exact.
+- *What would refute it:* with new networks, that the pairs that fail do not form simple regions, or that the wide networks still show nothing when each sign is looked at alone.
+- *Smallest experiment:* the same measure, without a median and for each region; then find the regions without telling them that it is the sign of c.

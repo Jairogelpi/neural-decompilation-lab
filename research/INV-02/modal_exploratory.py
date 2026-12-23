@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why
 """
 import importlib
 import json
@@ -115,10 +115,13 @@ def main(what: str):
         rows = run([("order_cost", "run", j) for j in (order_cost.JOBS if what == "h4_cost" else order_cost.EVALUATION)])
         write(old / "results" / f"{what}.json", rows)
         print(order_cost.reading(rows))
+    elif what == "h4_why":
+        import order_why
+        write(old / "results" / "h4_why.json", run([("order_why", "run", j) for j in order_why.jobs()]))
     elif what == "access":
         write(HERE / "results" / "access.json", run([("access", "run_window", ("trained", k, s, 60.0)) for k in (6, 8) for s in range(2000, 2030)]))
     elif what in ("h4_dev", "h4"):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost or h4_swap")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap or h4_why")

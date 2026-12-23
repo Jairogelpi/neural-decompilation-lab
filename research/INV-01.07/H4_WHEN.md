@@ -83,4 +83,6 @@ An order is **found** if a layer before the last hidden one has d ≤ 0.125 for 
 - **22 narrow networks did not count**, because of their error: 19 of those with 2 units.
 - **The old condition of use** (≤ 0.3) holds in only 1 of the 29. What it means, and a better test, in [H4_COST](H4_COST.md).
 
+**Added later:** in only 10 of the 29 the order holds for all inputs. In at least 15 it holds for one sign of c only, and the median hid it ([H4_COST](H4_COST.md), section 7).
+
 **This does not show H4c.** Its first test, also in [H4_COST](H4_COST.md), failed.
