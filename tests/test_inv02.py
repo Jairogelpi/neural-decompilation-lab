@@ -1,0 +1,59 @@
+"""INV-02: soundness of the verifier on random networks and its three answers. No case of the fixed controls is used (indices from 1000)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))
+import controls as C  # noqa: E402
+import verifier as V  # noqa: E402
+
+A, B, G = ("x", 0), ("x", 1), ("x", 2)
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_bound_is_never_below_the_error_of_sampled_points(seed):
+    rng = np.random.default_rng([seed, 1002])
+    net = [(rng.normal(size=(a, b)), rng.normal(size=b)) for a, b in ((3, 8), (8, 6), (6, 1))]
+    expr = ("-", ("*", ("+", A, float(rng.normal())), ("*", B, G)), ("*", 2.5, A))
+    lo = rng.uniform(-1, .5, (20, 3))
+    hi = lo + rng.uniform(.01, .8, (20, 3))
+    side = rng.choice([-1, 0, 1], (20, 14), p=[.1, .8, .1]).astype(np.int8)
+    known = np.tile(np.array([[-np.inf], [np.inf]]), (20, 1, 14))
+    ub = np.minimum(*(V.bounds(net, expr, lo, hi, side, known, inner)[0] for inner, _ in V.PLAN))
+    seen = 0
+    for i in range(20):
+        x = rng.uniform(lo[i], hi[i], (4000, 3))
+        z1 = x @ net[0][0] + net[0][1]
+        z = np.hstack([z1, np.maximum(z1, 0) @ net[1][0] + net[1][1]])
+        x = x[(z * side[i] >= 0).all(1)]            # only the part of the box where the fixed units are on their side
+        if len(x):
+            seen += 1
+            assert abs(V.output(net, x) - V.values(expr, x)).max() <= ub[i]
+    assert seen
+
+
+@pytest.mark.parametrize("family, i", [("V1", 1000), ("V1", 1001), ("V3", 1000), ("V3", 1001), ("V4", 1000), ("V4", 1002)])
+def test_known_answers(family, i):
+    r = C.solve((family, i))
+    assert r["status"] == r["right"] and r["sound"]
+
+
+def test_no_budget_gives_undetermined_and_never_a_verdict():
+    net, prog, dom, truth, eps = C.case("V3", 1001)
+    r = V.verify(net, prog, dom, eps, seconds=0)
+    assert r["status"] == "undetermined" and r["bound"] >= truth
+
+
+def test_program_with_two_conditions_is_split_into_the_right_boxes():
+    prog = ("if", [(0, ">", 0.0), (1, "<=", .5)], 1.0, 2.0)
+    parts = V.cells(prog, -np.ones(2), np.ones(2))
+    assert sorted(np.prod(b - a) * e for a, b, e in parts) == [.5 * 2, 1.5, 2 * 2]
+
+
+def test_largest_error_at_the_edge_of_an_if_is_found_at_once():
+    net = [(np.eye(1), np.zeros(1)), (np.zeros((1, 1)), np.zeros(1))]             # N = 0; the program is 1 - x for x > 0, largest at the open edge
+    prog = ("if", [(0, "<=", 0.0)], ("*", 0.1, ("x", 0)), ("-", 1.0, ("x", 0)))
+    r = V.verify(net, prog, [(-np.ones(1), np.ones(1))], 0.99)
+    assert r["status"] == "counterexample" and r["boxes"] < 10

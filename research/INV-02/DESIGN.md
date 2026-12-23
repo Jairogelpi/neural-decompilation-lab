@@ -1,6 +1,6 @@
 # INV-02 · Certified functional decompilation: do the weights help to *find* the program? — draft
 
-**Status:** 2026-12-22, draft for review. The concept was approved in review; running experiments was not. Nothing is implemented. Revised the same day after the reading (§3): F3, F4 and Q2 changed before any run. The number INV-02 is a proposal: the question is no longer the one of INV-01.
+**Status:** 2026-12-22, draft for review. The concept was approved in review; running experiments was not. Revised twice the same day: after the reading (§3), and after the review of that version (three answers of the verifier, scale of Q2, unsolved networks, check that the rare branch is learned). The verifier (step 2) was approved, and its controls ran on 2026-12-23: failed on a saturated laptop, passed on dedicated cores (§6). **The evaluation is not approved.** The number INV-02 is a proposal: the question is no longer the one of INV-01.
 
 ## 1. Question
 
@@ -73,7 +73,15 @@ All share the language, the limit of size, ε, the budget and, if they use one, 
 
 **Language:** at most two `if`s; each condition is a conjunction of up to six thresholds on single inputs; `+ − ×`, constants; at most 12 arithmetic operations. Size counts operations, constants and thresholds.
 
-**Verifier: our own, checked against an existing one.** Branch and bound on boxes, with sound linear bounds of N and P. It returns a certified error or a counterexample. It must account for rounding, or the result will be called "numerical" and not "certified".
+**Verifier: our own, checked against an existing one.** Branch and bound on boxes, with sound linear bounds of N and P. It gives one of **three** answers, never mixed:
+
+| Answer | Meaning |
+|---|---|
+| **Certified** | The error is ≤ ε at every point of D. The bound is reported |
+| **Counterexample** | A point of D where the error is > ε, checked in exact arithmetic |
+| **Undetermined** | The budget ran out. It says nothing about the program: it is neither a rejection nor a certificate, and it is counted apart |
+
+It must account for rounding, or the result will be called "numerical" and not "certified".
 - *Why our own:* the networks are small, the difference N − P mixes ReLU with products, and D and E must call it thousands of times.
 - *Existing ones, for cross-checking:* [α,β-CROWN with GenBaB](https://arxiv.org/abs/2405.21063) handles products; [Mosaic](https://arxiv.org/abs/2402.10998) states completeness for polynomial properties on piecewise-linear networks. We have installed neither.
 - *Main risk:* with 10 inputs the boxes may multiply too much. If so, step 2 stops the project before any comparison.
@@ -100,14 +108,47 @@ What is hard for questions is a **conjunction**: with k thresholds that each lea
 | **F4** | 10 inputs, one branch behind a conjunction of k = 2, 4 or 6 thresholds | Rare behaviour: the only place where I see room for E |
 | **F5** | Trained on functions with no short program (sums of random waves), and untrained | **Must abstain** |
 
-In F4 the training data must contain the rare branch more often than chance, or the network will not learn it. Networks that do not learn it are counted and reported, not replaced silently.
+In F4 the training data must contain the rare branch more often than chance, or the network will not learn it. 
+
+**Has the network learned the rare branch?** A low mean error does not show it: with k = 6 a network can ignore the branch and keep an almost perfect mean. So it is checked **inside the branch**, before D or E see the network:
+1. The task is built so that ignoring the branch costs at least 4ε there.
+2. The largest error against the true program, found by search over 100,000 points inside the branch and gradient ascent, must be ≤ ε. The same is required outside.
+3. The verifier is run on the true program, and its three-way answer is reported. It is the ceiling of what any method can achieve.
+
+Networks are trained, with a fixed recipe, until 30 pass for each k, with at most 60 attempts. The share that pass is reported. If fewer than 30 pass, that k is not evaluated and Q2 is **not tested** for it. The filter does not look at D or E.
 
 ## 6. Abstention
 
-A program is given only if its certified error is ≤ ε **and** it fits the size limit. Otherwise: "no program found", with the reason (language, size, time or verifier).
+A program is given only if its certified error is ≤ ε **and** it fits the size limit. Otherwise: "no program found", with the reason: language, size, time, or **verifier undetermined**.
 
 With a correct verifier, a false explanation is impossible *as a description of the behaviour*. Two dangers remain, and both have a control:
-- **A faulty verifier.** It must reject programs with a planted error in a region of 10⁻⁶ of the domain, and never accept an error above ε, in 1,000 cases with a known answer. On a sample of them it must agree with an existing verifier.
+- **A faulty verifier.** 1,000 cases with a known answer, fixed before writing it. In each one ε is set 5 % above or 5 % below the true maximum error:
+
+| Family | Cases | Known answer |
+|---|---|---|
+| V1: 3 inputs, a planted bump that occupies 10⁻⁶ of the domain | 300 | Height of the bump |
+| V2: 10 inputs, the same with a bump on 6 of them | 200 | Height of the bump |
+| V3: networks that approximate a product with a grid of step h | 200 | h²/16 times the scale |
+| V4: K1–K6 against programs with an `if`, right, with a shifted branch or with a wrong threshold | 300 | From 1/64 and the shift |
+
+  **It passes if** there is no wrong answer in the 1,000 cases and at most 5 % are undetermined in each family, with 60 s per case. On 40 small cases it must also agree with Z3, which works in exact arithmetic.
+
+  **Result (2026-12-23): two runs, the first failed and the second passed.** Same cases, code, 60 s and criterion. The second was decided after seeing the first fail.
+
+| | Laptop, 6 processes, CPU saturated by other programs | Modal, one dedicated core per case |
+|---|---|---|
+| Wrong answers | 0 of 1,000 | 0 of 1,000 |
+| Counterexamples found | 500 of 500 | 500 of 500 |
+| Undetermined V1 | 0 of 300 | 0 of 300 |
+| Undetermined V2 | 6 of 200 (3 %) | 5 of 200 (2.5 %) |
+| Undetermined V3 | **28 of 200 (14 %)** | 0 of 200 |
+| Undetermined V4 | **56 of 300 (18.7 %)** | 1 of 300 (0.3 %) |
+| Criterion | **fails** | **passes** |
+
+  The 6 cases undetermined on Modal were also undetermined on the laptop. Z3 agrees on 40 of 40. Files: `results/verifier_controls.json`, `results/verifier_controls_modal.json`, `results/verifier_z3.json`.
+  - "60 s" depends on the machine, so **times can only be compared on dedicated cores**. This affects Q2: D and E must be timed there, never on a busy laptop.
+  - An earlier laptop run was stopped after a few minutes, without looking at its results, to fix the search for the largest error at the edge of an `if`. Another error, which gave incorrect bounds, was found and fixed during development, on cases outside the 1,000. A test covers each one.
+  - What this does not show: these networks are small or built by hand, with a margin of 5 %. **Trained networks have not been tried.** They may be harder to certify.
 - **Abstaining too much.** The share of abstentions is measured in F2, where a program exists.
 
 ## 7. Measures and predictions, fixed before running
@@ -119,9 +160,29 @@ With a correct verifier, a false explanation is impossible *as a description of 
 | | Prediction | If refuted |
 |---|---|---|
 | **Q1** | In F2, at least 80 % of the networks receive a certified program from D or E | The language, the verifier or the networks themselves are not good enough: stop |
-| **Q2 (central)** | In F4, for k = 4 **and** k = 6, E needs at most **half the total time** of D (median of the paired ratio) and solves no fewer networks | **The weights serve to certify, not to discover**, in this setting. That would be the main result, and it would be published as such |
+| **Q2 (central)** | In F4, for k = 4 **and** k = 6, E is at least **2 times faster** than D (median of the paired ratio, time of D / time of E) and solves no fewer networks | See the scale below. A refutation does **not** mean that the weights are useless |
 | **Q3** | In F4 with k = 6, at least half of the programs given by B **without** a verifier fail certification | Sampling is enough even for very rare branches |
 | **Q4** | In F5, neither D nor E gives a program for more than 10 % of the networks | The family was not really negative, or the language is more flexible than thought |
+
+**How Q2 is read.** The speed-up and its 95 % interval are always the main figure, for each k:
+
+| Interval of the speed-up | Conclusion |
+|---|---|
+| All ≥ 2 | Q2 confirmed |
+| All > 1, but not all ≥ 2 | **The weights help to discover**, by less than registered or without enough precision to say 2. A positive result, even if Q2 is refuted or inconclusive |
+| Contains 1 | No difference shown |
+| All < 1 | Here the weights serve to certify, not to discover faster |
+
+**Networks solved by only one method.** None is left out. Both have the same limit of time T per network, set in the pilot:
+
+| Solved by | Speed-up of that network |
+|---|---|
+| Both | time of D / time of E |
+| Only E | at least T / time of E |
+| Only D | at most time of D / T |
+| Neither | unknown, from 0 to infinity |
+
+The median is computed twice, with all the lower ends and with all the upper ends. Q2 is confirmed only if it holds with the lower ends, and refuted only if it fails with the upper ones. The number of networks in each row is reported next to the speed-up. "Undetermined" counts as not solved, and its time counts.
 
 I expect Q1 to hold. Q3 is almost arithmetic (100,000 questions see a 10⁻⁶ branch about 10 % of the time), so it checks the setting and is not a finding. **I would not bet on Q2.** F3 is reported without a prediction. The thresholds are conventional.
 
@@ -133,7 +194,7 @@ I expect Q1 to hold. Q3 is almost arithmetic (100,000 questions see a 10⁻⁶ b
 4. The five development networks of INV-01.07, only to see whether their error over the whole of D is small enough to certify. The trained networks have a mean error ≤ 0.006, but **the maximum has never been measured**. If it is above 5 %, ε or the training must be rethought before going on.
 5. Pilot of F2–F5 with 3 networks each, one audit, and then the evaluation with explicit approval.
 
-Laptop until step 4, 0 $. The cost of step 5 is unknown and will be measured in the pilot.
+The laptop was meant to be enough until step 4; the controls of step 2 needed Modal (1.14 core-hours, about 0.06 $ at list prices). The cost of step 5 is unknown and will be measured in the pilot.
 
 ## 9. What the reading leaves open
 
