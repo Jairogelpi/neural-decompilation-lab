@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1
 """
 import importlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import modal
 
 HERE = Path(__file__).resolve().parent
-TIMEOUT_S, CONTAINERS = 900, 60     # f4 is the largest: 24 jobs, 6 core-hours at the very most (step3 stops itself at 120 s per job)
+TIMEOUT_S, CONTAINERS = 1800, 60    # certify is the largest: 40 jobs, 20 core-hours at the very most
 
 image = modal.Image.debian_slim(python_version="3.14").pip_install("numpy==2.5.5", "scipy", "pytest", "z3-solver").env({"OPENBLAS_NUM_THREADS": "1"})
 if modal.is_local():
@@ -75,5 +75,14 @@ def main(what: str):
     elif what == "coverage":
         import f4_learning
         write(HERE / "results" / "f4_coverage.json", run([("f4_learning", "run", j) for j in f4_learning.JOBS2]))
+    elif what == "certify":
+        import f4_learning
+        write(HERE / "results" / "f4_certify.json", run([("f4_learning", "certify", j) for j in f4_learning.JOBS3]))
+    elif what == "shares":
+        import shares
+        write(old / "results" / "shares.json", run([("shares", "run", j) for j in shares.JOBS]))
+    elif what == "h1":
+        import shares_h1
+        write(old / "results" / "shares_h1.json", run([("shares_h1", "run", j) for j in shares_h1.JOBS]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning or coverage")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares or h1")

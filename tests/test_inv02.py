@@ -148,3 +148,8 @@ def test_moving_points_to_the_edges_keeps_their_side_and_the_domain():
     inside = lambda z: (z[:, keys] >= F.IN).all(1)
     assert (inside(x) == inside(y)).all() and (x != y).any()
     assert np.any([((y >= lo) & (y <= hi)).all(1) for lo, hi in domain], 0).all()
+
+
+def test_training_with_counterexamples_of_the_verifier_runs():
+    r = L.certify(("verifier", 2, 1000), steps=300, rounds=2, extra=100, short=1.0, long=1.0)
+    assert [q["status"] for q in r["rounds"]] == ["counterexample"] * 2 and r["true_program"]["status"] == "counterexample"

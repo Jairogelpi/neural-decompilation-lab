@@ -10,6 +10,8 @@ import common as C  # noqa: E402
 import directions as D  # noqa: E402
 import method as M  # noqa: E402
 import nets as N  # noqa: E402
+import shares  # noqa: E402
+import shares_h1 as H  # noqa: E402
 import stored as S  # noqa: E402
 
 OPS = ("a+b", "a*b")
@@ -122,3 +124,22 @@ def test_k5_and_k6_switch_off_one_branch_while_it_is_unused():
         net = N.hand_built(kind)[0]
         assert N.hidden(net, S.side(rng, 500, sign))[1][:, units].max() < 1e-9
         assert N.hidden(net, S.side(rng, 500, -sign))[1][:, units].max() > 0.5
+
+
+def test_the_share_bound_is_below_the_error_of_every_group_and_reaches_a_known_one():
+    rng = np.random.default_rng(5)
+    M_, y = rng.normal(size=(60, 6)), rng.normal(size=60)
+    bound = shares.fit(M_, y, 0, 1)
+    for bits in range(64):
+        r = M_[:, [j for j in range(6) if bits >> j & 1]].sum(1) - y
+        assert bound <= np.ptp(r) / 2 + 1e-7                        # the best constant leaves half of the range
+    assert shares.fit(M_, M_[:, [0, 3]].sum(1) + 2, 0, 1) < 1e-7
+
+
+@pytest.mark.parametrize("arm, i", [("main", 1000), ("main", 1001), ("main", 1002), ("pairs32", 1000), ("rotated", 1002)])
+def test_the_networks_of_h1_compute_their_function_and_hold_their_mechanism(arm, i, monkeypatch):
+    monkeypatch.setattr(H, "NOISE", 0.0)
+    net, truth, f1, f0 = H.build(arm, i)
+    error, bound = H.analyse(net, f1, f0)
+    assert f1 != f0 and truth == "ABC"[i % 3] and error < 0.04      # a * b is interpolated: 1/64
+    assert arm == "rotated" or bound[truth] < 0.04

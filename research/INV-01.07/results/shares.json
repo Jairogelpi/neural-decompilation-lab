@@ -1,0 +1,366 @@
+[
+ {
+  "net": "K1",
+  "error_of_the_network": 0.01553381009764996,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.0,
+    "present": 0.0,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 1.0,
+    "present": 0.4999179594576574,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 1.0,
+    "present": 0.49977241793957583,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "K2",
+  "error_of_the_network": 0.01553381009764996,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.0,
+    "present": 0.0,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 1.0,
+    "present": 0.4999179594576574,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 1.0,
+    "present": 0.49977241793957583,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "K3",
+  "error_of_the_network": 0.015533810097649293,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.22199294137513625,
+    "present": 0.0,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.7627183348633464,
+    "present": 0.49991795945765816,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.7167029049948077,
+    "present": 0.49977241793957816,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "K4",
+  "error_of_the_network": 0.01553381009764996,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.5,
+    "present": 0.5,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.015528722662350381,
+    "present": 0.01535888379148714,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.49999999999999994,
+    "present": 0.5,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "K5",
+  "error_of_the_network": 0.01553381009764996,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.0,
+    "present": 0.0,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 1.0,
+    "present": 0.4999179594576574,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 1.0,
+    "present": 0.49977241793957583,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "K6",
+  "error_of_the_network": 0.01553381009764996,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.0,
+    "present": 0.0,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 1.0,
+    "present": 0.4999179594576574,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 2.0,
+    "present": 2.0,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 1.0,
+    "present": 0.49977241793957583,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "0",
+  "error_of_the_network": 0.1258356075288951,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.39938645229831576,
+    "present": 0.17226710463877784,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.8063863637896319,
+    "present": 0.19031136712875943,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.3608672961964532,
+    "present": 0.17529519059703397,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.8063863637896319,
+    "present": 0.2478651229628336,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "1",
+  "error_of_the_network": 0.12644071539395296,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.431436071756189,
+    "present": 0.17223937438109244,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.8880215852176478,
+    "present": 0.17636585936200885,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 0.9431419528539311,
+    "present": 0.1310304792084502,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.8880215852176478,
+    "present": 0.2615358435076698,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "2",
+  "error_of_the_network": 0.10515415905461534,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.47076309850223685,
+    "present": 0.14334942660611127,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.7397424064466351,
+    "present": 0.1912370081496687,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.3083154565387565,
+    "present": 0.1966475735086168,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.7408843747322109,
+    "present": 0.23046003535620593,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "3",
+  "error_of_the_network": 0.14107824710933992,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.5045479034021088,
+    "present": 0.20805353556300568,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.7662485183531323,
+    "present": 0.18097492761392736,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.179304671741003,
+    "present": 0.14958775410265382,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.795760196797851,
+    "present": 0.24437888813177389,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "4",
+  "error_of_the_network": 0.1546393288495017,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 0.4638599800918904,
+    "present": 0.2424207233329663,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.9937011561432167,
+    "present": 0.23946341307692867,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 0.6690867591766569,
+    "present": 0.12659844399544012,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.9937011561432169,
+    "present": 0.22691544410803186,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "untrained0",
+  "error_of_the_network": 2.6116261373391687,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 1.113676508839111,
+    "present": 0.3658547283152754,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.7991755853462923,
+    "present": 0.25406895331030543,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.544499444327577,
+    "present": 0.1669899549994785,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.7968219327944189,
+    "present": 0.35689411814246486,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "untrained1",
+  "error_of_the_network": 2.716277339070144,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 1.6270058379597188,
+    "present": 0.43920593129142077,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.9668625501776174,
+    "present": 0.2838007766933387,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.6270058379597188,
+    "present": 0.25970703785847565,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.9587069344840485,
+    "present": 0.3599900351952521,
+    "size": 1.0
+   }
+  }
+ },
+ {
+  "net": "untrained2",
+  "error_of_the_network": 2.8332584663473446,
+  "parts": {
+   "A: if c then a+b else a*b": {
+    "used": 1.3394663823173178,
+    "present": 0.35839289278844394,
+    "size": 2.0
+   },
+   "B: a*b + (if c then a+b-a*b)": {
+    "used": 0.7643957718330292,
+    "present": 0.19189838248973148,
+    "size": 1.0
+   },
+   "C: a+b + (if not c then a*b-a-b)": {
+    "used": 1.578675482165387,
+    "present": 0.2026364766047317,
+    "size": 2.0
+   },
+   "wrong: a*b while c": {
+    "used": 0.7048337022137577,
+    "present": 0.2606461077822797,
+    "size": 1.0
+   }
+  }
+ }
+]

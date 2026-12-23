@@ -1,6 +1,6 @@
 # INV-02 · Why do the networks not learn the rare branch?
 
-**Status:** 2026-12-23. Sections 1 to 3 were written before running. Development seeds only (1000 to 1003). The success criterion of [F4_PILOT.md](F4_PILOT.md) is **not** relaxed: largest error ≤ 0.2 inside and outside. D and E are not compared.
+**Status:** 2026-12-23. Sections 1 to 3, 5 and 8 were written before running what they describe. Development seeds only (1000 to 1003). The success criterion of [F4_PILOT.md](F4_PILOT.md) is **not** relaxed: largest error ≤ 0.2 inside and outside. D and E are not compared.
 
 ## 1. Four possible causes
 
@@ -117,4 +117,22 @@ A refuted network has not learned, whatever the search says. Counting only those
 2. **For k = 6 the limit is now certification.** 0 of the 24 trained networks were certified in 60 s, and the hand-built one almost never is. Without that, no method can solve k = 6, and Q2 needs it.
 3. **A hint for the central question, not a result.** With the weights, the verifier found failures that a search with questions only had missed. That search was modest and was not designed as a rival. A fair test needs a strong one with a budget fixed beforehand.
 
-**Next, not started:** (a) add the verifier's counterexamples to the training points, a known idea (CARe, `DESIGN.md` §3); (b) measure how long certification takes for k = 4 and 6 with more than 60 s. Neither relaxes the error of 0.2.
+**Next (section 8):** (a) add the verifier's counterexamples to the training points, a known idea (CARe, `DESIGN.md` §3); (b) measure how long certification takes for k = 4 and 6 with more than 60 s. Neither relaxes the error of 0.2.
+
+## 8. Counterexamples of the verifier, and more time to certify. Written before running
+
+k = 4 and 6. Every network starts with the recipe `both` (40,000 steps).
+
+| Arm | After that |
+|---|---|
+| `verifier` | Up to 8 rounds: 20 s of verification; the counterexample and 63 points around it go into the training points; 4,000 more steps. It stops if it is certified |
+| `more` | The same 8 rounds of 4,000 steps, without the verifier. It separates the effect of the counterexamples from that of training longer |
+| `built` | Hand-built, not trained: what the verifier can do with an almost perfect network |
+
+At the end, one verification of the true program with **600 s** instead of 60. Seeds 1000 to 1003, and 1020 to 1023, never used before.
+
+**Reading**
+- **Valid recipe for a k:** at least 3 of the 4 unseen networks are **certified** at 0.2 in 600 s. The search no longer counts.
+- **The counterexamples help** if `verifier` has fewer refuted networks than `more` over the 8 seeds, by at least 3. Otherwise no difference is claimed.
+- **The verifier is the limit for a k** if fewer than 3 of the 4 hand-built networks are certified in 600 s. Then better training cannot be enough by itself.
+- 600 s is ten times the limit of the controls. If it is adopted, the cost of the evaluation changes and `DESIGN.md` must say so.

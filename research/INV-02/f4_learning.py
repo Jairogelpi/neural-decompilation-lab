@@ -54,7 +54,7 @@ def to_edges(x, keys, rng):
 def sampler(kind, prog, domain, keys):
     """`edges`: see to_edges. `search`: every 250 steps the 128 worst of 4,000 points climb to a larger error; a quarter of each batch comes from the last 4,096 found."""
     lo, hi = (np.array([q[s] for q in domain]) for s in (0, 1))
-    found = [np.zeros((0, F.DIM))]
+    found, refuted = [np.zeros((0, F.DIM))], []                     # refuted: points around the counterexamples of the verifier (see `certify`)
 
     def draw(net, t, size, rng):
         fresh = lambda n: to_edges(F.batch(rng, keys, n), keys, rng) if kind != "search" else F.batch(rng, keys, n)
@@ -69,7 +69,11 @@ def sampler(kind, prog, domain, keys):
             found[0] = np.vstack([found[0], V.climb(gap, z, lo[home], hi[home], (hi - lo)[home] / 4, rounds=12)[0]])[-4096:]
         if len(found[0]):
             x[:size // 4] = found[0][rng.integers(0, len(found[0]), size // 4)]
+        if refuted:
+            z = np.vstack(refuted)
+            x[size // 4:size * 3 // 8] = z[rng.integers(0, len(z), size // 8)]
         return x
+    draw.refuted = refuted
     return draw
 
 
@@ -99,4 +103,36 @@ def run(job):
     row["worst_missing"] = np.bincount((v[worst] < F.IN).sum(1), minlength=k + 1).tolist()    # conditions that fail at the 100 worst points
     if change in ("built", "edges", "search", "both"):
         row["true_program"] = F.brief(V.verify(net, prog, domain, F.EPS))
+    return row
+
+
+UNSEEN = (1020, 1021, 1022, 1023)
+JOBS3 = [("built", k, s) for k in (4, 6) for s in UNSEEN] + [(c, k, s) for c in ("more", "verifier") for k in (4, 6) for s in SEEDS + UNSEEN]
+
+
+def certify(job, steps=40000, rounds=8, extra=4000, short=20.0, long=600.0):
+    """Recipe `both`, then rounds of extra training. `verifier`: each round adds the counterexample of the verifier. `more`: the same steps without it. Then one long verification."""
+    arm, k, seed = job
+    F.OUT, F.DIM = 0.6, 10
+    prog, domain, keys = F.task(k, seed)
+    t, rng, history = time.perf_counter(), np.random.default_rng([seed, 409]), []
+    if arm == "built":
+        net = built(prog, keys, 32, rng)
+    else:
+        draw = sampler("both", prog, domain, keys)
+        net = F.train(prog, keys, BASE["width"], False, seed, steps=steps, sampler=draw)
+        for i in range(rounds):
+            if arm == "verifier":
+                r = V.verify(net, prog, domain, F.EPS, short)
+                history.append(F.brief(r))
+                if r["status"] == "certified":
+                    break
+                if r["status"] == "counterexample":
+                    x = np.array(r["x"])
+                    lo, hi = next(q for q in domain if (x >= q[0]).all() and (x <= q[1]).all())
+                    draw.refuted.append(np.vstack([x, np.clip(x + rng.normal(0, .03, (63, F.DIM)), lo, hi)]))
+            net = F.train(prog, keys, BASE["width"], False, 100 * seed + i, steps=extra, lr=1e-3, start=net, sampler=draw)
+    row = dict(arm=arm, k=k, seed=seed, training_seconds=time.perf_counter() - t, rounds=history)
+    row["inside"], row["outside"] = (F.largest_error(net, prog, q, rng) for q in (domain[:1], domain[1:]))
+    row["true_program"] = F.brief(V.verify(net, prog, domain, F.EPS, long))
     return row
