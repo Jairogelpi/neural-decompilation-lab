@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev
 """
 import importlib
 import json
@@ -196,13 +196,13 @@ def main(what: str):
         rows = run([("prove", "run", j) for j in prove.dev()])
         write(new / "results" / "prove_dev.json", rows)
         prove.table(rows)
-    elif what == "geometry":
+    elif what in ("geometry", "shadow_look", "shadow_close", "shadow_dev"):
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
-        import geometry
-        rows = run([("geometry", "run", j) for j in geometry.jobs()])
-        write(new / "results" / "geometry.json", rows)
-        geometry.table(rows)
+        module = importlib.import_module(what.removesuffix("_dev"))
+        rows = run([(module.__name__, "run", j) for j in module.jobs()])
+        write(new / "results" / f"{what}.json", rows)
+        module.table(rows)
     elif what == "extract_hand":
         write(old / "results" / "extract_hand.json", run([("extract_why", "by_hand", i) for i in range(1000, 1012)]))
     elif what == "extract_why":
@@ -214,4 +214,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev or geometry")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close or shadow_dev")

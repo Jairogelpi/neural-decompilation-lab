@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only a rehearsal: it fails when the state has spare room.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only development: when the state has spare room, 2 of 6 were proved, none of the 2 wide ones.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -142,6 +142,25 @@ If the difference between φ(h_t) and the state of the program is at most e₀ a
 
 **What it changes.** Claims 3 and 4 ask the relation of **one** step on every state of the box, also on states that no sequence produces. Here those states are compared only after k steps, when the network may have forgotten what made them impossible. **What it loses:** it no longer says that the network does the step of the program from every state of the box, only that both agree after k steps. The first k − 1 steps need a separate proof, by unrolling. Comparing after several steps is a standard idea; we do not claim it as new.
 
+**Claim 6 (the program as the coordinates of the memory).** It replaces claims 3 to 5 in the check that is now in development ([SHADOW.md](SHADOW.md)). s_t is the state of the **program**, which runs by itself, and |s_t| ≤ S for every t. A is an affine function (the *anchor*). Write the state of the network as
+
+> h_t = A(s_t, x_t) + d_t, where d_t is the *rest*.
+
+Let D be a box of rests. Suppose that
+
+1. for every |s| ≤ S, every allowed input x₀ and every d in D: start the network at A(s, x₀) + d and the program at s, and give both any k allowed inputs. Then the new rest is in D and the outputs differ by at most ε;
+2. from the real start, the rests at the times 1, …, k are in D, and the outputs at the times 0, …, k differ by at most ε.
+
+Then **the outputs differ by at most ε at every time**.
+*Proof.* Let t > k. By induction d_{t−k} is in D, and s_{t−k} and x_{t−k} are allowed values. Condition 1 from there gives d_t in D and the bound for the output. The times up to k are condition 2. ∎
+
+*In parts.* Condition 1 may be cut: from D to a box D₁ in some steps, from D₁ to D₂, and so on until D. Each part is a question of the same form with fewer steps.
+
+**What changes with respect to claims 3 to 5**
+- **There is no ρ.** The program is not compared with a reading of the state that carries an error: it is the reference. Errors do not add up, they are inside D. The program does not have to fade. The network has to correct itself, and if it does not, no D exists.
+- One condition says it all: region, relation and output.
+- The states asked about are close to states that the program can explain. They may still be impossible, but only by as much as D.
+
 ## 6. Against our own proposal
 
 - **It may be old.** Each part is. We made four searches, and this is not evidence of novelty.
@@ -235,7 +254,7 @@ Only the results of version 6 are kept in a file (several_steps_dev.json).
 
 **What is established:** the check can accept true programs and refuse false ones in networks built by hand with up to 16 units. **What is not:** that it works on trained networks. The certificate is about the composed network in floating point; rounding in the composition (about 1e-15) is not covered.
 
-**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its development networks have been trained. In a rehearsal with them the proof worked in 2 of 2 without spare room and in 0 of 6 with it.
+**Step 1 is now designed in [TRAINED.md](TRAINED.md)**, which replaces the row of the table above. Only its development networks have been trained. In a rehearsal with them the proof worked in 2 of 2 without spare room and in 0 of 6 with it. With another description of the memory, [SHADOW.md](SHADOW.md), in 2 of 6.
 
 **For step 1, before training:** the cell should be fixed in advance, and both cases should be there, with as many hidden units as state values and with more. A failure in the second would then be expected and not a surprise.
 

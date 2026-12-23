@@ -103,3 +103,36 @@ def test_a_program_that_does_not_fade_has_no_bound():
     rho, limit = R.bound({"sx": 1.}, -1, 1, .5, 0)
     assert rho == .5 and abs(limit - .15) < 1e-9
     assert R.bound({"ss": .45}, -1, 1, .5, 0)[1] is None                 # it fades from -1 to 1, but not where the error can take the program
+
+
+def test_the_slopes_of_the_rest_agree_with_small_changes():
+    import shadow as C
+    import trained as T
+    p = T.start(3, 5, np.random.default_rng(13))
+    prog = C.Program({"s": .5, "sx": .3, "xx": .2, "ss": .1})
+    for kind in ("line", "units"):
+        rng = np.random.default_rng(12)
+        a, M, size = C.describe(p, prog, kind, 1., rng, 50, 8)
+        d, k = len(size), 2
+        which, sign = np.arange(d + 1), np.ones(d + 1)
+        z = rng.uniform(-.5, .5, (d + 1, d + k + 2))
+        g = C.ends(p, prog, kind, a, M, size, k, z, which, sign)[1]
+        for i in range(z.shape[1]):
+            e = np.zeros(z.shape[1]); e[i] = 1e-6
+            up, down = (C.ends(p, prog, kind, a, M, size, k, z + q * e, which, sign)[0] for q in (1, -1))
+            assert np.allclose((up - down) / 2e-6, g[:, i], atol=1e-4 * (1 + abs(g[:, i]).max()))
+
+
+def test_the_program_as_coordinates_proves_the_right_program_and_not_the_wrong_ones():
+    import shadow as C
+    p = {k: np.array(v) for k, v in by_hand().items()}
+    net = [(p["W"], p["b"]), (p["V"], p["c"])]
+    ask = lambda coef: any(C.certify(p, net, coef, "line", parts, 1., np.random.default_rng(0))["proved"] for parts in ((1,), (2,), (1, 1), (2, 2)))
+    assert ask({"s": .5, "x": .5})
+    assert not ask({"s": .2, "x": .5}) and not ask({"sx": 1.})
+
+
+def test_a_program_that_grows_has_no_range():
+    import shadow as C
+    assert C.Program({"s": 1.1, "x": .5}).range(1.) is None
+    assert C.Program({"sx": 1.}).range(.5) == 1 and C.Program({"s": .5, "x": .5}).range(1.) == 1
