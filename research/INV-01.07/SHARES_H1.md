@@ -60,3 +60,26 @@ The 95 % Clopper–Pearson interval is given for both. With 5 of 100 it reaches 
 - A program that is not refuted is not confirmed.
 - It covers only a last step that is a sum, and only the last hidden layer.
 - The bound uses 3,000 points and floating point, with no proof of its rounding. It is a lower bound up to the precision of the solver.
+
+## 6. Result (run after commit `c8fbe4b`)
+
+`results/shares_h1.json`, 180 networks.
+
+| Arm | Networks | Units | True program refuted | A false one not refuted |
+|---|---|---|---|---|
+| **main** | 100 | 7–31 | **0** | **0** |
+| pairs16 | 20 | 38–49 | 0 | 3 |
+| pairs32 | 20 | 71–81 | 0 | 11 |
+| pairs64 | 20 | 134–144 | 0 | **20** |
+| rotated | 20 | 10–26 | **8** | 0 |
+
+**By the rule of section 3, H1 holds in these networks.** The 95 % interval is 0 to 3.6 % for each error. In `main` the largest bound of a true program is 0.08 and the smallest of a false one is 0.35: the limit of 0.2 is not a delicate choice there. Both predictions for the other arms hold as well (20 of 20 with 64 pairs; 40 % when rotated).
+
+**What this is worth**
+1. **Half of the criterion was almost guaranteed.** If the mechanism is a group of units, that group has a small error, and a lower bound over all groups cannot be above it. So "0 true programs refuted" follows from how the networks were built. We should have seen it before running. The informative half is the other one: no false program survived.
+2. **Redundancy makes the bound useless.** With units that cancel, false programs survive. They are not refuted, and nothing says so unless one looks. So "not refuted" must be reported as *undecided*.
+3. **A rotation causes false refutations.** With 8 of 20, "refuted" means "not held in units of this layer". It does **not** mean "the network does not compute it that way".
+
+**Consequence for the five trained networks.** Their three programs were refuted (bounds of 0.40 or more). By point 3 the correct reading is: *no group of units of the last hidden layer holds those parts*. A mechanism spread over directions is still possible.
+
+**Next.** H2 is the natural test, because it asks whether training can put the mechanism in units. Before it, the case of point 3 needs an answer: a bound over **directions** would cover rotations, but "present" in the first measurement shows that free directions accept almost anything. Something in between is missing, and we do not have it.

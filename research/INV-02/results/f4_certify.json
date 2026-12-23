@@ -1,0 +1,1386 @@
+[
+ {
+  "arm": "built",
+  "k": 4,
+  "seed": 1020,
+  "training_seconds": 0.0001790879999998829,
+  "rounds": [],
+  "inside": 0.062499999382925386,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.18750000018198754,
+   "seconds": 2.34427488,
+   "boxes": 10775
+  }
+ },
+ {
+  "arm": "built",
+  "k": 4,
+  "seed": 1021,
+  "training_seconds": 0.00018103900000010498,
+  "rounds": [],
+  "inside": 0.062499999886708846,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.18750000018198776,
+   "seconds": 2.3663848950000004,
+   "boxes": 10775
+  }
+ },
+ {
+  "arm": "built",
+  "k": 4,
+  "seed": 1022,
+  "training_seconds": 0.00017877899999985125,
+  "rounds": [],
+  "inside": 0.062499999968124303,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.18771720878593687,
+   "seconds": 2.4588389769999996,
+   "boxes": 10723
+  }
+ },
+ {
+  "arm": "built",
+  "k": 4,
+  "seed": 1023,
+  "training_seconds": 0.000278091999999841,
+  "rounds": [],
+  "inside": 0.06249999994364233,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.18771720878593742,
+   "seconds": 3.3623420840000002,
+   "boxes": 10723
+  }
+ },
+ {
+  "arm": "built",
+  "k": 6,
+  "seed": 1020,
+  "training_seconds": 0.00026592299999994573,
+  "rounds": [],
+  "inside": 1.4876988529977098e-14,
+  "outside": 0.06249999994788116,
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 601.25428932,
+   "boxes": 694356
+  }
+ },
+ {
+  "arm": "built",
+  "k": 6,
+  "seed": 1021,
+  "training_seconds": 0.0002474949999999865,
+  "rounds": [],
+  "inside": 0.062499999939122,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.17978002417037503,
+   "seconds": 89.442700696,
+   "boxes": 152637
+  }
+ },
+ {
+  "arm": "built",
+  "k": 6,
+  "seed": 1022,
+  "training_seconds": 0.0002318400000000942,
+  "rounds": [],
+  "inside": 1.4210854715202004e-14,
+  "outside": 0.0,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19993785477033543,
+   "seconds": 83.151854011,
+   "boxes": 133290
+  }
+ },
+ {
+  "arm": "built",
+  "k": 6,
+  "seed": 1023,
+  "training_seconds": 0.00018136799999979303,
+  "rounds": [],
+  "inside": 1.509903313490213e-14,
+  "outside": 0.06249999988696553,
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 600.7087229289999,
+   "boxes": 1224740
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1000,
+  "training_seconds": 105.05406750899999,
+  "rounds": [],
+  "inside": 0.013309472517409215,
+  "outside": 0.01117713898172501,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.20075240805241548,
+   "seconds": 0.5733791010000004,
+   "boxes": 463
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1001,
+  "training_seconds": 152.22351638,
+  "rounds": [],
+  "inside": 0.001987500526123398,
+  "outside": 0.003411128164675481,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999991874310248,
+   "seconds": 241.97038633900002,
+   "boxes": 225187
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1002,
+  "training_seconds": 138.93000625000002,
+  "rounds": [],
+  "inside": 0.013881589039157705,
+  "outside": 0.011003178129412428,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19997698981517126,
+   "seconds": 469.551409086,
+   "boxes": 497240
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1003,
+  "training_seconds": 139.114273495,
+  "rounds": [],
+  "inside": 0.010305649676320527,
+  "outside": 0.011163054569437725,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19996813040763692,
+   "seconds": 82.318954155,
+   "boxes": 33141
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1020,
+  "training_seconds": 142.716235007,
+  "rounds": [],
+  "inside": 0.023827662972251695,
+  "outside": 0.023824298555284784,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999862964098886,
+   "seconds": 602.5618226400001,
+   "boxes": 218768
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1021,
+  "training_seconds": 142.603601217,
+  "rounds": [],
+  "inside": 0.017753247222360602,
+  "outside": 0.024877145478222007,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.24106126799994188,
+   "seconds": 1.3186088630000086,
+   "boxes": 923
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1022,
+  "training_seconds": 96.53749963,
+  "rounds": [],
+  "inside": 0.014532467504082769,
+  "outside": 0.009355438234111668,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.273351829566546,
+   "seconds": 3.325602560000007,
+   "boxes": 4851
+  }
+ },
+ {
+  "arm": "more",
+  "k": 4,
+  "seed": 1023,
+  "training_seconds": 108.01791542000001,
+  "rounds": [],
+  "inside": 0.017733683621521057,
+  "outside": 0.12289477806485927,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2330877872838967,
+   "seconds": 0.40975640700000326,
+   "boxes": 319
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1000,
+  "training_seconds": 104.240796015,
+  "rounds": [],
+  "inside": 0.022685025643425005,
+  "outside": 0.09288641393594266,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.3395276689203625,
+   "seconds": 0.6675758680000001,
+   "boxes": 554
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1001,
+  "training_seconds": 160.824167464,
+  "rounds": [],
+  "inside": 0.0006965342784630568,
+  "outside": 0.036529016375877355,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2033650817996756,
+   "seconds": 93.33710699400001,
+   "boxes": 77172
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1002,
+  "training_seconds": 104.926772196,
+  "rounds": [],
+  "inside": 0.032388742820319116,
+  "outside": 0.020483424033701427,
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 604.39947142,
+   "boxes": 389004
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1003,
+  "training_seconds": 145.10810432600002,
+  "rounds": [],
+  "inside": 0.004609077318591948,
+  "outside": 0.03279994450809509,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.22483976546911708,
+   "seconds": 0.9447775590000163,
+   "boxes": 766
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1020,
+  "training_seconds": 99.20965646900001,
+  "rounds": [],
+  "inside": 0.03125207185136358,
+  "outside": 0.0175258635828186,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.21158588739871242,
+   "seconds": 99.835441591,
+   "boxes": 110548
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1021,
+  "training_seconds": 143.877577403,
+  "rounds": [],
+  "inside": 0.01864910443906498,
+  "outside": 0.03526073276585451,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.5608296894280866,
+   "seconds": 2.635492140999986,
+   "boxes": 2782
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1022,
+  "training_seconds": 145.24873517,
+  "rounds": [],
+  "inside": 0.0020653567313551058,
+  "outside": 0.023025157519026784,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.22090343247941857,
+   "seconds": 86.237715125,
+   "boxes": 41292
+  }
+ },
+ {
+  "arm": "more",
+  "k": 6,
+  "seed": 1023,
+  "training_seconds": 110.80009830700001,
+  "rounds": [],
+  "inside": 0.054857238001423614,
+  "outside": 0.025724594222181207,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.39077278738624943,
+   "seconds": 95.574969838,
+   "boxes": 102172
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1000,
+  "training_seconds": 307.755456277,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 3.259157463887915,
+    "seconds": 21.643579736000007,
+    "boxes": 5964
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.1467249160573174,
+    "seconds": 21.290347294,
+    "boxes": 6624
+   },
+   {
+    "status": "counterexample",
+    "error": 0.30077916385186526,
+    "seconds": 2.8403412840000044,
+    "boxes": 1145
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.439255877205279,
+    "seconds": 26.118442031,
+    "boxes": 7386
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.4040445305725355,
+    "seconds": 26.38045638700001,
+    "boxes": 7248
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.27954112358458,
+    "seconds": 27.380926137000017,
+    "boxes": 7048
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.55987009134804,
+    "seconds": 20.539774446000024,
+    "boxes": 7088
+   },
+   {
+    "status": "counterexample",
+    "error": 0.2006530961545178,
+    "seconds": 8.28674568599996,
+    "boxes": 6065
+   }
+  ],
+  "inside": 0.013132407288088621,
+  "outside": 0.010086331946398852,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19998468048360105,
+   "seconds": 93.19165158800001,
+   "boxes": 40733
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1001,
+  "training_seconds": 314.50329934,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 6.392627830842151,
+    "seconds": 22.387418359999998,
+    "boxes": 7890
+   },
+   {
+    "status": "undetermined",
+    "bound": 6.799902575032756,
+    "seconds": 21.770814454999993,
+    "boxes": 8538
+   },
+   {
+    "status": "undetermined",
+    "bound": 13.641036261978384,
+    "seconds": 22.230542536,
+    "boxes": 9414
+   },
+   {
+    "status": "undetermined",
+    "bound": 10.320993349639448,
+    "seconds": 27.713378337999984,
+    "boxes": 9666
+   },
+   {
+    "status": "undetermined",
+    "bound": 8.41287917512148,
+    "seconds": 26.001285217000003,
+    "boxes": 9098
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.636043072999996,
+    "boxes": 10164
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 21.88426945300003,
+    "boxes": 9036
+   },
+   {
+    "status": "undetermined",
+    "bound": 15.845833441327605,
+    "seconds": 27.192446124000014,
+    "boxes": 9954
+   }
+  ],
+  "inside": 0.001987500526123398,
+  "outside": 0.003411128164675481,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999991874310248,
+   "seconds": 234.80950343399996,
+   "boxes": 224675
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1002,
+  "training_seconds": 321.45325227700005,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 1.5742936753142263,
+    "seconds": 22.716463008000005,
+    "boxes": 7136
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.987560536162094,
+    "seconds": 23.654045323000005,
+    "boxes": 6476
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.270553027111928,
+    "seconds": 22.954664999000016,
+    "boxes": 6344
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.8997787271047117,
+    "seconds": 22.686512117000007,
+    "boxes": 6212
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.021175360152529,
+    "seconds": 21.03175464200001,
+    "boxes": 7448
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.04643230637658,
+    "seconds": 20.515495936999997,
+    "boxes": 7270
+   },
+   {
+    "status": "undetermined",
+    "bound": 8.057038333374157,
+    "seconds": 22.09753578899995,
+    "boxes": 14798
+   },
+   {
+    "status": "undetermined",
+    "bound": 8.043052071719451,
+    "seconds": 22.586180151999997,
+    "boxes": 13662
+   }
+  ],
+  "inside": 0.013881589039157705,
+  "outside": 0.011003178129412428,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19997698981517126,
+   "seconds": 538.84427805,
+   "boxes": 443480
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1003,
+  "training_seconds": 336.530965104,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 2.199327342341965,
+    "seconds": 36.379796557999995,
+    "boxes": 7700
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.6009500545492674,
+    "seconds": 20.835833366000003,
+    "boxes": 7328
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.604084380415144,
+    "seconds": 21.449589394000014,
+    "boxes": 6892
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.7408000851597183,
+    "seconds": 21.428552158000002,
+    "boxes": 7438
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.7814075528940694,
+    "seconds": 29.480505706999992,
+    "boxes": 7788
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.9537177881855796,
+    "seconds": 29.284849871000006,
+    "boxes": 8402
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.4875651199378614,
+    "seconds": 20.854022350000037,
+    "boxes": 6716
+   },
+   {
+    "status": "undetermined",
+    "bound": 7.783725700441026,
+    "seconds": 20.939929542000016,
+    "boxes": 9928
+   }
+  ],
+  "inside": 0.010305649676320527,
+  "outside": 0.011163054569437725,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19996813040763692,
+   "seconds": 79.21809512599998,
+   "boxes": 34677
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1020,
+  "training_seconds": 284.261342511,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 4.011702258887089,
+    "seconds": 23.96899989,
+    "boxes": 11846
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.846064550999998,
+    "boxes": 18676
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 24.305195811000004,
+    "boxes": 17640
+   },
+   {
+    "status": "undetermined",
+    "bound": 6.610971605648528,
+    "seconds": 22.599267349,
+    "boxes": 14038
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.428162954000015,
+    "boxes": 24520
+   },
+   {
+    "status": "undetermined",
+    "bound": 9.76687742546094,
+    "seconds": 23.17678401499998,
+    "boxes": 14426
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 21.344198884000008,
+    "boxes": 20904
+   },
+   {
+    "status": "undetermined",
+    "bound": 17.652246542827402,
+    "seconds": 24.263194923000015,
+    "boxes": 24850
+   }
+  ],
+  "inside": 0.01646245838136795,
+  "outside": 0.008959546296775506,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.19998658750431197,
+   "seconds": 452.54199312900005,
+   "boxes": 392988
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1021,
+  "training_seconds": 286.175676946,
+  "rounds": [
+   {
+    "status": "counterexample",
+    "error": 0.20317350365698592,
+    "seconds": 5.11909076100001,
+    "boxes": 1801
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.6725295920348455,
+    "seconds": 22.742728752999994,
+    "boxes": 8440
+   },
+   {
+    "status": "counterexample",
+    "error": 0.24812155149774556,
+    "seconds": 6.083726655999996,
+    "boxes": 3197
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.396326124838591,
+    "seconds": 21.703286445000003,
+    "boxes": 7072
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.1829087277575505,
+    "seconds": 27.23770591799999,
+    "boxes": 7900
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.410175292589942,
+    "seconds": 25.269658436999975,
+    "boxes": 7592
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.4184173382678535,
+    "seconds": 23.807914875999984,
+    "boxes": 8352
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.4710836090029997,
+    "seconds": 22.242969367,
+    "boxes": 8612
+   }
+  ],
+  "inside": 0.018238180752543354,
+  "outside": 0.09431309500581447,
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.20684698728914816,
+   "seconds": 614.091640884,
+   "boxes": 243324
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1022,
+  "training_seconds": 303.283475894,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 1.8947010961783368,
+    "seconds": 22.007454196000012,
+    "boxes": 7696
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.9945179025292472,
+    "seconds": 28.066393861999984,
+    "boxes": 8556
+   },
+   {
+    "status": "counterexample",
+    "error": 0.2062295137891634,
+    "seconds": 9.366823070999999,
+    "boxes": 6865
+   },
+   {
+    "status": "undetermined",
+    "bound": 2.0307685302971903,
+    "seconds": 21.219262547,
+    "boxes": 7780
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.7100005177628392,
+    "seconds": 25.846133021999975,
+    "boxes": 8510
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.8186848410572864,
+    "seconds": 21.233720596000012,
+    "boxes": 8264
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.8172574858035953,
+    "seconds": 27.532058551000006,
+    "boxes": 8576
+   },
+   {
+    "status": "undetermined",
+    "bound": 1.497460746043592,
+    "seconds": 21.07997670399999,
+    "boxes": 8184
+   }
+  ],
+  "inside": 0.014485778291202844,
+  "outside": 0.02278326738469383,
+  "true_program": {
+   "status": "certified",
+   "bound": 0.1999998564968785,
+   "seconds": 154.59377936600004,
+   "boxes": 118613
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 4,
+  "seed": 1023,
+  "training_seconds": 326.00614899299995,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 4.047382875026106,
+    "seconds": 29.271946923,
+    "boxes": 7644
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.428439528044363,
+    "seconds": 28.058711364999994,
+    "boxes": 7858
+   },
+   {
+    "status": "undetermined",
+    "bound": 5.56928687776832,
+    "seconds": 27.32831024799998,
+    "boxes": 7462
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.087379979134562,
+    "seconds": 27.157457714999993,
+    "boxes": 7838
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.605904328806012,
+    "seconds": 27.644828796000013,
+    "boxes": 7934
+   },
+   {
+    "status": "undetermined",
+    "bound": 4.0620375427820035,
+    "seconds": 27.306264962,
+    "boxes": 8494
+   },
+   {
+    "status": "counterexample",
+    "error": 0.25530744547887374,
+    "seconds": 0.34007699,
+    "boxes": 319
+   },
+   {
+    "status": "undetermined",
+    "bound": 3.5578868749322012,
+    "seconds": 26.316861777000042,
+    "boxes": 7782
+   }
+  ],
+  "inside": 0.021503563758723532,
+  "outside": 0.18974388419339192,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.23727694865477658,
+   "seconds": 6.3558534999999665,
+   "boxes": 6035
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1000,
+  "training_seconds": 210.640953031,
+  "rounds": [
+   {
+    "status": "counterexample",
+    "error": 0.39317872259702613,
+    "seconds": 4.732933431000006,
+    "boxes": 1248
+   },
+   {
+    "status": "counterexample",
+    "error": 0.5587324364943744,
+    "seconds": 4.491660205000002,
+    "boxes": 1352
+   },
+   {
+    "status": "counterexample",
+    "error": 0.33588084316268974,
+    "seconds": 9.534571580999994,
+    "boxes": 5540
+   },
+   {
+    "status": "counterexample",
+    "error": 0.38252949677304576,
+    "seconds": 4.523278731999994,
+    "boxes": 2352
+   },
+   {
+    "status": "undetermined",
+    "bound": 17.508765339727045,
+    "seconds": 22.106335454000003,
+    "boxes": 7790
+   },
+   {
+    "status": "counterexample",
+    "error": 0.30361240358856123,
+    "seconds": 4.810490388999995,
+    "boxes": 2824
+   },
+   {
+    "status": "counterexample",
+    "error": 0.2835746191589189,
+    "seconds": 6.324605813000005,
+    "boxes": 4320
+   },
+   {
+    "status": "undetermined",
+    "bound": 17.049321116399287,
+    "seconds": 20.886041734999992,
+    "boxes": 7462
+   }
+  ],
+  "inside": 0.016959706650125403,
+  "outside": 0.020050388818916853,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.467359149193582,
+   "seconds": 6.648271402999995,
+   "boxes": 6910
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1001,
+  "training_seconds": 322.859085411,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 25.52255545899999,
+    "boxes": 11716
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.214332598,
+    "boxes": 10996
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.797027962999977,
+    "boxes": 12516
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 20.983491354000023,
+    "boxes": 11504
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.641528555999997,
+    "boxes": 11504
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.486018857999994,
+    "boxes": 11452
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 24.078131955000003,
+    "boxes": 11496
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 21.305387353000015,
+    "boxes": 12484
+   }
+  ],
+  "inside": 0.0006965342784630568,
+  "outside": 0.036529016375877355,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.2033650817996756,
+   "seconds": 90.50129740599999,
+   "boxes": 79732
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1002,
+  "training_seconds": 313.12041782200004,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 21.578493194000004,
+    "boxes": 9516
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.93073415500001,
+    "boxes": 9900
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.04402275800001,
+    "boxes": 10384
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.249743524999985,
+    "boxes": 9932
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.860351268000016,
+    "boxes": 9932
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.029811370999994,
+    "boxes": 9396
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.464225736999964,
+    "boxes": 9136
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.291952140000035,
+    "boxes": 9888
+   }
+  ],
+  "inside": 0.033243198580101385,
+  "outside": 0.017570425132772537,
+  "true_program": {
+   "status": "undetermined",
+   "bound": Infinity,
+   "seconds": 603.4834648679999,
+   "boxes": 267044
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1003,
+  "training_seconds": 141.198837978,
+  "rounds": [
+   {
+    "status": "counterexample",
+    "error": 0.2681700442628323,
+    "seconds": 3.5447646410000004,
+    "boxes": 3296
+   },
+   {
+    "status": "counterexample",
+    "error": 0.6283898985858858,
+    "seconds": 4.58735268800001,
+    "boxes": 4604
+   },
+   {
+    "status": "counterexample",
+    "error": 0.41723885321538773,
+    "seconds": 4.238147425999998,
+    "boxes": 6572
+   },
+   {
+    "status": "counterexample",
+    "error": 0.20366147572491172,
+    "seconds": 3.87951554,
+    "boxes": 5396
+   },
+   {
+    "status": "counterexample",
+    "error": 0.4924014809520209,
+    "seconds": 3.778035725999999,
+    "boxes": 4040
+   },
+   {
+    "status": "counterexample",
+    "error": 0.38038793611384025,
+    "seconds": 3.592334598000008,
+    "boxes": 3592
+   },
+   {
+    "status": "counterexample",
+    "error": 0.5755536665313536,
+    "seconds": 5.68969864200001,
+    "boxes": 6932
+   },
+   {
+    "status": "counterexample",
+    "error": 0.25352041490742044,
+    "seconds": 5.507595160000022,
+    "boxes": 6892
+   }
+  ],
+  "inside": 0.003433038176001435,
+  "outside": 0.012252457407244455,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.4315914671353684,
+   "seconds": 4.966196738000008,
+   "boxes": 8586
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1020,
+  "training_seconds": 334.859729944,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 26.943585010999996,
+    "boxes": 8712
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.842145504,
+    "boxes": 9876
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.020649937,
+    "boxes": 10320
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.103199520000004,
+    "boxes": 10300
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 25.39669288799999,
+    "boxes": 10636
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.509100031000003,
+    "boxes": 9964
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.410806194999964,
+    "boxes": 10672
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.48827853199998,
+    "boxes": 10648
+   }
+  ],
+  "inside": 0.021032741482029382,
+  "outside": 0.017924512467522025,
+  "true_program": {
+   "status": "undetermined",
+   "bound": 0.5154690244584413,
+   "seconds": 609.3176650800001,
+   "boxes": 244426
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1021,
+  "training_seconds": 336.538998692,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": 43.33380126797811,
+    "seconds": 22.906803256999993,
+    "boxes": 6057
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.299484148000005,
+    "boxes": 9104
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.43750930600001,
+    "boxes": 8528
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.581777283999998,
+    "boxes": 8548
+   },
+   {
+    "status": "undetermined",
+    "bound": 45.79665795952944,
+    "seconds": 23.962877196999983,
+    "boxes": 8797
+   },
+   {
+    "status": "counterexample",
+    "error": 0.2842963139182915,
+    "seconds": 7.748409262000052,
+    "boxes": 4844
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.873922898000046,
+    "boxes": 8656
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.234762683999975,
+    "boxes": 14156
+   }
+  ],
+  "inside": 0.019536177671412927,
+  "outside": 0.026206136214796505,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.32513902767951447,
+   "seconds": 5.274396132999982,
+   "boxes": 5862
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1022,
+  "training_seconds": 327.151048078,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.23770060999999,
+    "boxes": 8580
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 25.09310477199999,
+    "boxes": 8104
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.761797140999988,
+    "boxes": 7976
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.160622409000013,
+    "boxes": 8016
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.951937625,
+    "boxes": 8880
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 21.874391464000013,
+    "boxes": 7496
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 22.421433164999996,
+    "boxes": 7468
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 23.880040823,
+    "boxes": 8392
+   }
+  ],
+  "inside": 0.0020653567313551058,
+  "outside": 0.023025157519026784,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.22090343247941857,
+   "seconds": 81.05622941600001,
+   "boxes": 41292
+  }
+ },
+ {
+  "arm": "verifier",
+  "k": 6,
+  "seed": 1023,
+  "training_seconds": 359.95951792200003,
+  "rounds": [
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 28.913734895999994,
+    "boxes": 9660
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 26.69445549800001,
+    "boxes": 9924
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 28.37660661199999,
+    "boxes": 9936
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 26.791939807000006,
+    "boxes": 10424
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.323915075000002,
+    "boxes": 10424
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 25.854065793000018,
+    "boxes": 11452
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 26.129845071000034,
+    "boxes": 9924
+   },
+   {
+    "status": "undetermined",
+    "bound": Infinity,
+    "seconds": 27.018007704000013,
+    "boxes": 10936
+   }
+  ],
+  "inside": 0.014986442170825676,
+  "outside": 0.015035589194491217,
+  "true_program": {
+   "status": "counterexample",
+   "error": 0.42365603889390635,
+   "seconds": 84.60027137600002,
+   "boxes": 51068
+  }
+ }
+]

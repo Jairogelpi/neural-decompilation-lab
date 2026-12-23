@@ -136,3 +136,26 @@ At the end, one verification of the true program with **600 s** instead of 60. S
 - **The counterexamples help** if `verifier` has fewer refuted networks than `more` over the 8 seeds, by at least 3. Otherwise no difference is claimed.
 - **The verifier is the limit for a k** if fewer than 3 of the 4 hand-built networks are certified in 600 s. Then better training cannot be enough by itself.
 - 600 s is ten times the limit of the controls. If it is adopted, the cost of the evaluation changes and `DESIGN.md` must say so.
+
+## 9. Result of section 8
+
+`results/f4_certify.json`, 40 networks, 4.0 core-hours. True program at 0.2, with 600 s.
+
+| | Networks | Certified | Refuted | Undetermined |
+|---|---|---|---|---|
+| k = 4, `built` | 4 | 4 (in 3 s) | 0 | 0 |
+| k = 4, `more` | 8 | 4 | 4 | 0 |
+| k = 4, `verifier` | 8 | **6** | 1 | 1 |
+| k = 6, `built` | 4 | 2 (in 83 and 89 s) | 0 | 2 |
+| k = 6, `more` | 8 | 0 | 7 | 1 |
+| k = 6, `verifier` | 8 | 0 | 6 | 2 |
+
+**By the reading of section 8**
+- **No valid recipe for k = 4 or k = 6.** Unseen networks certified with `verifier`: 2 of 4 and 0 of 4; 3 were needed.
+- **The counterexamples help for k = 4** (1 refuted against 4, the difference of 3 that was asked for). **For k = 6 no difference is claimed** (6 against 7).
+- **For k = 6 the verifier is a limit by itself:** it certifies only 2 of the 4 hand-built networks. For k = 4 it is not.
+
+**What else it shows**
+1. **More time does decide.** For k = 4, 15 of the 16 trained networks are certified or refuted within 600 s. A certificate costs 79 to 603 s in trained networks, and 3 s in hand-built ones with the same function.
+2. **The search with questions is blind here.** It found no error above 0.2 in any of the 32 trained networks. The verifier found one in **18**, up to 0.47 in `verifier` and 0.56 in `more`. This adds to the 15 of section 6. That search is still not a strong rival, so it is a reason to do the comparison and not its result.
+3. **Why the counterexamples did not help for k = 6.** In 4 of the 6 refuted networks the rounds, of 20 s each, found one counterexample or none; in 3 of them the final one took more than 80 s. Longer rounds are the first thing to try. This is an explanation after the fact, not tested.
