@@ -277,3 +277,23 @@ def test_an_order_is_found_only_if_the_other_changes_are_clearly_kept():
     assert order_when.order_found(dict(worst=[f(1.4, 1.3, .06, .05), end])) == "B"
     assert order_when.order_found(dict(worst=[f(.05, 1.3, 1.2, .4), end])) == "A"
     assert order_when.order_found(dict(worst=[f(.05, .05, .03, .15), end])) is None and order_when.order_found(dict(worst=[f(1, 1, 1, .4), f(1, 1, .01, .01)])) is None
+
+
+def test_cost_changes_keep_y_and_only_join_bc_first_keeps_few_values():
+    import order_cost as K
+    rng = np.random.default_rng(0)
+    for c in K.CHANGES:
+        x, x2 = K.pairs(rng, c, 200)
+        assert len(x) == 200 and np.allclose(K.goal(x), K.goal(x2))
+        joined = {j: x[:, "abc".index(j[0])] * x[:, "abc".index(j[1])] - x2[:, "abc".index(j[0])] * x2[:, "abc".index(j[1])] for j in K.JOINS}
+        assert [j for j in K.JOINS if np.allclose(joined[j], 0)] == [c[-2:]]
+    x, q = K.cheap(rng, 4000), K.independent(rng, 4000)
+    assert len(np.unique(np.round(x[:, 1] * x[:, 2], 9))) == 4 < len(np.unique(np.round(q[:, 1] * q[:, 2], 9)))
+
+
+def test_only_the_true_program_can_replace_the_first_layers():
+    import order_cost as K
+    for truth in "ABC":
+        s = K.swap(order_limits.O.build("base", {"A": 0, "B": 1, "C": 2}[truth])[0], n=100)
+        best = min(s[:-1], key=lambda r: r[truth])                # in the last layer only y is read, and every program can replace it
+        assert best[truth] < .05 and all(best[p] > .1 for p in "ABCy" if p != truth), (truth, s)

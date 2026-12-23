@@ -219,7 +219,7 @@ def build(arm, i, attempt=0):
 
 # ---------------------------------------------------------------- analysis: sees the network and the four programs, never the truth
 
-def fingerprint(net, kind="step", n=150):
+def fingerprint(net, kind="step", n=150, inputs=inputs, pairs=pairs, moves=MOVES):
     """For each layer and move: how far apart the two inputs of a pair (x, x') still are for the rest of the network, 1 = as two random inputs.
     step      root mean square, over points z, of T(h(z) + h(x) - h(x')) - T(h(z)), where T is the rest of the network
     gradient  the same with the gradient of T at h(z). It is the space U of INVARIANCE.md
@@ -240,8 +240,8 @@ def fingerprint(net, kind="step", n=150):
             out.append(float(np.median(np.sqrt((r ** 2).mean(0)))))
         return np.array(out)
     unit = far(x, x2)
-    out = {m: far(*pairs(rng, m, n)) / unit for m in MOVES}
-    return [{m: float(out[m][l]) for m in MOVES} for l in range(len(unit))]
+    out = {m: far(*pairs(rng, m, n)) / unit for m in moves}
+    return [{m: float(out[m][l]) for m in moves} for l in range(len(unit))]
 
 
 def scores(prints):

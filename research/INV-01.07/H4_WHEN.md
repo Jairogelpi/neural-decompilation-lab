@@ -1,6 +1,6 @@
 # INV-01.07 · H4: when does training from zero produce stages?
 
-**Status:** 2026-12-23. Sections 1 to 4 are **development**. Section 5 is an evaluation written now and **not run**. Follows [H4_CURVED](H4_CURVED.md), section 6.
+**Status:** 2026-12-23. Sections 1 to 4 are **development**. Section 5 is an evaluation written before running it (commit `2768f6d`); section 6 has its result. Follows [H4_CURVED](H4_CURVED.md), section 6.
 
 **In short.** With a very narrow middle layer, some networks trained from zero find an order by themselves, and it is always the same one: multiply first, then choose the sign (B). Sharing outputs and penalising large weights did not produce a clear one.
 
@@ -52,7 +52,7 @@ An order is **found** if a layer before the last hidden one has d ≤ 0.125 for 
 - B may be favoured for other reasons: it treats a and b in the same way, or it is easier to learn.
 - The narrow layer was our decision. The network chose the order, not the place.
 
-## 5. Evaluation, written now and not run
+## 5. Evaluation, written before running it
 
 **Networks, new seeds (4000 to 4059):** 60 without change, 60 with 2 units and 60 with 3. Rule of section 2, unchanged.
 
@@ -64,3 +64,23 @@ An order is **found** if a layer before the last hidden one has d ≤ 0.125 for 
 **Prediction:** an order in 15 to 40 % of the narrow networks, none in the others, and almost all of them B.
 
 **What it cannot show:** H4c itself. That needs another function, where the order that keeps the least is a different one. It is the next step if both criteria are met.
+
+## 6. Result of the evaluation
+
+| Networks | Error ≤ 0.01 | A | B | C | Orders found |
+|---|---|---|---|---|---|
+| No change | 60 of 60 | 0 | 0 | 0 | 0 |
+| Narrow, 2 units | 41 of 60 | 0 | 16 | 2 | 18 (44 %) |
+| Narrow, 3 units | 57 of 60 | 1 | 9 | 1 | 11 (19 %) |
+
+- **First criterion met.** 29 of 98 against 0 of 60, p = 1.5·10⁻⁷. Training from zero can find an order, and a narrow layer makes it more likely.
+- **Second criterion met.** 29 orders found, 25 of them B (86 %).
+- **Predictions:** 15 to 40 % with an order, and it was 30 %. None in the others, right.
+
+**What does not fit so well**
+- **4 of the 29 are A or C.** B is preferred, not compulsory. In development all were B.
+- **7 of 10 narrow networks show no order.** We do not know if they have none or if H4 does not see it.
+- **22 narrow networks did not count**, because of their error: 19 of those with 2 units.
+- **The old condition of use** (≤ 0.3) holds in only 1 of the 29. What it means, and a better test, in [H4_COST](H4_COST.md).
+
+**This does not show H4c.** Its first test, also in [H4_COST](H4_COST.md), failed.
