@@ -44,3 +44,27 @@ def by_hand(i):
     pick = {k: tuple(names.index(q) for q in v) for k, v in {"A": ("a", "(b * sign(c))"), "B": ("sign(c)", "(a * b)"), "C": ("b", "(a * sign(c))"), "ab, c": ("c", "(a * b)")}.items()}
     clean = X.rms(N.y - O.target(N.test)) / N.range
     return dict(i=i, truth=truth, network_error=clean, layers=[{k: N.error(l, s) for k, s in pick.items()} | dict(y=N.error(l, [len(names)]), near5={k: N.error(l, s, k=5) for k, s in pick.items()}) for l in range(len(net) - 1)])
+
+
+JOBS2 = [(c, i) for c, seeds in (("aab, aa first", (7000, 7001)), ("ab(a-b), b(a-b) first", range(7000, 7006)), ("trap: (a-b)s", (7000, 7001)), ("trap: ab(b+c)", range(7000, 7004))) for i in seeds]
+
+
+def second(job):
+    """After the second evaluation, layer 2: what is accepted, what does not know the true middle step, and the error when all that the network uses is given: a, b and c."""
+    case, i = job
+    net, l = X.joined(case, i), 1
+    state, last = X.CASES[case]
+    N = X.Net(net)
+    N.own_error = X.rms(N.y - last(state(N.test))[:, 0]) / N.range
+    n, ub, ut = len(N.exprs), state(N.bank), state(N.test)
+    rebuilt = lambda b, t: X.rms(N.rest(l, N.h[l][X.neighbours(b, t, X.NEAR)].mean(1)) - N.y) / N.range
+    sets = [(j,) for j in range(n)] + list(itertools.combinations(range(n), 2))
+    exact = sorted((N.error(l, s), s) for s in sets if not N.final & set(s) and N.error(l, s, 5000, 200, 5) <= 4 * X.CLOSE)
+    limit = min(X.CLOSE, max(N.own_error, X.TIMES * exact[0][0])) if exact else None
+    good = [(e, s) for e, s in exact if e <= limit]
+    show = lambda s: [X.show(N.exprs[j]) for j in s]
+    knows = lambda s: bool(X.given(N.b[:, list(s)], N.t[:, list(s)], ub, ut).all())
+    share = lambda s: (abs(N.b[X.neighbours(N.b[:, list(s)], N.t[:, list(s)], X.NEAR)][:, :, [0, 1, 2]].mean(1) - N.t[:, :3]) <= X.KNOWN * N.sd[:3]).mean(0).tolist()
+    y = N.b[:20000, -1]
+    return dict(case=case, i=i, own=N.own_error, limit=limit, error_truth=rebuilt(ub, ut), error_inputs=rebuilt(N.bank, N.test), good=len(good), best=[(e, show(s)) for e, s in good[:3]],
+                blocking=[(e, show(s), share(s)) for e, s in good if not knows(s)][:6], full=[(e, show(s), share(s)) for e, s in good if all(N.known(s)[j] for j in N.used)][:3])

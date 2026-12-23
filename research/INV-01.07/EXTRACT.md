@@ -1,6 +1,6 @@
 # INV-01.07 · H4.6: from a network to a program that runs without it. Design
 
-**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10, and its evaluation, **not run**, in section 11. Code: `extract.py`, `extract_why.py`.
+**Status:** 2026-12-23. Design, revised the same day after an external review of the first version (commit `d3de555`). Development is done (section 7) and the rules were fixed before the evaluation (commit `211f0db`). **Result: X1 and X3 failed, 0 of 50** (section 8). The causes are in section 9. A second attempt is in section 10. **Its evaluation also failed:** Y1 by one network, 55 of 70, and Y2 clearly, 18 of 40; Y3 was met (sections 11 to 13). Code: `extract.py`, `extract_why.py`.
 
 **Goal.** Go all the way once: network → middle step → program without the network → certificate. Until now half of the network was always inside, and the programs to choose from were written by us.
 
@@ -220,3 +220,50 @@ s is the sign of c. The first seven rows are 70 networks and the last four are 4
 **Predictions:** Y1 between 56 and 70, Y2 and Y3 met. The greatest risk is a·b·(a − b) through b·(a − b): given a, two values of b give the same number, and the difference is small near them.
 
 **What it would not show:** the same as in section 5. The networks are still prepared by us, and the functions are so small that the rival finds the program from outside.
+
+## 12. Result of the second evaluation
+
+110 new networks, criteria published before (commit `f44970a`). `extract2.json`.
+
+| Criterion | Needed | Result |
+|---|---|---|
+| **Y1:** right middle step and certified program | 56 of 70 | **55. Not met** |
+| **Y2:** middle steps where none is expected | At most 2 of 40 | **18. Not met** |
+| **Y3:** more right middle steps than the rival | p < 0.01 | **Met:** only ours 20, only the rival 5, p = 0.002 |
+
+| Networks (10 each) | Expected answer | Rival: right middle step |
+|---|---|---|
+| (a − b)·s, difference first | 10 | 10 |
+| a·a·b, a² first | **0** | 0 |
+| (a − c)·(b + c) | 10 | 10 |
+| a·b·(b + c), a·b first | 10 | 0 |
+| a·b·(b + c), b·(b + c) first | 10 | 10 |
+| a·b·(a − b), a·b first | 10 | 0 |
+| a·b·(a − b), b·(a − b) first | **5** | 10 |
+| Last step a sum, 20 | 20 "finished" | – |
+| Trap (a − b)·s | **0:** it gives (a − b, s) | – |
+| Trap a·b·(b + c) | **0:** 8 with a middle step and 2 "no set" | – |
+
+- **55 is not 56.** The criterion is not met, and it is not rounded.
+- **Y3 is the first time in an evaluation that opening the network adds something.** In a·b·(b + c) and a·b·(a − b), each prepared in two ways, the method names the right one in 35 of 40 networks. A method that only sees answers gives the same answer for both ways, and can be right in 20.
+- When the right middle step was found, the program was always certified: 55 of 55.
+- Our prediction of Y2 was wrong. That of Y1 too, by one.
+
+## 13. Why (diagnosis, after seeing the result)
+
+14 networks looked at, layer 2, `extract2_why.json`.
+
+**1. a·a·b and a·b·(a − b): one set on the edge blocks the right one (15 networks failed).** In a·a·b it is (a³, b·sign of a). It says the same as (a², b), but with our tolerance it gives b in 88 % of the inputs, and 90 % is needed. So "all the others must know it" fails by a hair. It is the defect of section 9 in a smaller form: **a single set has a veto.**
+
+**2. Trap a·b·(b + c): a real invention (8 networks).** The layer needs three numbers, and the language only has sets of two. The only one accepted, (a·(b + c), b + sign(c)), has an error of 0.99 to 1 %. With a, b and c the error is 0.24 %. **The limit was relative to the best set, and here the best set was bad.** It was never compared with giving the inputs themselves. 7 of the 8 give no certified program, because it is outside the verifier, and the other one has no second half.
+
+**3. Trap (a − b)·s: our expected answer was wrong (10 networks).** By section 9, adding and subtracting are part of reading. A layer that keeps a, b and s, followed by something that only reads a − b, is for this method the same as one that keeps a − b. The method gave (a − b, s) in the 10, as it had to. **We had written this limit and did not apply it when choosing the traps.** Section 11 says that the criteria had been checked; it was done for Y1 and Y3, not for Y2.
+- *It does not save Y2:* without those 10, there are 8 inventions in 30, still too many.
+
+## 14. Decision
+
+**Section 11 says: if Y1 is not met, we leave this way. It is not met.** So there is no third correction of the rule followed by another evaluation. Two times a rule has been corrected, and two times the new functions have found another hole.
+
+**What the two evaluations have in common** is not a limit badly chosen. In both, the expected answer was wrong for the same reason: **we do not have a statement of what this method can tell apart and what it cannot.** Without it, neither the traps nor the right answers can be chosen well.
+
+**Proposal** (from an external review, and it is a different work, not a third attempt): first write that statement and prove it, without new networks. What is **stored**, what is **used** and what is **calculated** are three questions, and this method only answers the second. The known pieces are: the sign already applied (section 1), adding as part of reading (section 9), and the proofs of [INVARIANCE](INVARIANCE.md) and [H4_CURVED](H4_CURVED.md). Whether to go on is not decided here.
