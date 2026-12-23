@@ -450,3 +450,67 @@ def test_the_method_on_formulas_uses_the_same_code():
     r = U.judge(N, 0, "B")
     assert r["agrees"] and r["why"] == "found"
     assert U.verdict([dict(case="new: a, b; (a+b)^2", agrees=True)] * 3)["new: a, b; (a+b)^2"] == 3
+
+
+def small_blocks(seed=0):
+    rng = np.random.default_rng(seed)
+    one, two = ([(rng.normal(size=(n, m)), rng.normal(size=m)) for n, m in ((3, 5), (5, 4), (4, 1))] for _ in range(2))
+    return one, two, rng
+
+
+def test_two_blocks_together_are_their_sum_and_the_split_gives_them_back():
+    import same_parts as P
+    one, two, rng = small_blocks()
+    net, split = P.together(one, two, rng)
+    x = order.inputs(rng, 200)
+    assert np.allclose(P.output(net, x), P.output(one, x) + P.output(two, x))
+    assert np.allclose(P.output(P.only(net, split), x), P.output(one, x) + two[-1][1])          # the constant of the output stays in both groups
+    masks = [np.tile(k.astype(float), (200, 1)) for k in split]
+    assert np.isclose(P.mask_gradient(net, x, masks)[0], ((P.output(P.only(net, split), x) - order.target(x)) ** 2).mean())
+
+
+def test_the_use_of_a_unit_does_not_change_if_it_is_rescaled_and_is_the_change_of_the_output():
+    import same_parts as P
+    one, _, rng = small_blocks()
+    x = order.inputs(rng, 300)
+    k = np.array([2., .5, 3, 1, 10])
+    (A, a), (B, b), last = one
+    assert all(np.allclose(p, q) for p, q in zip(P.uses(one, x), P.uses([(A * k, a * k), (B / k[:, None], b), last], x)))
+    changed = 0.
+    for i in range(4):                                                          # unit 0 of the first layer: 3 weights and its constant
+        W, c = A.copy(), a.copy()
+        if i < 3:
+            W[i, 0] *= 1 + 1e-6
+        else:
+            c[0] *= 1 + 1e-6
+        changed += (((P.output([(W, c), (B, b), last], x) - P.output(one, x)) / 1e-6) ** 2).mean()
+    assert np.isclose(changed, P.uses(one, x)[0][0], rtol=1e-3)
+
+
+def test_the_gradient_of_the_learned_split():
+    import same_parts as P
+    one, _, rng = small_blocks()
+    x = order.inputs(rng, 6)
+    m = [rng.uniform(.2, .8, (6, n)) for n in (5, 4)]
+    _, g = P.mask_gradient(one, x, m)
+    for l, i, j in ((0, 2, 1), (1, 3, 2), (0, 0, 4), (1, 5, 0)):
+        up, down = ([q.copy() for q in m] for _ in range(2))
+        up[l][i, j] += 1e-6
+        down[l][i, j] -= 1e-6
+        assert np.isclose((P.mask_gradient(one, x, up)[0] - P.mask_gradient(one, x, down)[0]) / 2e-6, g[l][i, j], atol=1e-6)
+
+
+def test_a_known_split_is_certified_and_two_copies_are_not_different_parts(monkeypatch):
+    import same_parts as P
+    monkeypatch.setattr(P, "SIDES", {1: (("x", 0), [([-1., -1, .2], [1., 1, 1])]), -1: (("-", 0., ("x", 0)), [([-1., -1, -1], [1., 1, -.2])])})
+    monkeypatch.setattr(order, "target", lambda x: np.sign(x[:, 2]) * x[:, 0])
+    gate = lambda s: [(np.array([[1., -1], [0, 0], [5 * s, 5 * s]]), np.array([0., 0])), (np.array([[.5], [-.5]]) * s, np.zeros(1))]      # s a if s c > 0, else 0
+    rng = np.random.default_rng(0)
+    net, split = P.together(gate(1), gate(-1), rng)
+    x = order.inputs(rng, 5000)
+    assert P.judge(net, split, x)["status"] == "certified"
+    assert P.judge(net, [~k for k in split], x)["status"] == "refuted by samples"
+    assert all((a == b).all() for a, b in zip(P.by(P.uses, net, x), split))
+    whole = [(np.hstack([gate(1)[0][0], gate(-1)[0][0]]), np.zeros(4)), (np.vstack([gate(1)[1][0], gate(-1)[1][0]]), np.zeros(1))]
+    copies = [(np.hstack([whole[0][0]] * 2), np.zeros(8)), (np.vstack([whole[1][0]] * 2), np.zeros(1))]
+    assert P.judge(copies, [np.arange(8) < 4], x)["status"] == "swapped groups do not fail"

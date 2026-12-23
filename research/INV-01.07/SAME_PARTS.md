@@ -1,6 +1,6 @@
 # INV-01.07 · Do two cases of a function use the same parts of the network? Design
 
-**Status:** 2026-12-23. Design only, second version, after reading Csordás et al. in full (section 8 says what changed). No code, no network trained, not approved to run.
+**Status:** 2026-12-23. Second version of the design, after reading Csordás et al. in full (section 8), and development done (section 9). **It cannot be evaluated as designed:** the networks give the answer away. The evaluation was not run. **Closed.**
 
 **Question.** For y = s·a·b, with s the sign of c, a network may do the work for c > 0 and for c < 0 with **the same units**, or with **different ones**. From outside both are the same function. Can we find the split when there is one, and prove it?
 
@@ -32,7 +32,7 @@ There is no threshold to adjust except the 5 %, which is the usual one.
 
 ## 3. Networks
 
-Every network has two blocks of equal size, with no weights between them, and the units shuffled. **All have the same pattern of zeros**, so finding the blocks does not give the answer.
+Every network has two blocks of equal size, with no weights between them, and the units shuffled. **All have the same pattern of zeros**, so finding the blocks does not give the answer. *(Wrong: with a verifier it does. See section 9.)*
 
 | 10 of each | What each block learns | Expected |
 |---|---|---|
@@ -90,3 +90,33 @@ What counts is the number of **certified splits**. A certified split cannot be a
 | 36 right answers of 40 | 18 certified splits of 20 | **Our own mistake:** always saying "no split" already got 20 of 40, and a certified split is never wrong |
 | "Same" has no split | Expected, and tested by P3 | Units may separate the cases inside each block |
 | Rival "only answers" | Learned split | A rival that sees only answers cannot propose a split. Theirs can |
+
+## 9. Development: 15 networks (2026-12-23)
+
+Three of each kind and three from zero. Code: [same_parts.py](same_parts.py) and [same_parts_why.py](same_parts_why.py). Results: [same_parts_dev.json](results/same_parts_dev.json) and [same_parts_why.json](results/same_parts_why.json).
+
+The networks learn (largest error 1.7 % of the range), and the true blocks are certified in the 6 networks that have a split, in seconds. The first four rows are the design. The others were tried **after** seeing that it failed, on the same networks.
+
+| Way to split | Certified, of the 6 with a split | Certified, of the other 9 |
+|---|---|---|
+| Ours | **0** | 0 |
+| Activity | 0 | 0 |
+| Learned split | 0 | 0 |
+| The true blocks (known answer) | 6 | 0 of 6 (from zero has no blocks) |
+| Learned split, 4 times longer | 0 | 0 |
+| Learned split, then changing units one by one | 0 | 0 |
+| Ours, then changing units one by one | 3 | 0 |
+| **Pieces:** units joined by weights that are not zero | **6** | 0 |
+
+**What we learn**
+
+1. **The networks are not a valid test.** We gave all of them the same zeros so that finding the blocks would not give the answer. But the two pieces are one candidate, and the verifier says if it is right. So a rival that only looks at zeros gets everything. This is an error of the design, not of the networks.
+2. **Our measure does not find the split.** The greatest risk of section 6 is real: units of the block that should do nothing in a case take between 5 % and 51 % of the total use in that case. It puts 69 % to 82 % of the units in their block, and a few wrong ones break the result.
+3. **The learned split fails by its search, not because there is no answer:** the true blocks have a smaller error, and it does not reach them. This is our adaptation, with one setting; it says nothing about the original method.
+4. **The feared splits inside Same and Trap 2 did not appear.** The best attempt has a largest error of 18 %, and the limit is 5 %. No proof that there is none, and only 6 networks.
+5. **In the networks from zero, the only natural ones, nothing comes close:** the best attempt has a largest error of 31 %. Three networks, and the search is weak, so this is a sign and not a result.
+6. **The verifier is needed.** One split passed 100,000 samples (largest error 3.6 %), and the verifier found an input that breaks the limit.
+
+**Reading.** Where there is a clean split, looking at zeros is enough. Where nobody prepared the network, we see no sign of one. Networks without zeros between blocks could be made, but they would again test only what we prepare.
+
+**Closed (2026-12-23).** The rule is not corrected and the evaluation is not run. Open, and not started: whether networks trained from zero share units between the two cases, or the search is too weak to see a split.
