@@ -514,3 +514,20 @@ def test_a_known_split_is_certified_and_two_copies_are_not_different_parts(monke
     whole = [(np.hstack([gate(1)[0][0], gate(-1)[0][0]]), np.zeros(4)), (np.vstack([gate(1)[1][0], gate(-1)[1][0]]), np.zeros(1))]
     copies = [(np.hstack([whole[0][0]] * 2), np.zeros(8)), (np.vstack([whole[1][0]] * 2), np.zeros(1))]
     assert P.judge(copies, [np.arange(8) < 4], x)["status"] == "swapped groups do not fail"
+
+
+def test_shared_errors_four_inputs_and_what_the_reading_can_and_cannot_say():
+    import shared_errors as E
+    x = E.fours(np.random.default_rng(0), 500)
+    y = order.target(x)
+    assert (y.reshape(-1, 4) == y.reshape(-1, 4)[:, :1]).all() and (abs(x.reshape(-1, 4, 3)) == abs(x.reshape(-1, 4, 3)[:, :1])).all()
+    assert len(np.unique(np.sign(x[:4]), axis=0)) == 4
+    assert E.reading(np.zeros(len(y)))["answer"] is None                        # exact network
+    assert E.reading(.01 * (x[:, 0] * x[:, 1]) ** 2)["answer"] is None          # (a b)^2 = y^2: only a function of y
+    assert E.reading(1e-15 * np.random.default_rng(1).normal(size=len(y)))["answer"] is None
+    for p in "ABC":                                                             # an error made after joining is only in the part of its order
+        u = order_limits.state(p, x)
+        r = E.reading(np.sin(3 * u[:, 0] + 1) * np.cos(2 * u[:, 1] - 1))
+        assert r["answer"] == p and np.isclose(r["shares"][p], 1)
+    a, v = x[:, 0], np.sign(x[:, 2]) * x[:, 1] + .01 * x[:, 1]                  # order A with an error before joining: known failure
+    assert E.reading(a * v - y)["answer"] == "B"

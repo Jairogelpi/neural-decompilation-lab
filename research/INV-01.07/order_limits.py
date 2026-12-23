@@ -90,13 +90,21 @@ def train(depth, width, seed, steps=30000, size=512, lr=3e-3, draw=O.inputs, goa
     return [(p[2 * l], p[2 * l + 1], np.eye(len(p[2 * l + 1]))) for l in range(depth)] + [(p[-2], p[-1])]
 
 
-def stitched(truth, seed):
-    """A network with trained weights and known order: one part learns the variables of the middle step, another one the last step, and they are joined.
-    Its second hidden layer is read only through those variables."""
-    first = train(2, 64, seed, goal=lambda x: state(truth, x))
-    second = train(2, 64, seed + 500, draw=lambda rng, n: state(truth, O.inputs(rng, n)), goal=lambda u: u.prod(1, keepdims=True))
+def halves(truth, seed):
+    """One part learns the variables of the middle step, another one the last step."""
+    return (train(2, 64, seed, goal=lambda x: state(truth, x)),
+            train(2, 64, seed + 500, draw=lambda rng, n: state(truth, O.inputs(rng, n)), goal=lambda u: u.prod(1, keepdims=True)))
+
+
+def join(first, second):
     (V, c), (W, b, R) = first[-1], second[0]
     return first[:-1] + [(V @ W, c @ W + b, R)] + second[1:]
+
+
+def stitched(truth, seed):
+    """A network with trained weights and known order: two parts learned apart, and joined.
+    Its second hidden layer is read only through the variables of the middle step."""
+    return join(*halves(truth, seed))
 
 
 def describe(net):

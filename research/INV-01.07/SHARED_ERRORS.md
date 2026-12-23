@@ -1,6 +1,6 @@
 # INV-01.07 · Do the errors of a network show the order of its calculation? Design
 
-**Status:** 2026-12-23. Design only, second version: the measure was replaced after a review (section 8). No code, no network trained, not approved to run.
+**Status:** 2026-12-23. **Closed in development** (section 9): right order in 8 of 12 networks, and 10 were needed. It never named a wrong one, but it cannot see order B, for a reason that is not the size of the sample. The evaluation was not run.
 
 **Question.** For y = s·a·b (s is the sign of c), a network may choose the sign first or multiply first. The right answers are the same. **Are the mistakes different, and do they tell which one it was?**
 
@@ -110,3 +110,32 @@ Also 60 networks from zero without a narrow layer: described, they decide nothin
 **Left out: small changes of the weights.** If the weights after a layer are changed a little, inputs that are equal in that layer still give equal outputs. It is a good way to ask *where* they are joined. But the changed weights also read what is stored in the layer and not used, so two inputs that the network treats as equal would look different. That is the problem of stored and used that we already know ([LIMITS_OF_USE](LIMITS_OF_USE.md)). To change only the constants avoids it, but it sees only slopes, and a sum has the same slope everywhere. It may be a second reading, not a correction of this one.
 
 **Left out: joining many kinds of evidence to reduce the list of programs.** The verifier cannot take part in choosing the order: A, B and C are the same function, and all three are certified. And each filter may throw away the right program, so the losses add up. It needs first one source of evidence that is reliable, and a function that a direct search does not find; for s·a·b a direct search is enough.
+
+## 9. Development: 20 networks (2026-12-23)
+
+Code: [shared_errors.py](shared_errors.py). Results: [shared_errors_dev.json](results/shared_errors_dev.json).
+
+| Networks | Right | Wrong | Cannot say | Share of the true order |
+|---|---|---|---|---|
+| Order A | 4 of 4 | 0 | 0 | 0.57 to 0.67 |
+| **Order B** | **0 of 4** | 0 | **4** | 0.32 to 0.37 |
+| Order C | 4 of 4 | 0 | 0 | 0.59 to 0.66 |
+| From zero (order unknown) | | | 8 of 8 | the three between 0.32 and 0.35 |
+
+| Check of section 5 | Result |
+|---|---|
+| The later error is only in the part of the true order | Yes, in the 12 |
+| The earlier error is spread evenly | Yes: every part between 0.30 and 0.37 |
+| The formula | Right within 0.04 in the 12 |
+| **Right order in at least 10 of 12** | **8: not met. Closed** |
+
+**Why B is not seen.** In A and C the hard step, to multiply, comes after joining, and the earlier error has between 1 and 2 times the energy of the later one. In B the multiplication comes **before**, and what is left is to change a sign, which a ReLU network does almost exactly. There the earlier error has more than 10,000 times the energy of the later one, and the limit is 3.
+
+**So this is a limit of the idea and not of this measure: a step that is done without error leaves no trace in the errors.** Errors show an order only if something hard is done after the inputs are joined. And B is the order that networks from zero choose most (25 of the 29 that H4 found). The second criterion, about B, would have been looked for where nothing can be seen.
+
+**What remains**
+- The formula says before starting if a network of known parts can be read, and it was right.
+- It did not invent an order in the 8 networks from zero, nor in the 4 of order B.
+- "Cannot say" does not mean "no order": the 4 of order B have one.
+
+**Not done, by the rule written before:** the reading is not corrected and the evaluation is not run.
