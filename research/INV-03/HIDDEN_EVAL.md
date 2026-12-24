@@ -1,6 +1,6 @@
-# INV-03 · Hidden variables: design of the evaluation
+# INV-03 · Hidden variables: evaluation
 
-**Status:** 2026-12-24. **Design approved; the code of the laws and of the count ([hidden_eval.py](hidden_eval.py)) was written and uploaded before training any network.** It evaluates the method of [HIDDEN.md](HIDDEN.md) on new networks and on laws that were not used to build it.
+**Status:** 2026-12-24. **Evaluated once. Verdict by the rules of section 5: PARTIAL** (section 10). Sections 1 to 9 are the design; the code of the laws and of the count ([hidden_eval.py](hidden_eval.py)) was written and uploaded before training any network. It evaluates the method of [HIDDEN.md](HIDDEN.md) on new networks and on laws that were not used to build it.
 
 ## 1. The question
 
@@ -85,3 +85,59 @@ About 3 hours of one core for the training (some 4 minutes each), and less than 
 - How the weights compute the step. The method uses only answers.
 - A proof for every length. That is the step after this one, and only if this one works.
 - Novelty. It is not checked.
+
+## 10. Result
+
+45 networks trained once, all good enough. The method was run once and not changed. [Exact machines](results/hidden_exact.json), [training](results/hidden_eval_train.json), [answers](results/hidden_eval.json).
+
+**Verdict: partial.** Found in 21 of 30 networks (70 %; 80 % was needed), and in most of their networks in 4 of the 6 laws (5 were needed). No program in the 15 networks outside. The number of variables is the same with unused memory in 40 of 45.
+
+| Law | Found | Right number of variables | Found, unused memory added | Rival: memory in place of answers |
+|---|---|---|---|---|
+| slow variance | 4 of 5 | 4 | 2 | 2 |
+| two back | 5 | 5 | 5 | 5 |
+| **gate** | **1** | 5 | 2 | 2 |
+| **curved** | **1** | 5 | 1 | 3 |
+| three in a row | 5 | 5 | 5 | 4 |
+| centred lag (3 variables) | 5 | 5 | 5 | 4 |
+| **All** | **21 of 30** | **29 of 30** | 20 | **20** |
+| fold, fading maximum, four back: "no program" | 15 of 15 | | 15 | 15 |
+
+On exact machines the number was right in the nine laws.
+
+### Why gate and curved failed (looked at after the verdict)
+
+All 8 failures there are for the same reason: more than 0.1 of distance in 1,000 steps (0.103 to 0.135). The number of variables is right and R² is 1.
+
+**In all the 10 networks the method had written the true law**, with one coefficient of 0.19 in place of 0.20 in one of them. Then we compared the networks with their true law ([numbers](results/hidden_eval_why.json)):
+
+| Largest distance in 1,000 steps | Inputs of the method (many at −1 and 1) | Inputs like those of training |
+|---|---|---|
+| gate | 0.100 to 0.140 | 0.032 to 0.052 |
+| curved | 0.077 to 0.132 | 0.019 to 0.047 |
+
+So there it is **the network that leaves its law**, with inputs that it saw very seldom. The true program would also fail our criterion in most of these networks. The criterion was badly thought out: it asks a program to follow the network at 0.1, and we let in networks after checking them only with other inputs. **The verdict does not change.** To change it, the criterion has to be fixed and tested with new networks.
+
+The remaining failure, one *slow variance*, is of another kind: the best program with two variables was at 0.125 and none was accepted. That network is also far from its law (0.199).
+
+### What our idea adds to the search: nothing that we can see
+
+**The same search looking at the memory finds 20 of 30, against 21.** Section 6 said that we would say so. To use the answers is not what makes the search work. The part that does the work seems to be asking for the fewest variables that close. The rival was not run with unused memory added.
+
+### Counting without a language
+
+Local directions of the answers give the right number in **40 of 45**: 30 of 30 inside, and also 10 of 10 in *fold* and *fading maximum*, where no law can be written. In *four back* it says 3 in place of 4 in the five networks: our futures have 3 inputs, and the fourth variable cannot be seen with less than 4.
+
+### Causal check
+
+With the memory of a past with the same variables, later answers change by 0.081 of their variation at most. With only the same output, by 0.81 or more.
+
+### Our predictions of section 7
+
+*Gate* was to be found, and it was not. *Centred lag* was doubtful, and it was found in all. *Slow variance* did cost one. The local count did not fail in *three in a row*.
+
+### What can be said
+
+- **Held on new laws:** the number of hidden variables and which ones they are, inside a language that is given, in small networks. In *three in a row* the method did not answer "the last two inputs" but the last input and the product, which is what has to be remembered.
+- **Not held:** that the program stays within 0.1 of the network with any allowed inputs. That is just what a proof has to give.
+- **Not shown:** an advantage of using the answers, how the weights compute, any proof, or novelty.

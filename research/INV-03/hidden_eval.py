@@ -55,6 +55,16 @@ def run(job):
     return {k: v for k, v in out.items() if k not in ("local", "swap")}
 
 
+def why(row):
+    """After seeing the verdict: how far is each network from its TRUE law, with the inputs of the method (many at the limits) and with those of training?"""
+    net, out = H.system(row["net"]), dict(task=row["task"], seed=row["seed"])
+    rng = np.random.default_rng([list(H.TASKS).index(row["task"]), row["seed"], 986])
+    for name, x in (("method", H.inputs(2000, 1000, rng)), ("training", rng.uniform(-1, 1, (2000, 1000)))):
+        gap = abs(H.truth(row["task"], x)[0][1:] - H.play(net, H.begin(net, 2000), x)[1].T).max(1)
+        out[name] = [float(gap[:n].max()) for n in (10, 50, 1000)]
+    return out
+
+
 def found(r):
     return r["found"] == r["right"] and min(r["r2"]) >= .99 and r["far_1000"] <= H.FOLLOW
 
