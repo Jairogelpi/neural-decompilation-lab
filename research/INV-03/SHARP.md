@@ -97,7 +97,7 @@ And about the four of *variance*: their programs are already as near to the netw
 
 ## 7. Can we know before the proof which networks will be proved? (design)
 
-**Status:** 2026-12-24. **Design, not approved. No code, nothing run.** It adds a question to the evaluation of section 4 and changes nothing in it: not the method, nor its criteria.
+**Status:** 2026-12-24. **Design, not approved. No code, nothing run.** Changed the same day after looking for earlier work. It adds a question to the evaluation of section 4 and changes nothing in it: not the method, nor its criteria.
 
 ### The question
 
@@ -122,6 +122,27 @@ We expected the first to matter, and here it says nothing. But this is a clue, n
 - **The first time we counted with all the networks, the 56 held ones included** (0.80 of 428 pairs). So the 56 are **not clean for this question**, although nobody has seen their results with the new method.
 - We have not compared it with the distance between network and program, which is the obvious rival.
 
+### What is already known
+
+Searched on 2026-12-24, after writing the first version of this section and before any code. The third column says how much was read: P, the paper in part; A, only the abstract.
+
+| Work | What it says | Read | What it means here |
+|---|---|---|---|
+| [Gross et al., Compact Proofs](https://arxiv.org/abs/2406.11779) (NeurIPS 2024) | 151 small transformers and 102 ways of proving a bound of their accuracy. Proofs that use less understanding are longer, and a more faithful simplification gives tighter bounds. "Structureless" errors that pile up are the main obstacle | P | **The nearest one. The general idea of this section is theirs:** what is not explained is what makes a proof expensive |
+| [Xiao et al.](https://arxiv.org/abs/1809.03008) (2018) | Networks with fewer ReLUs that can be on and off are verified 4 to 13 times faster, with almost the same accuracy | P | Two networks equally good can differ in how hard they are to verify: known. **And it is a rival that we had forgotten** |
+| [Kaulen, König and Hoos](https://mlanthology.org/aaai/2025/kaulen2025aaai-dynamic) (AAAI 2025) | Predicts if a verification by parts will end in time, from features of the case and of the search | A | To predict the success of a proof is not new |
+| [Guo, Tegmark et al., MIPS](https://arxiv.org/abs/2402.05110) (2024) | Turns recurrent networks into code: 32 of 62 tasks. Two causes of failure: noise and curvature too strong in the hidden state, and tasks with continuous variables | P | The same suspicion, about the extraction. They describe the failures; in what we read they do not predict them |
+| [Dave, Kifer and Giles](https://arxiv.org/abs/2402.02627) (2024) | 3,600 recurrent networks turned into automata. The kind of cell and how well it was trained change how stable the extraction is | A | How far extraction depends on the training is already studied, with symbols |
+| [Marraffa et al.](https://arxiv.org/abs/2510.13519) (2025) | Reduces trained recurrent networks to one or two variables on a surface that attracts them, and measures the distance to it (*manifold fitting error*) | P | **Our rest is a measure of the same family.** They use it to say how good the reduction is, not to predict a proof |
+| [Turner, Dabholkar and Barak](https://proceedings.neurips.cc/paper/2021/hash/d530d454337fb09964237fecb4bea6ce-Abstract.html) (2021), and [a study of 3,400 networks](https://pmc.ncbi.nlm.nih.gov/articles/PMC13151944/) (2025) | Networks trained alike and equally good have different inner dynamics, that show outside the training. Harder tasks and larger networks make the dynamics more alike | P | The fact under "a reason to expect it" is known. They do not relate it to proofs |
+| [Girard and Pappas](https://hal.archives-ouvertes.fr/hal-00307020) and those who follow them | A small system follows a large one with a bounded error for every time, if a function of the distance between them does not grow | Only what others say of it | Claim 9 belongs to this family |
+
+**What is left as ours, if it works:** that the size of the unexplained memory, measured before the proof, tells apart **networks trained in the same way for the same law**, in proofs for every length and with a program that nobody gave. Compact Proofs compares above all ways of proving; here the method is one and the networks change. They also look at differences between networks (how near a part is to rank one, against the bound), so even this is a matter of degree. **It is a modest addition, not a new principle.**
+
+We have not found this exact test. It was a search of one session: one database asked for payment and another reached its limit, so this is **not** a review.
+
+**What the search changed in the design:** a third rival, the units that can be on and off; and one more measure that is only reported. By the work of Marraffa et al., a large rest can have two causes: the memory keeps something of its own, or it is a function of the program that a polynomial of degree 2 does not follow well. The second would be a fault of ours and not of the network. The rest with degree 4 tells them apart.
+
 ### What is measured
 
 All of it is calculated and **saved before the proof of that network starts**, with random numbers of its own, so that the proof does not change.
@@ -131,7 +152,8 @@ All of it is calculated and **saved before the proof of that network starts**, w
 | **Prediction** | The largest norm of the rest in 2,000 runs of 40 steps, with the program to read and E of degree 2. Smaller means "easier". One number, with nothing to adjust |
 | Rival 1 | The largest distance between the outputs of network and program in 1,000 steps (`distance`, [whole_eval.py](whole_eval.py)) |
 | Rival 2 | Growth, as in [whole.py](whole.py) |
-| Only reported | The rest divided by the size of the memory; the same counts comparing only networks with the same training |
+| Rival 3 | How many hidden units are on in some step and off in another, in the same runs as the prediction |
+| Only reported | The rest with E of degree 4; the rest divided by the size of the memory; the same counts comparing only networks with the same training |
 
 A linear change of the coordinates of the program does not change the rest, because E can absorb it. So it does not matter in which ones the proof is made.
 
@@ -149,8 +171,8 @@ A linear change of the coordinates of the program does not change the rest, beca
 
 | Verdict | Condition |
 |---|---|
-| **Worth a clean test** | At least 0.70, p < 0.05, and at least 0.10 better than each of the two rivals |
-| **Refuted here** | At most 0.55, or not better than the distance |
+| **Worth a clean test** | At least 0.70, p < 0.05, and at least 0.10 better than each of the three rivals |
+| **Refuted here** | At most 0.55, or not better than one of the rivals |
 | **Not decided** | Anything else, or fewer than 40 pairs |
 
 p: the labels "proved" are shuffled 100,000 times inside each law, and we count how often the score is as high. It treats networks, not pairs, as the cases.
@@ -161,11 +183,11 @@ p: the labels "proved" are shuffled 100,000 times inside each law, and we count 
 
 ### What would make a success worth less
 
-- **Part of it is expected.** The box has to contain the rest, so a larger rest gives a larger box and a more difficult proof. What is not given in advance is that this, and not the distance or the forgetting, is what separates trained networks.
+- **Part of it is expected.** The box has to contain the rest, so a larger rest gives a larger box and a more difficult proof. What is not given in advance is that this, and not the distance, the forgetting or the units that switch, is what separates trained networks.
 - **The rest is not a property of the function.** The same network can be written with its memory multiplied by any invertible matrix, and the rest changes. It can only compare networks trained in the same way. A better measure would not depend on that; we do not have one.
 - **It predicts the proof, not the extraction.** It needs the program.
 - It does not say how the hidden units share the calculation. A small rest says that the memory **is** the state of the program, almost entirely.
-- Four laws, small networks. Novelty is **not established**: we have not searched for this question yet, and it must be done before saying anything about it.
+- Four laws, small networks. Novelty is **not established**, and the general idea is not ours (see "What is already known").
 
 ### Cost
 
