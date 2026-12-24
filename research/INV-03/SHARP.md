@@ -153,6 +153,18 @@ We have not found this exact test. Two rounds: web search, and then open indexes
 
 **So a proof for every length, a small independent checker and bounds of the rounding are not new, not even together.** What we have not found is all of it with **states and inputs that are real numbers**, a network trained without any special design, and equations that nobody gives. There the answer cannot be exact: it is a distance of at most ε. Three of these four works are from the last four months, so this must be looked at again before publishing anything.
 
+**A third round tried to break that last sentence:** eight searches only about states and inputs that are real numbers, and the works that cite [invariants of recurrent networks](https://arxiv.org/abs/2004.02462).
+
+| Work | What it does | Read | What it takes from us |
+|---|---|---|---|
+| [Balanced reduction of recurrent equilibrium networks](https://arxiv.org/abs/2612.03479) (December 2026) | Makes a trained recurrent network smaller, with real states and inputs, and bounds the error at every time | P | **"A proof for every length with real numbers" is not new either.** What comes out is a smaller network, not equations. It asks for a special kind of network, stable by design, and odd functions such as tanh. The bound is a multiple of the total size of the inputs so far. So (our deduction) with inputs that never stop it does not give a fixed ε at each time |
+| [Certified neural approximations](https://arxiv.org/abs/2505.15497) (2025) | Proves how near a network is to known equations, cutting the space in parts, and treats the error as a small push | A | The same tools as ours in the opposite direction: from known equations to a network |
+| [Verification through a small hidden space](https://arxiv.org/abs/2512.13593) (2025) | Reduces a system to few variables and guarantees that the reduction contains the true behaviour | A | A small system that stands for a large one, with a guarantee: known. The result is a finite abstraction |
+| [Agents with a recurrent network](https://doi.org/10.65109/vnpn5497) (2023) | Verifies ReLU recurrent networks without a limit of time | A | ReLU, real states and every length: known, for properties and not for programs |
+| [DiffRNN](https://arxiv.org/abs/2007.10135) (2020) | Certifies that two similar recurrent networks give nearly the same | A | A proof of nearness between two recurrent systems: known |
+
+**What is left standing after the three rounds:** from an ordinary ReLU recurrent network with real states and inputs, to get **equations that nobody gave, that a person can read**, and to prove a fixed distance ε for every length. Each piece is known. **What we have not found is the chain, and the chain is all that we could claim.** Not to find it is weak evidence: the names change from one field to another, and control theory in particular has been looked at very little.
+
 **What the search changed in the design:** a third rival, the units that can be on and off; and one more measure that is only reported. By the work of Marraffa et al., a large rest can have two causes: the memory keeps something of its own, or it is a function of the program that a polynomial of degree 2 does not follow well. The second would be a fault of ours and not of the network. The rest with degree 4 tells them apart.
 
 ### What is measured
