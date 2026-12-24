@@ -155,7 +155,7 @@ So what decides is not if the memory forgets, but **what the part that stays doe
 
 | | Across, it fades | Across, it stays |
 |---|---|---|
-| **The program forgets** | Claim 13 | Claim 17: a fixed bound, small if μ is small |
+| **The program forgets** | Claim 13 | Claim 17: a fixed bound, small if μ is small (and without Q if μ and β are 0, section 11) |
 | **The program keeps** | Claim 15: a fixed bound only if the program is exact | Nothing here helps, except if μ = 0 |
 
 It is a simple sum. Stability across a surface is a known subject in control theory (transverse stability, invariant manifolds), and we have not looked for this form of it.
@@ -208,3 +208,86 @@ The review asks if what stays in the memory of *Product C* changes its later ans
 **Why our proof could not do it.** It asks for a box that comes back in **all** the directions. Along something that stays, a box never comes back smaller. Claim 17 does not ask for that. But a bound Q for every length still has to be proved, and that is the difficult part: something that stays may also grow slowly.
 
 **Smallest experiment** (not approved): in *Product C* only, find the direction that stays, follow it for 1,000 steps and more, and see (1) if it stays in a bounded interval, (2) if it takes separate values or any value, and (3) how much it moves the rest, which is μ. If it grows without limit or μ is not small, claim 17 is of no use for this network. It is one network and minutes of one core.
+
+## 11. What part of the memory can be thrown away
+
+An outside review of `80deff4` proposes to measure memories by their effect on the future, to look for the directions that never matter, and to extract the program only from what is left. It also gives an example: a′ = 0.5a + 0.5x, b′ = 2b, output a. There b grows without limit and the program for a is perfect. **It is right**, and it also shows that the Q of claim 17 is not always needed: if what stays touches neither the state of the program nor the output (μ = 0 and β = 0), the bound of claim 17 does not contain Q. (In a computer b ends in infinity, and 0 · infinity is not a number.)
+
+Two claims follow. **Proofs on paper, not reviewed, nothing run.**
+
+**Notation.** Unit j reads the memory with the column Aⱼ and writes the row Vⱼ, so the step is h′ = Σⱼ relu(h·Aⱼ + x·Bⱼ + bⱼ)·Vⱼ + c. K is a set of directions of the memory (a subspace).
+
+**Claim 18 (which directions never matter).** Suppose that v·r = 0 for every v in K, and that **each unit either does not read K (v·Aⱼ = 0 for every v in K) or writes only inside K (Vⱼ is in K)**. Then h and h + v give the same outputs for every future.
+*Proof.* The units that do not read K do not change. The others change by a number times Vⱼ, which is in K. So the two next memories differ again by something in K, and r does not see it. ∎
+
+- **There is no need to go through the regions of the ReLUs**, which the review sees as the critical difficulty. The condition is on each unit.
+- **The largest K is found in a few steps.** Start with the list O = {r}. If a unit has Vⱼ·o ≠ 0 for some o in the space of O, add Aⱼ. Repeat until nothing changes, at most as many times as the memory has numbers. K is what is perpendicular to O. (Every K that satisfies the claim stays perpendicular to O at each step.)
+- **In a region** where some units are always on and others always off, forget the second and add the first in one matrix M = Σ Aⱼ·Vⱼ. The condition for them is only K·M inside K.
+- **It is also necessary**, in an open region where the other units switch on different planes, for the step to make sense "without K". When unit j switches, the slope in the direction v jumps by (v·Aⱼ)·Vⱼ, and this jump has to be in K.
+
+**The bad news (deduction).** In a trained network the weights are not exactly zero, so all the units that switch write something that r sees. All their Aⱼ enter O in the first round. If there are as many independent ones as numbers in the memory, **K is empty: nothing can be thrown away exactly**. With 64 units and 16 numbers of memory this is what we expect, unless few units switch where the network goes. So the plan "first remove what does not matter, then extract" will probably remove nothing in our networks if it asks for exactness.
+
+**What is left is the approximate version**, and it can be read from the weights. If p leaves out K, one step adds to the state at most ‖v‖ times
+
+  **μ ≤ Σⱼ |u·Aⱼ|·‖p(Vⱼ)‖**, the largest over the directions u of K of length 1, only with the units that are not always off.
+
+It is the μ of claim 17 (in the units of p). So claim 17 with Q cannot be avoided in general, but its μ needs no sampling.
+
+**Claim 19 (what has to fade is the effect, not the memory).** With 0 < γ ≤ 1, let
+
+  D(h, h′) = largest over the futures w, not empty, of |N(h; w) − N(h′; w)| / γ^(length of w).
+
+Then D(F(h, x), F(h′, x)) ≤ γ·D(h, h′). If γ < 1, D(first memory, E(first state)) ≤ δ/(1 − γ), and D(F(E(z), x), E(f(z, x))) ≤ δ for every z in C and x, then D(memory, E(z)) ≤ δ/(1 − γ) at every time, and the outputs differ by at most α + γδ/(1 − γ), with α the largest |r·F(E(z), x) + o − g(z, x)|.
+*Proof.* A future w after x is the future xw from before, one step longer: this gives the γ. The rest is the proof of claim 13, because D satisfies the triangle inequality. The next output is a future of length 1. ∎
+
+- **It asks nothing of the memory.** What never reaches the output has D = 0, also if it grows without limit. Claim 13 is the case where D is replaced by a norm.
+- **With γ = 1**, which is the distance of the review, the errors do not grow **but they do not fade either**: after t steps we only get t·δ. Not amplifying is not enough for every length. The γ < 1 is what does the work, and D is then finite only if the effects fade at that speed.
+- **D cannot be calculated in general.** But any V with V(F(h, x), F(h′, x)) ≤ γV(h, h′) and |r·(F(h, x) − F(h′, x))| ≤ γV(h, h′) is an upper bound of D. That is what has to be searched. If V is a length that is zero on some directions, claim 18 says which ones they can be.
+
+### What exists already (search of 2026-12-24)
+
+| Work | What it has | Read |
+|---|---|---|
+| [Collins and van Schuppen](https://ir.cwi.nl/pub/11003) (2004) | **To decide if a continuous piecewise affine system is observable is undecidable** (theorem 11) | The theorems |
+| [Model reduction based on observability](https://doi.org/10.1109/snr.2016.7479381) (2016), and [an earlier one](https://ir.cwi.nl/pub/17075) (2010) | Make a discrete-time piecewise affine system smaller by its structure and observability, with the same answers. **It is the first half of the algorithm of the review** | A |
+| Li and Rabitz (1989), in [CLUE](https://arxiv.org/abs/2004.11961) | A linear reduction is exact if and only if its kernel is invariant under the slopes at every point; CLUE finds the best one for polynomials. **Claim 18 is this, written for ReLU** | P |
+| [Semi-contraction](https://arxiv.org/abs/2005.09774) (2021), and [for systems that switch](https://arxiv.org/abs/2512.16338) (2025) | Stability with a length that is zero in some directions | A |
+| [Time-discounted stability](https://doi.org/10.1109/cdc42340.2020.9304034) (2020), [fading memory in state space](https://arxiv.org/abs/2603.23814) (2026) | Discounted effects, and outputs that forget even if the state does not. **Claim 19 is of this family** | A, P |
+| [Approximate information state](https://arxiv.org/abs/2010.08843) (2022) | A summary of the past, with a bound from its errors in the output and in the next step | A |
+| [Bisimulation for networks](https://arxiv.org/abs/2110.03726) (2021), [REDNet](https://arxiv.org/abs/2308.03330) (2023) | Smaller networks that calculate exactly the same, without recurrence | A |
+| [Compression by controllability and observability](https://arxiv.org/abs/2607.05457) (2026) | Counts the directions of the hidden state that the data reach **and** the output sees, in trained networks. Measured with data, without recurrence and without a proof. **The nearest to the idea of the review** | P |
+| [Bisimulation learning](https://doi.org/10.1007/978-3-031-65633-0_8) (2024), and [with several resolutions](https://arxiv.org/abs/2509.17739) (2025) | **Learn which states are the same from examples, prove it, and use each counterexample to repair it.** The result has a finite number of states. The second lets the tolerance change from state to state, and serves some systems that do not contract (without inputs, and that end in one point or leave the region) | A, P |
+| [TALLY](https://doi.org/10.5281/zenodo.25139423) (2026) | A recurrent network that learned a rule with small errors: the error of one step predicts how it fails with the length, and the exact rule is proved for every length. **Finite rules only** | A |
+| [Weiss et al.](https://arxiv.org/abs/1711.09576) (2018) | Counterexamples that decide **how finely the memory of a recurrent network is cut**, not only the answers of the automaton | Known before |
+| [The price of knowing how a network computes](https://arxiv.org/abs/2611.08469) (2026) | How many interventions a claim about the **mechanism** costs: the distance to the nearest mechanism that makes it false. Trained recurrent networks with 100 % of accuracy have different inner parts | P |
+| [nd](https://github.com/thebasedcapital/neural-decompile) (2026) | Small recurrent networks with **whole** weights to automata, proved for every length; one network with 254 of 254 right had the wrong algorithm. Not certified if the weights are not whole numbers | Its page |
+| [Hidden objectives](https://arxiv.org/abs/2503.10965) (2025) | Teams that must find what another team hid in a model | A |
+
+A = abstract, P = parts of the text. None of them has been reviewed by us in full.
+
+**How it was searched.** Agent Reach reached its free limit after two questions. In its place: another web search engine, six free indexes at the same time (1,316 works), and the works that cite the 16 nearest ones (654 citations; three of the 16 have none yet). The lists were put in order by words of the title and the abstract, and only the first 70 or so of each were looked at. **To follow the citations gave more than to search by words.** Semantic Scholar refused almost every question. So there may be more.
+
+**We have not found claim 18 written for a recurrent ReLU network, but it follows in a few lines from Li and Rabitz: we do not call it new.** Nor have we found the whole chain (ordinary network, real states and inputs, equations that nobody gave, a proof for every length).
+
+### What can be kept for ever: something that section 8 did not know
+
+[Train short, act long](https://arxiv.org/abs/2605.12206) (2026; P) studies memories that must hold a cue for any time. Its theorem 3.9: if this has to survive **any** small error at each step, the memory needs several separate attractors. A perfect sum, or a line of values that stay still, is not enough. The reason is simple: along a line of values that all stay, small pushes lead from one end to the other.
+
+What we deduce, for programs:
+
+- **What a network keeps robustly for every length is a choice among separate values. What takes any value has to fade.** So the natural form of a program that is right for every length is *a finite part, that says in which mode it is, and equations that fade inside each mode*. Our grammar has only the second part.
+- **It does not bring back the sentence that we withdrew** ("only laws that fade, or that keep separate values, can be decompiled"). An exact program of an exact sum is still right for every length by induction. What the theorem closes is the way with rounding, when the errors of the two runs are bounded apart. It is the problem of section 8, now with a theorem. It is about the worst error, and real rounding is not chosen by an enemy.
+- **It suggests where to look for a law that keeps something:** not a sum, but a law with modes (for example, one that changes what it does after a large input, and remembers it). The proof would be: the regions of the modes do not mix, and claim 13 or 19 inside each one.
+- **For *Product C*** it only gives a question: is what stays one of several separate values, or something that fades very slowly? The theorem does not decide it, because it speaks of what the output needs, and here the output hardly uses it.
+
+Systems with modes and equations are an old subject (hybrid systems), and there are methods to find them from data. **We have not searched this part**, so nothing is said about novelty.
+
+### Smallest experiment (not approved). It goes before the one of section 10
+
+In *Product C*, without training or running anything, only with its weights and the region it visits: (1) how many units switch there; (2) the largest K; (3) for each size of K, the smallest μ that we find. 
+
+- **If K is empty and no K has a small μ**, the plan of removing first is discarded for this network, in one minute of one core.
+- **If some K has a small μ**, section 10 measures its Q, and claim 17 can be tried.
+- **Controls with a known answer:** unused memory that fades, that stays, that grows, and that touches the output a little. The method has to find the first three exactly and give the μ of the fourth. For the network of the review, K = the direction of b.
+
+The comparison of four methods in the review (whole memory, PCA, predictive states, observability) comes only after this. If K is empty, there is no fourth method to compare.
