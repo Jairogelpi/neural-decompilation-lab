@@ -49,6 +49,14 @@ Depth: **F** = full text; **M** = main text, or most of it, without appendices; 
 | [Harapanahalli and Coogan](https://arxiv.org/abs/2408.01273) (2024), first part | Invariant polytopes: the system is written with more coordinates than its state has, and a box there is a polytope here | Exactly what a wide cell needs: one coordinate for each hidden unit |
 | [Approximate bisimulation for neural networks](https://arxiv.org/abs/2202.01214) (2022), S | A bound of the distance between two networks for the same inputs | Claim 3 is a relation of this family |
 
+| [Extract, Audit, Certify](https://doi.org/10.5281/zenodo.22804284) (2026), S, not peer reviewed as far as we saw | Small recurrent networks with a **finite alphabet**: the machine is extracted by merging pasts with the same futures, and boxes prove the network for every length (parity: yes) | **The whole chain already exists for finite states.** The specification must be known. What is left for us is numbers, not symbols |
+| [What can a recurrent state safely forget?](https://arxiv.org/abs/2609.23366) (2026), main text, in part | States with the same futures form a quotient. What is erased without changing the answers has at most (size of the memory − predictive dimension) directions. Guarantees by sampling, on a declared set of tests | The principle of HIDDEN.md is theirs too, and better developed. No program is extracted, in what we read |
+| [Sparse dynamics from partial observations](https://www.nature.com/articles/s42005-022-00987-z) (2022), S | Finds hidden variables and their equations from what is seen, for differential equations | **Finding hidden variables and laws is known.** They also say that the variables come out up to a change of coordinates |
+| [SINDy-SHRED](https://www.pnas.org/doi/10.1073/pnas.2508144123) (2026), S | A recurrent network trained so that its inside follows short equations | It changes the training; we take the network as it is |
+| [Non-Euclidean contraction of recurrent networks](https://doi.org/10.23919/acc53348.2022.9867357) (2022), S | Norms in which a recurrent network forgets, found by linear programs | Finding coordinates in which a network forgets is not new |
+
+**The gap, as far as these searches show (24 December 2026, not exhaustive):** hidden variables that are **real numbers**, found without being told, turned into a program, **and** a proof for every length that a network trained without restrictions follows it. We found each half and not both together. We do not have both together either.
+
 **Not read, although the plan named them:** AI Feynman 2.0, hidden symmetries of ReLU networks, minimising neurons, and Kolmogorov or circuit complexity. The counting arguments (not every function has a short program) are textbook results. No code of others was run.
 
 ## 3. The common principle
@@ -175,6 +183,10 @@ Then the outputs differ by at most **ε₁ + ε₂ at every time**.
 *Proof.* The real start is s₀·u, so h_t = G(s₀; x₁…x_t) for t ≤ j: the program is followed with error ε₁, and d_j = 0. Condition 2 gives d in D at the times j + 1, …, j + k − 1. From there, condition 1 gives it at every later time. Condition 3 gives the output. ∎
 
 *ε₁ one restart at a time.* The difference between the output of G(s; x₁…x_i) and the program is a sum of i terms and the error of the reading at the start. Each term compares the network that has done one step with the network restarted after that step, some inputs later. (The same way of adding is used in probability and in cryptography.)
+
+**Claim 8 (the rest measured by what it can still do).** As claim 7 with one step at a time, but D is the set of rests with |d · f| ≤ 1 for every f in a finite list of faces. The output is one of them, divided by its room. Suppose that for every face f, every matrix J that one step can apply to a rest of D, and e = the most that restarting one step later changes f: J f is a mix of faces with weights that add up to at most 1 − e. Then no rest leaves D.
+*Proof.* |new rest · f| ≤ |d · J f| + e ≤ (1 − e) · 1 + e = 1. ∎
+The faces can be built from the output backwards. Then they say what a rest can still do to later answers. The idea of building a set backwards from the output is Gilbert and Tan's (maximal output admissible sets, 1991; cited from memory, not read). It hardly worked: [SHADOW.md](SHADOW.md), section 10.
 
 ## 6. Against our own proposal
 

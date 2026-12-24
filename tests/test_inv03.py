@@ -279,3 +279,44 @@ def test_the_gradient_with_a_fixed_start_and_the_joined_network():
     a, b = H.system(p), H.system(H.join(p, T.start(2, 4, rng), rng))
     x = H.inputs(20, 6, rng)
     assert np.allclose(H.play(a, H.begin(a, 20), x)[1], H.play(b, H.begin(b, 20), x)[1])
+
+
+def test_the_faces_from_the_future_never_accept_a_wrong_program_and_the_mix_of_faces_is_right():
+    import futures as U
+    p, rng = {k: np.array(v) for k, v in by_hand().items()}, np.random.default_rng(51)
+    for coef in ({"s": .2, "x": .5}, {"sx": 1.}):
+        assert not U.certify(p, coef, 1, 2.5, 1., np.random.default_rng(0), 30)["proved"]
+    F, w = rng.normal(size=(4, 9)), rng.normal(size=9)
+    d = rng.normal(size=(2000, 4)); d /= abs(d @ F).max(1, keepdims=True)
+    assert abs(d @ (F @ w)).max() <= U.weight(F, F @ w) + 1e-7 <= abs(w).sum() + 1e-6
+
+
+def test_the_count_of_the_evaluation_of_hidden_variables():
+    import hidden_eval as E
+    rng = np.random.default_rng(61)
+    x = rng.uniform(-1, 1, (50, 7))
+    y = {t: E.H.truth(t, x)[0][-1] for t in [*E.INSIDE, *E.OUTSIDE]}
+    assert np.allclose(y["three in a row"], x[:, 6] * x[:, 5] * x[:, 4]) and np.allclose(y["two back"], x[:, 6] * x[:, 4])
+    assert np.allclose(y["four back"], x[:, 6] * x[:, 2]) and np.allclose(y["fold"], abs(x[:, 6] + x[:, 5]))
+
+    def rows(bad=(), false=0, forget=0, poor=()):
+        out = []
+        for t in [*E.INSIDE, *E.OUTSIDE]:
+            right = E.H.TASKS[t][0]
+            for seed in range(5):
+                hit = t in E.INSIDE and t not in bad
+                got = right if hit else None
+                if t == "fold" and seed < false:
+                    got = 1
+                r = dict(task=t, seed=seed, good=not (t in poor and seed < 3), right=right, found=got, way="answers", r2=[1.], far_1000=.05)
+                out += [r | dict(unused_memory=False), r | dict(unused_memory=True, found=7 if t == "gate" and seed < forget else got)]
+        return out
+    word = lambda **k: E.verdict(rows(**k))["verdict"]
+    names = list(E.INSIDE)
+    assert word() == word(bad=names[:1]) == word(false=1) == "works in its language"
+    assert word(bad=names[:2]) == word(false=2) == word(bad=names[:3]) == word(poor=names[:2]) == "partial"
+    assert word(bad=names[:4]) == word(false=4) == "refuted"
+    far = rows()
+    for r in far:
+        r["far_1000"] = .101
+    assert E.verdict(far)["verdict"] == "refuted"

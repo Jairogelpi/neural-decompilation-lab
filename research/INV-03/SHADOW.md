@@ -119,10 +119,59 @@ Only version 4 is kept in a file ([shadow_dev.json](results/shadow_dev.json)). F
 
 **What it teaches.** The two parts need each other: this way of bounding needs a small rest, and a small rest needs a better anchor. We have one: **the network itself, restarted from the state of the program some steps before** (section 2). In Average C, 4 steps after the restart the state differs by 0.1 % of its size, and with the straight line by 16 % (measured with a first version of that script, not kept).
 
-**Hypothesis, not tested:** with the restarted network as anchor, the bound of the difference proves Average C.
+**Hypothesis (tested in section 9, and it failed):** with the restarted network as anchor, the bound of the difference proves Average C.
 **Against it:** each step of the restart adds an input that may have to be halved, and the number of regions can grow too much. In Product C part of the state is never forgotten, so its rest will not be small. We expect no proof there.
 **Refuted if** Average C is not proved with 25 minutes for each description.
 
 **Rounding:** this check adds a margin of 1e-9 but, unlike the verifier of INV-02, has no proof about rounding.
 
 **Other way to go on:** freeze section 3 and evaluate it on new networks of arms A and B, with C as a declared limit.
+
+## 9. The restarted network as anchor: negative, and the wide networks are left as a limit
+
+[restart.py](restart.py), claim 7 of [README.md](README.md). Same 8 networks, 18 choices of j (inputs since the restart) and k (steps at once), 25 minutes in all for each; at most 70 % of what is left goes to the main question.
+
+**Result** ([restart_dev.json](results/restart_dev.json)): **2 of 8**, only the two without spare memory. 0 of 16 wrong programs. Section 4 had 4 of 8.
+
+**Average C is not proved, so the hypothesis is refuted under the condition written before.**
+
+| Average C | What happens |
+|---|---|
+| 4 steps after the restart | The rest is 0.1 % of the size of the state, as expected |
+| At most 4 steps at once, any restart | The box does not come back, even with the inputs fixed at single points (7 times too large or more) |
+| 6 steps at once, restart 2 or 3 steps before | At single points it comes back (0.63 and 0.51). With all the inputs open the bound is in the millions, and time ends with about 200,000 regions open |
+| 6 steps at once, restart 4 steps before | It does not come back at points (7.9) |
+
+**Cause.** A small rest was not enough. The bound of how it changes only gets small after several steps, and each step adds an input that has to be halved. It is the risk that section 8 wrote down.
+
+**Two notes about the run.** (1) The first round ([kept](results/restart_dev_before_fix.json)) had an error in the bound of the output: a value could be used as an upper bound when it was not. It was found by reading the code, fixed, and given a test; everything was run again. All that had been proved was proved again. (2) Three long choices had been taken out before the first round to save time. They were put back, because only the long ones come near in Average C. They change nothing.
+
+**Decision.** The proof stays as in section 3, for arms A and B. **Wide networks with spare memory are a declared limit.** This is a limit of our methods with this time, not a proof that they cannot be verified.
+
+## 10. After closing it, one more idea: measure the rest by the future. Mostly negative
+
+The user asked for something of our own after section 9. The idea joins this document with [HIDDEN.md](HIDDEN.md): **do not ask how large the rest of the memory is; ask what it can still do to later answers.** In that measure what is stored and not used weighs nothing, and only the state of the program and one or two inputs have to be cut into cells.
+
+**A fact, measured first** ([forget_look.py](forget_look.py), [numbers](results/forget_look.json), sequences, not a proof). We followed a small change of the memory in 18 networks (these 8 and the 10 of HIDDEN.md):
+
+- **In 17 of 18 it dies:** after 20 steps it is at most 0.00016 of what it was.
+- **In Product C it does not:** after 39 steps the size of the largest one is still 1. A box that comes back by forgetting cannot be proved there. This separates it from Average C, which does forget.
+- Average C is wide, but it used only 16 patterns of active units in those sequences.
+
+So in 7 of the 8 networks nothing that we measured forbids a proof.
+
+**The method** ([futures.py](futures.py), claim 8 of [README.md](README.md)): five versions, all made looking at these 8 networks.
+
+| Version | Proved |
+|---|---|
+| 1. The same loss for all faces | Product A |
+| 2. Each face with its own room | Product A |
+| 3. Sides that grow where room is missing | none; Average B16, Product A and Product B missed by 0.5 or less |
+| 4. Smaller cells while closing, stricter limits | Product A |
+| 5. As 4, with the limits of 3 | none in what finished ([log](results/futures_dev_log.txt); the run stopped before the end) |
+
+**1 of 8 in what we saw, worse than section 3 (4 of 8).** No wrong program was accepted. Only version 2 finished all its jobs ([numbers](results/futures_dev_version_2.json)). For versions 1, 3 and 4 we saw the jobs that had finished when we looked, and there is no file; so their counts may be low. When it works it takes from 1 to 10 seconds, where other methods needed minutes, but only in the easiest network.
+
+**Why, as far as we can see.** Each face asks for others one step earlier, divided by the room that is left. Where some units may be on or off, that room is small, so the faces ask for more than the network gives before it starts to forget. We have not tested this explanation.
+
+**We stop here.** Five versions on the same networks is already too much adjusting. The decision of section 9 stays.
