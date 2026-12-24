@@ -1,0 +1,138 @@
+{
+ "audits": [
+  {
+   "seed": 204,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.9026244415184421,
+    0.9163481588989583,
+    0.9011964468662008
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.03814692929282759,
+   "runs_rest": 0.20340138578178235,
+   "task": "variance 0.6"
+  },
+  {
+   "seed": 1200,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.7910924109011043,
+    0.8036078555736428,
+    0.7997944774698478
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.01753968869378464,
+   "runs_rest": 0.39931346875690804,
+   "task": "running product"
+  },
+  {
+   "seed": 1204,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.790729695059322,
+    0.8936401395683742,
+    0.8473372048111598
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.01941515120881543,
+   "runs_rest": 0.5766285928266409,
+   "task": "running product"
+  },
+  {
+   "seed": 1200,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.7070876452642613,
+    0.8083033764391758,
+    0.7556282340317148
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.0022668980361094937,
+   "runs_rest": 0.718606200884347,
+   "task": "twice smoothed"
+  },
+  {
+   "seed": 1204,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.4864462268067611,
+    0.531216089251201,
+    0.45714368331658783
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.00042050659133391344,
+   "runs_rest": 0.2198411946749177,
+   "task": "twice smoothed"
+  },
+  {
+   "seed": 1200,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.7161229413839216,
+    0.7152767118845859,
+    0.6805663366210668
+   ],
+   "left_the_cells": 0,
+   "runs_error": 8.598297279027722e-05,
+   "runs_rest": 0.0015001529015489753,
+   "task": "damped swing"
+  },
+  {
+   "seed": 1204,
+   "degree": 2,
+   "k": 2,
+   "conditions": [
+    0.7635036298046325,
+    0.8005007486346875,
+    0.7537543114241707
+   ],
+   "left_the_cells": 0,
+   "runs_error": 0.001161415049118597,
+   "runs_rest": 0.011628220733014,
+   "task": "damped swing"
+  }
+ ],
+ "summary": {
+  "networks": 8,
+  "old": 4,
+  "both": 7,
+  "new program": 0,
+  "new proof": 0,
+  "gains": 3,
+  "losses": 0,
+  "p": 0.125,
+  "wrong": 0,
+  "wrong_accepted": 0,
+  "broken": 0,
+  "audits": 7,
+  "by_law": {
+   "damped swing": [
+    2,
+    1,
+    2
+   ],
+   "running product": [
+    2,
+    2,
+    2
+   ],
+   "twice smoothed": [
+    2,
+    1,
+    2
+   ],
+   "variance 0.6": [
+    2,
+    0,
+    1
+   ]
+  }
+ }
+}

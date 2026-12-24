@@ -48,7 +48,7 @@ def polynomial(terms, coef, inputs):
     return 0. if out is None else out
 
 
-def area(law):
+def area(law, grid=GRID, margin=.15):
     """Cells of the plane of z that the program can reach from 0: closed under one step for every input. None if they leave the grid."""
     d, rng = law.shape[1] - 1, np.random.default_rng(0)
     z, x = [np.zeros((2000, d))], H.inputs(2000, 60, rng)
@@ -58,10 +58,10 @@ def area(law):
     if not np.isfinite(z).all() or abs(z).max() > 1e3:
         return None
     low, high = z.min(0), z.max(0)
-    low, high = low - .15 * (high - low) - 1e-3, high + .15 * (high - low) + 1e-3
-    step, many = (high - low) / GRID, 32
+    low, high = low - margin * (high - low) - 1e-3, high + margin * (high - low) + 1e-3
+    step, many = (high - low) / grid, 32
     rules = [polynomial(H.powers(d), law[:, i], [("x", j) for j in range(d + 1)]) for i in range(d)]
-    on = np.zeros((GRID,) * d, bool)
+    on = np.zeros((grid,) * d, bool)
     new = np.floor((np.zeros((1, d)) - low) / step).astype(int)
     on[tuple(new.T)] = True
     xs = (np.arange(many) + .5) / many * 2 - 1
@@ -75,7 +75,7 @@ def area(law):
             ends.append((c - r, c + r))
         a = np.floor((np.array([q[0] for q in ends]).T - low) / step).astype(int)
         b = np.floor((np.array([q[1] for q in ends]).T - low) / step).astype(int)
-        if (a < 0).any() or (b >= GRID).any():
+        if (a < 0).any() or (b >= grid).any():
             return None
         next_ = np.zeros_like(on)
         for p, q in np.unique(np.hstack([a, b]), axis=0).reshape(-1, 2, d):

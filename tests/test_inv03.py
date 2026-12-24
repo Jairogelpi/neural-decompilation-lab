@@ -459,3 +459,31 @@ def test_the_count_of_the_pairs():
     assert word(6, 8)["verdict"] == "not decided"
     assert word(5, 10, (.1, .1))["verdict"] == "not tested"
     assert word(5, 10, wrongs=[dict(wrong=True, proved=True)])["verdict"] == "false proof"
+
+
+def test_the_same_program_in_other_coordinates():
+    import hidden as H
+    import sharp as S
+    x = H.inputs(200, 200, np.random.default_rng(77))
+    for law in (variance_law(), S.V.true_law("damped swing")):
+        y = H.run_alone(law, x)[1]
+        other = S.rewritten(law, np.array([[.6, -.8], [.8, .5]]))
+        assert np.allclose(H.run_alone(other, x)[1], y, atol=1e-9) and np.allclose(H.run_alone(S.scaled(law), x)[1], y, atol=1e-9)
+    assert S.region(law) is not None or S.for_proof(law, np.random.default_rng(78))[1] is not None
+
+
+def test_the_slopes_of_the_whole_run_and_that_a_term_of_the_coordinates_goes_away():
+    import hidden as H
+    import sharp as S
+    rng = np.random.default_rng(79)
+    law, x = S.V.true_law("twice smoothed"), H.inputs(60, 20, rng)
+    free = np.nonzero(np.ones(law.shape, bool))
+    J = S.follow(law, x, free)[1]
+    for c in (0, 7, 13, 29):
+        step = np.zeros(law.shape); step[free[0][c], free[1][c]] = 1e-6
+        slope = (S.follow(law + step, x, free)[0] - S.follow(law - step, x, free)[0]) / 2e-6
+        assert np.allclose(slope, J[:, c], atol=1e-6)
+    mixed = S.rewritten(law, np.array([[1., .4], [-.3, 1.]]))                       # every variable mixed: more terms, the same outputs
+    right = H.run_alone(law, x)[1].T.ravel()
+    short, on, _, size = S.shorten(mixed, x, right)
+    assert (mixed != 0).sum() > on.sum() and on.sum() <= (law != 0).sum() + 1 and size < 1e-3
