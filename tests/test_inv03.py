@@ -320,3 +320,64 @@ def test_the_count_of_the_evaluation_of_hidden_variables():
     for r in far:
         r["far_1000"] = .101
     assert E.verdict(far)["verdict"] == "refuted"
+
+
+VARIANCE = {(0,): (.5, 0., 0.), (1,): (0., .5, .25), (2,): (1., 0., 0.), (2, 2): (0., 1., .25), (0, 2): (0., 0., -.25), (0, 0): (0., 0., -.0625)}
+
+
+def variance_law():
+    import hidden as H
+    return np.array([VARIANCE.get(t, (0., 0., 0.)) for t in H.powers(2)])
+
+
+def test_the_cells_of_the_program_hold_it_and_leave_out_the_impossible():
+    import hidden as H
+    import whole as U
+    law = variance_law()
+    lo, hi = U.area(law)
+    x = H.inputs(2000, 60, np.random.default_rng(71))
+    z = H.run_alone(law, x)[0]
+    assert ((z[:, None] >= lo) & (z[:, None] <= hi)).all(2).any(1).all()
+    assert not ((lo <= [1.8, .3]) & (hi >= [1.8, .3])).all(1).any()        # average .9 and average of the squares .15: impossible
+
+
+def test_the_bounds_with_several_hidden_variables_hold_at_points_and_get_tight():
+    import hidden as H
+    import trained as T
+    import whole as U
+    rng = np.random.default_rng(72)
+    p, law = T.start(2, 9, rng), variance_law()
+    terms = U.monomials(2, 2)
+    E, M, size = rng.normal(size=(len(terms), 2)), rng.normal(size=(2, 2)), np.array([.2, .4])
+    net = H.system(p)
+    for k in (1, 2):
+        q = U.Question(p, law, terms, E, k, M, size)
+        mid = rng.uniform(-.7, .7, (200, 4 + k))
+        for width in (1e-7, .2):
+            total, _, sure = q.bound(mid - width, mid + width)
+            for _ in range(20):
+                v = mid + width * rng.uniform(-1, 1, mid.shape)
+                z, h = v[:, :2], U.table_of(v[:, :2], terms) @ E + v[:, 2 + k:] * size @ np.linalg.inv(M)
+                for t in range(k):
+                    new = H.features(z, v[:, 2 + t]) @ law
+                    z, y, h = new[:, :2], new[:, 2], net[1](h, v[:, 2 + t])
+                real = abs(np.column_stack([(h - U.table_of(z, terms) @ E) @ M / size, (net[2](h) - y) / U.EPS]))
+                assert (real <= total + 1e-9).all()
+                if width < 1e-6:
+                    assert np.allclose(real, total, atol=1e-3) and np.allclose(real, sure, atol=1e-3)
+
+
+def test_the_search_finishes_when_some_inputs_are_fixed():
+    import trained as T
+    import whole as U
+    p, law = T.start(2, 9, np.random.default_rng(73)), variance_law()
+    terms, x = U.monomials(2, 1), np.linspace(-1, 1, 2001)
+    E, M = np.zeros((3, 2)), np.eye(2)
+    points = np.column_stack([np.zeros((2001, 2)), x, np.zeros((2001, 2))])
+    most = U.Question(p, law, terms, E, 1, M, np.ones(2)).bound(points, points)[0][:, :2].max()
+    q = U.Question(p, law, terms, E, 1, M, np.ones(2) * most * 1.05)
+    q.last[-1], q.p = 0., q.p | dict(r=np.zeros(2), d=np.zeros(1))                 # only the memory
+    low, high = np.zeros((1, 5)), np.zeros((1, 5))
+    low[0, 2], high[0, 2] = -1, 1
+    answer = q.solve(low, high, 20)
+    assert answer["status"] == "certified" and answer["regions"] < 2000

@@ -33,7 +33,7 @@ Neural Decompilation Lab (NDL) is an independent research initiative exploring t
 | [INV-00](research/INV-00/) | Anatomy of a Neural Black Box | Foundations | Completed | Verified (CI) | None (educational) |
 | INV-01 | Neural Interaction Recovery | Foundations | Suspended ([INV-01.04](research/INV-01.04/RESULTS.md) evaluated: 3 predictions confirmed, 2 refuted, 2 inconclusive; [INV-01.05](research/INV-01.05/RESULTS.md) evaluated: 2 confirmed, 2 refuted, 1 inconclusive; [INV-01.07](research/INV-01.07/RESULTS.md) negative, stopped before evaluation) | — | — |
 | INV-02 | [Certified Functional Decompilation](research/INV-02/DESIGN.md) | Program extraction | In progress; verifier and [first control](research/INV-02/STEP3.md) passed, evaluation not started | — | Not established |
-| INV-03 | [When can a network be decompiled?](research/INV-03/README.md) | Foundations | In development; one evaluation, partial. Recurrent networks: programs [proved for every length](research/INV-03/SHADOW.md) in 4 of 8 development networks (rounding not covered); [hidden variables](research/INV-03/HIDDEN_EVAL.md) evaluated on new laws: partial, 21 of 30, without a proof | — | Not established |
+| INV-03 | [When can a network be decompiled?](research/INV-03/README.md) | Foundations | In development; one evaluation, partial. Recurrent networks: programs [proved for every length](research/INV-03/SHADOW.md) in 4 of 8 development networks (rounding not covered); [hidden variables](research/INV-03/HIDDEN_EVAL.md) evaluated on new laws: partial, 21 of 30, without a proof; [both things together](research/INV-03/WHOLE.md) in the 2 smallest development networks | — | Not established |
 
 See [ROADMAP.md](ROADMAP.md).
 

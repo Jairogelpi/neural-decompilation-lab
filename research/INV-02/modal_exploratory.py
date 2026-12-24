@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why | restart_dev | hidden_train | hidden_dev | forget_look | futures_dev | hidden_exact | hidden_eval_train | hidden_eval | hidden_eval_why
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why | restart_dev | hidden_train | hidden_dev | forget_look | futures_dev | hidden_exact | hidden_eval_train | hidden_eval | hidden_eval_why | whole_train | whole_dev | whole_why | whole_check
 """
 import importlib
 import json
@@ -202,7 +202,18 @@ def main(what: str):
         write(new / "hidden_eval_why.json", rows)
         for r in rows:
             print(f"{r['task']:15s} {r['seed']} largest distance to the true law in 10, 50, 1000 steps | inputs of the method " + " ".join(f"{q:.3f}" for q in r["method"]) + " | of training " + " ".join(f"{q:.3f}" for q in r["training"]))
-    elif what in ("hidden_train", "hidden_eval_train"):
+    elif what == "whole_why":
+        new = HERE.parent / "INV-03" / "results"
+        rows = json.loads((new / "whole_train.json").read_text(encoding="utf8"))
+        write(new / "whole_why.json", run([("whole", "why", (r, degree, k)) for r in rows for degree in (2, 3) for k in (1, 2, 3)]))
+    elif what == "whole_check":
+        new = HERE.parent / "INV-03" / "results"
+        nets = {r["seed"]: r for r in json.loads((new / "whole_train.json").read_text(encoding="utf8"))}
+        proved = [r for r in json.loads((new / "whole_dev.json").read_text(encoding="utf8")) if r["proved"]]
+        rows = run([("whole", "audit", (nets[r["seed"]], r)) for r in proved] + [("whole", "direct", (r, w, k)) for r in nets.values() for w in ("wrong coefficient", "missing term") for k in (1, 2)])
+        write(new / "whole_check.json", rows)
+        print("wrong programs accepted:", sum(r["proved"] for r in rows if "proved" in r))
+    elif what in ("hidden_train", "hidden_eval_train", "whole_train"):
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
         module = importlib.import_module(what.removesuffix("_train"))
@@ -217,7 +228,7 @@ def main(what: str):
         rows = run([("prove", "run", j) for j in prove.dev()])
         write(new / "results" / "prove_dev.json", rows)
         prove.table(rows)
-    elif what in ("geometry", "shadow_look", "shadow_close", "shadow_dev", "difference_dev", "difference_why", "restart_dev", "hidden_dev", "forget_look", "futures_dev", "hidden_eval"):
+    elif what in ("geometry", "shadow_look", "shadow_close", "shadow_dev", "difference_dev", "difference_why", "restart_dev", "hidden_dev", "forget_look", "futures_dev", "hidden_eval", "whole_dev"):
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
         module = importlib.import_module(what.removesuffix("_dev"))
@@ -235,4 +246,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev, difference_why, restart_dev, hidden_train, hidden_dev, forget_look, futures_dev, hidden_exact, hidden_eval_train, hidden_eval or hidden_eval_why")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev, difference_why, restart_dev, hidden_train, hidden_dev, forget_look, futures_dev, hidden_exact, hidden_eval_train, hidden_eval, hidden_eval_why, whole_train, whole_dev, whole_why or whole_check")

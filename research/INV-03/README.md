@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only development: when the state has spare room, 2 of 6 were proved, none of the 2 wide ones. In another rehearsal, the variables that a network remembers and never shows were found in 8 of 8 networks ([HIDDEN.md](HIDDEN.md)). [Evaluated](HIDDEN_EVAL.md) on new laws, the verdict is partial: 21 of 30. Nothing is proved there.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only development: when the state has spare room, 2 of 6 were proved, none of the 2 wide ones. In another rehearsal, the variables that a network remembers and never shows were found in 8 of 8 networks ([HIDDEN.md](HIDDEN.md)). [Evaluated](HIDDEN_EVAL.md) on new laws, the verdict is partial: 21 of 30. Nothing is proved there. Both things together, hidden variables and a proof for every length, only in the two smallest development networks: [WHOLE.md](WHOLE.md).**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -187,6 +187,14 @@ Then the outputs differ by at most **ε₁ + ε₂ at every time**.
 **Claim 8 (the rest measured by what it can still do).** As claim 7 with one step at a time, but D is the set of rests with |d · f| ≤ 1 for every f in a finite list of faces. The output is one of them, divided by its room. Suppose that for every face f, every matrix J that one step can apply to a rest of D, and e = the most that restarting one step later changes f: J f is a mix of faces with weights that add up to at most 1 − e. Then no rest leaves D.
 *Proof.* |new rest · f| ≤ |d · J f| + e ≤ (1 − e) · 1 + e = 1. ∎
 The faces can be built from the output backwards. Then they say what a rest can still do to later answers. The idea of building a set backwards from the output is Gilbert and Tan's (maximal output admissible sets, 1991; cited from memory, not read). It hardly worked: [SHADOW.md](SHADOW.md), section 10.
+
+**Claim 9 (claim 6 with several variables).** The program is z′ = f(z, x) with output g(z, x), from z = 0. C is a finite union of cells that has 0 and f(z, x) for every z in C and every allowed x. E is any function from C to the memory, D a set of rests. Suppose that:
+1. from E(z) + d, for every z in C, d in D and k allowed inputs, after k steps the new rest is in D and the output differs from the program by at most ε;
+2. from the real start, the same holds after 1, …, k steps.
+
+Then the output differs from the one of the program by at most ε at every time.
+*Proof.* z_t is in C at every time. The rest is in D at the times 1, …, k by condition 2, and at t + k if it was at t, by condition 1. So every time after k comes k steps after a time with its rest in D. Conditions 2 and 1 give the output. ∎
+C is not a box because a box holds pairs that no past gives. It is claim 6 with more than one number and nothing else new. Used in [WHOLE.md](WHOLE.md).
 
 ## 6. Against our own proposal
 
