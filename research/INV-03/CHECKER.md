@@ -1,6 +1,10 @@
 # INV-03 · A checker that covers the rounding
 
-**Status:** 2026-12-24. **Design. Not approved, no code of it written.** It is about proofs that we already have, not about finding more.
+**Status:** 2026-12-24. **Code and document written, NOTHING RUN**, not even the tests: Modal is stopped by its spend limit. No result of this page exists yet. It is about proofs that we already have, not about finding more.
+
+Files: [checker.py](checker.py) (372 lines, not the 300 we aimed at), [ROUNDING.md](ROUNDING.md) (its inequalities), [checker_runs.py](checker_runs.py) (what is given to it; not trusted).
+
+**Changed while writing it, before any run:** no saved proof is in other coordinates. We had said that two were, and it was false ([SHARP.md](SHARP.md), section 6). The checker can do it, but only a small test made by hand uses it. And in the test of the bars half of the regions are a single point, where the bar has only rounding.
 
 ## 1. The problem
 
@@ -57,13 +61,13 @@ One file, `checker.py`, only with numpy and the standard library. **It imports n
 | Set | How many | Right answer |
 |---|---|---|
 | Finished proofs of the evaluation ([WHOLE_EVAL.md](WHOLE_EVAL.md)) | 19, of 16 networks | accepted |
-| Finished proofs of the pilot of SHARP, two of them in other coordinates | 7 | accepted |
+| Finished proofs of the pilot of SHARP | 7 | accepted |
 | Wrong programs with their box (31 of WHOLE_EVAL.md, 38 of [EXTREMES.md](EXTREMES.md)) | 69 | never accepted |
 | **Certificates broken by us**: a cell taken from the region, a smaller box, a weight or a coefficient changed | 5 kinds × 7 | never accepted when a point in fractions shows that they are false |
 
 The third row also mends a hole of SHARP.md: its 48 wrong programs never reached the verifier.
 
-**Test of the bars themselves:** 2,000 regions at random. In each, 20 points calculated in fractions must be inside what the checker says. It is a test, not a proof.
+**Test of the bars themselves:** 2,000 regions at random. In each, 20 points calculated in fractions (one, if the region is a point) must be inside what the checker says. It is a test, not a proof.
 
 ## 5. Criteria
 

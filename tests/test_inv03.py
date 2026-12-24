@@ -487,3 +487,54 @@ def test_the_slopes_of_the_whole_run_and_that_a_term_of_the_coordinates_goes_awa
     right = H.run_alone(law, x)[1].T.ravel()
     short, on, _, size = S.shorten(mixed, x, right)
     assert (mixed != 0).sum() > on.sum() and on.sum() <= (law != 0).sum() + 1 and size < 1e-3
+
+
+def halves(**changes):
+    """A network that calculates z/2 + x/2 without error, with one number of memory, and its certificate."""
+    return dict(W=[[.5, -.5], [.5, -.5]], b=[0., 0.], V=[[1.], [-1.]], c=[0.], r=[1.], o=0., u=[0.], terms=[(0,), (1,)], law=[[.5, .5], [.5, .5]], Q=None,
+                nodes=[np.linspace(-1.1, 1.1, 23).tolist()], on=[True] * 22, E_terms=[(0,)], E=[[1.]], M=[[1.]], size=[.01], k=1, eps=.05, eta=1e-12) | changes
+
+
+def test_the_checker_accepts_a_true_certificate_and_only_that():
+    import checker as C
+    assert C.check(halves(), 60)["answer"] == "accepted" and C.check(halves(k=2), 60)["answer"] == "accepted"
+    assert C.check(halves(Q=[[-3.]], nodes=[np.linspace(-3.3, 3.3, 23).tolist()], E=[[-1 / 3]]), 60)["answer"] == "accepted"      # in other coordinates
+    assert C.check(halves(law=[[.4, .4], [.5, .5]]), 60)["answer"] == "refuted"      # its region is closed, and the network leaves it by .1 z
+    assert C.check(halves(law=[[.6, .6], [.5, .5]]), 60)["answer"] == "don't know"   # its region is not closed
+    assert C.check(halves(u=[.5]), 60)["answer"] == "refuted"                       # the real start is outside the box
+    assert C.check(halves(on=[True] * 21 + [False]), 60)["answer"] == "don't know"
+    assert C.check(halves(eta=1e-18), 60)["why"] == "a run can make a larger error than eta"
+    assert C.check(halves(eta=.004), 5)["answer"] == "don't know"                   # .005 + .004 + .004 > .01
+    assert C.check(halves(eta=.002), 60)["answer"] == "accepted"
+    for bad in (dict(E=[[float("nan")]]), dict(size=[-1.]), dict(M=[[0.]]), dict(on=[True])):
+        try:
+            C.check(halves(**bad), 5)
+        except (ValueError, np.linalg.LinAlgError):
+            continue
+        raise AssertionError(bad)
+
+
+def test_the_bars_of_the_checker_hold_the_values_in_fractions():
+    from fractions import Fraction
+    import checker as C
+    rng = np.random.default_rng(80)
+    n, m, d = 2, 7, 2
+    terms = [(), (0,), (1,), (2,), (0, 0), (0, 2), (1, 2), (2, 2)]
+    for Q in (None, [[1.1, .3], [-.2, .9]]):
+        given = dict(W=rng.normal(size=(n + 1, m)), b=rng.normal(size=m), V=rng.normal(size=(m, n)) / 3, c=rng.normal(size=n), r=rng.normal(size=n), o=.1, u=rng.normal(size=n),
+                     terms=terms, law=rng.normal(size=(len(terms), d + 1)).round(2) / 2, Q=Q, nodes=[np.linspace(-1, 1, 5)] * 2, on=np.ones((4, 4), bool), E_terms=[(), (0,), (1,), (0, 1)],
+                     E=rng.normal(size=(4, n)), M=rng.normal(size=(n, n)) + 2 * np.eye(n), size=[.3, .2], k=2, eps=.15, eta=0.)
+        cert = C.Certificate(given)
+        for start, q in ((False, d + 2 + n), (True, 2)):
+            for width in (0., 1e-9, .1):
+                low = rng.uniform(-.8, .6, (6, q))
+                high = low + width
+                f, _ = cert.conditions(low, high, 2, start)
+                bar = f.reach()[0] + f.s
+                if not width:
+                    assert bar.max() < 1e-10                                         # only rounding, and little
+                for i in range(6):
+                    for _ in range(3):
+                        point = np.clip(low[i] + (high[i] - low[i]) * rng.random(q), low[i], high[i])
+                        for value, c, r in zip(cert.exact(point, 2, start), f.c[i], bar[i]):
+                            assert abs(value - Fraction(float(c))) <= Fraction(float(r))
