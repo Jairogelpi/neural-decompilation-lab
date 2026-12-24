@@ -41,9 +41,10 @@ def forward(p, s0, x):
     return np.array(y), h, seen
 
 
-def slopes(p, x, s):
-    """Mean squared error over all the steps, and its gradient."""
-    y, h, seen = forward(p, s[0], x)
+def slopes(p, x, s, first=None):
+    """Mean squared error over all the steps, and its gradient. The network starts from first * u; if not given, first is the right output at the start."""
+    first = s[0] if first is None else first
+    y, h, seen = forward(p, first, x)
     e = 2 * (y - s) / y.size
     g = {k: np.zeros_like(v) for k, v in p.items()}
     g["d"][0] = e.sum()
@@ -57,8 +58,8 @@ def slopes(p, x, s):
         g["W"] += q.T @ z
         g["b"] += z.sum(0)
         back = (z @ p["W"].T)[:, :-1] + np.outer(e[t], p["r"])
-    g["r"] += e[0] @ (s[0][:, None] * p["u"])
-    g["u"] = s[0] @ back
+    g["r"] += e[0] @ (first[:, None] * p["u"])
+    g["u"] = first @ back
     return float(((y - s) ** 2).mean()), g
 
 
@@ -67,7 +68,7 @@ def worst(p, task, rng, runs=10000):
     return float(abs(forward(p, s[0], x)[0] - s).max())
 
 
-def learn(p, task, steps, batch, rate, rng, look=None):
+def learn(p, task, steps, batch, rate, rng, look=None, draw=draw):
     one, two = ({k: np.zeros_like(v) for k, v in p.items()} for _ in range(2))
     curve = []
     for i in range(1, steps + 1):

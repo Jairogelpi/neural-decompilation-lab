@@ -1,6 +1,6 @@
 # INV-03 · When can a network be decompiled? Change of direction
 
-**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only development: when the state has spare room, 2 of 6 were proved, none of the 2 wide ones.**
+**Status:** 2026-12-23. Reading, short proofs, a proposal and a first test with networks built by hand. **The proofs have not been reviewed by anyone else. Step 0 of section 7 did not meet its criterion the first time. After a repair it met it on new networks: 12 of 12 true programs certified, 0 of 40 false ones. That success depends on how we build the networks. With trained networks there is only development: when the state has spare room, 2 of 6 were proved, none of the 2 wide ones. In another rehearsal, the variables that a network remembers and never shows were found in 8 of 8 networks ([HIDDEN.md](HIDDEN.md)); nothing is proved there.**
 
 **In short**
 - We were looking for steps that nothing forces to exist. All our networks receive every input at once and give one number. Then the function does not fix any step before the last one, and training is free to have none.
@@ -160,6 +160,21 @@ Then **the outputs differ by at most ε at every time**.
 - **There is no ρ.** The program is not compared with a reading of the state that carries an error: it is the reference. Errors do not add up, they are inside D. The program does not have to fade. The network has to correct itself, and if it does not, no D exists.
 - One condition says it all: region, relation and output.
 - The states asked about are close to states that the program can explain. They may still be impossible, but only by as much as D.
+
+**Claim 7 (the network restarted from the program as the anchor).** As claim 6, with another anchor. The network starts from s with the state u·s. Let G(s; x₁…x_j) be its state after starting from s and reading j inputs. Write
+
+> h_t = G(s_{t−j}; the last j inputs) + d_t for t ≥ j, and let D be a box of rests with 0 in it.
+
+Suppose that
+
+1. for every |s| ≤ S, every j + k allowed inputs and every d in D: start from G(s; the first j) + d and read the other k inputs. Then the new rest is in D;
+2. the same for 1, …, k − 1 steps instead of k, only for d = 0;
+3. for every i ≤ j, the output at G(s; x₁…x_i) differs from the program after those i inputs by at most ε₁, and the output changes by at most ε₂ for every d in D.
+
+Then the outputs differ by at most **ε₁ + ε₂ at every time**.
+*Proof.* The real start is s₀·u, so h_t = G(s₀; x₁…x_t) for t ≤ j: the program is followed with error ε₁, and d_j = 0. Condition 2 gives d in D at the times j + 1, …, j + k − 1. From there, condition 1 gives it at every later time. Condition 3 gives the output. ∎
+
+*ε₁ one restart at a time.* The difference between the output of G(s; x₁…x_i) and the program is a sum of i terms and the error of the reading at the start. Each term compares the network that has done one step with the network restarted after that step, some inputs later. (The same way of adding is used in probability and in cryptography.)
 
 ## 6. Against our own proposal
 

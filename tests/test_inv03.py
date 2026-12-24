@@ -187,3 +187,95 @@ def test_the_difference_proves_the_right_program_and_not_the_wrong_ones():
     ask = lambda coef: any(C.certify(p, net, coef, "line", parts, 1., np.random.default_rng(0), D.engine)["proved"] for parts in ((1,), (2,), (2, 2)))
     assert ask({"s": .5, "x": .5})
     assert not ask({"s": .2, "x": .5}) and not ask({"sx": 1.})
+
+
+def test_the_bounds_with_the_restarted_network_hold_for_points_and_get_tight():
+    import restart as Z
+    import shadow as C
+    import trained as T
+    p, rng = T.start(3, 6, np.random.default_rng(23)), np.random.default_rng(24)
+    prog = C.Program({"s": .5, "sx": .4, "x": .2})
+    go = lambda h, x: np.maximum(np.column_stack([h, x]) @ p["W"] + p["b"], 0) @ p["V"] + p["c"]
+    M, size = np.linalg.qr(rng.normal(size=(3, 3)))[0], np.array([.2, .1, .3])
+    for j, k in ((0, 1), (1, 2), (2, 1), (2, 2), (3, 2)):
+        for with_rest in (False, True):
+            q = Z.Question(p, prog, j, k, size[:, None] * np.linalg.inv(M) if with_rest else None, np.hstack([M / size, np.zeros((3, 1))]))
+            mid = rng.uniform(-.6, .6, (300, q.q + q.d)); rad = rng.choice([1e-9, .1, .4], (300, 1))
+            b, _, sure = q.bound(mid - rad, mid + rad)
+            assert (sure <= b + 1e-9).all()
+            for _ in range(30):
+                t = mid + rad * rng.uniform(-1, 1, mid.shape)
+                h, s, g = t[:, :1] * p["u"], t[:, 0], None
+                for i in range(j + k + 1):
+                    if i == j and with_rest:
+                        h = h + t[:, q.q:] * size @ np.linalg.inv(M)
+                    if i == k:
+                        g = s[:, None] * p["u"]
+                    if i < j + k:
+                        x = t[:, 1 + i]
+                        h, s, g = go(h, x), prog.step(s, x), None if g is None else go(g, x)
+                y = abs((h - g) @ M / size)
+                assert (y <= b[:, :3] + 1e-9).all()
+                small = rad[:, 0] < 1e-6
+                assert np.allclose(y[small], b[small, :3], atol=1e-5)
+
+
+def test_the_restarted_network_proves_the_right_program_and_not_the_wrong_ones():
+    import restart as Z
+    p = {k: np.array(v) for k, v in by_hand().items()}
+    ask = lambda coef: any(Z.certify(p, coef, j, k, 1., np.random.default_rng(0), 40)["proved"] for j, k in ((1, 1), (1, 2)))
+    assert ask({"s": .5, "x": .5})
+    assert not ask({"s": .2, "x": .5}) and not ask({"sx": 1.})
+
+
+def test_the_output_bound_holds_even_if_the_first_guess_is_too_small():
+    import restart as Z
+    import shadow as C
+    p, rng = {k: np.array(v) for k, v in by_hand().items()}, np.random.default_rng(31)
+    prog = C.Program({"s": .3, "x": .6})                                # not the program of this network: there is a distance to bound
+    wide = prog.range(1.)
+    far = Z.distance(p, prog, 2, wide, 1., rng, 0., factor=.2)
+    s = rng.choice([-1, 1], 2000) * wide
+    h, seen = s[:, None] * p["u"], 0.
+    for _ in range(2):
+        x = rng.choice([-1., 1.], 2000)
+        h, s = np.maximum(np.column_stack([h, x]) @ p["W"] + p["b"], 0) @ p["V"] + p["c"], prog.step(s, x)
+        seen = max(seen, abs(h @ p["r"] + p["d"][0] - s).max())
+    assert .1 < seen <= far
+
+
+@pytest.mark.parametrize("task, right", [("average", 1), ("lag", 1), ("pair", 2), ("variance", 2), ("absolute", None)])
+def test_the_variables_of_an_exact_machine_are_found_without_those_not_used(task, right):
+    import hidden as H
+    size, step, out = H.TASKS[task]
+    rng = np.random.default_rng(41)
+    turn = np.linalg.qr(rng.normal(size=(size + 2, size + 2)))[0]      # the memory: the variables, the output and a number never used, rotated
+
+    def move(h, x):
+        z = (h @ turn.T).T
+        new = step(tuple(z[:size]), x)
+        return np.column_stack([*new, out(tuple(z[:size]), new, x), .9 * z[-1] + x ** 3]) @ turn
+    net = np.zeros(size + 2), move, lambda h: (h @ turn.T)[:, size]
+    got, reading = H.discover(net, rng, runs=600, starts=4)
+    assert got["found"] == right, got["tried"]
+    if right:
+        same, output = H.swap(net, reading, rng, 1000)
+        assert same < .15 and (task == "average" or output > 2 * same)
+
+
+def test_the_gradient_with_a_fixed_start_and_the_joined_network():
+    import hidden as H
+    import trained as T
+    rng = np.random.default_rng(42)
+    p = T.start(3, 5, rng)
+    x, y, one = H.draw("variance", 7, 4, rng)
+    g = T.slopes(p, x, y, one)[1]
+    for k in p:
+        for i in np.ndindex(p[k].shape):
+            q = {a: b.copy() for a, b in p.items()}
+            q[k][i] += 1e-6; up = T.slopes(q, x, y, one)[0]
+            q[k][i] -= 2e-6
+            assert abs((up - T.slopes(q, x, y, one)[0]) / 2e-6 - g[k][i]) < 1e-5
+    a, b = H.system(p), H.system(H.join(p, T.start(2, 4, rng), rng))
+    x = H.inputs(20, 6, rng)
+    assert np.allclose(H.play(a, H.begin(a, 20), x)[1], H.play(b, H.begin(b, 20), x)[1])

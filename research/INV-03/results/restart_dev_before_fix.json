@@ -1,0 +1,2514 @@
+[
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 2.7403109570877672e-05,
+  "at_points": 0.6534838803873092,
+  "box_output": 0.06,
+  "output": 0.0645360613369702,
+  "proved": true,
+  "why": "",
+  "regions": 673,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 10.271483106
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 2.7403739609161108e-05,
+  "at_points": 0.37951403245173104,
+  "box_output": 0.06,
+  "output": 0.0645360613369702,
+  "proved": true,
+  "why": "",
+  "regions": 4810,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 20.610472938
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 2.7300769514884145e-05,
+  "at_points": 0.2026264268276297,
+  "box_output": 0.06,
+  "output": 0.0645360613369702,
+  "proved": true,
+  "why": "",
+  "regions": 42471,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 47.155407566
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 2.7327735158454452e-05,
+  "at_points": 0.11519483249723815,
+  "box_output": 0.06,
+  "output": 0.0645360613369702,
+  "proved": true,
+  "why": "",
+  "regions": 400328,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 242.43929193
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 1.3701873588963195e-05,
+  "at_points": 0.6485411699084208,
+  "box_output": 0.06,
+  "output": 0.06904445754251398,
+  "proved": true,
+  "why": "",
+  "regions": 6501,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 16.32699907
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 1.3650388527540821e-05,
+  "at_points": 0.3742201313194712,
+  "box_output": 0.06,
+  "output": 0.06904445754251398,
+  "proved": true,
+  "why": "",
+  "regions": 48328,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 37.73439072
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 1.3663874252245556e-05,
+  "at_points": 0.1904564712029819,
+  "box_output": 0.06,
+  "output": 0.06904445754251398,
+  "proved": true,
+  "why": "",
+  "regions": 518133,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 230.360623438
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 1.36407873439066e-05,
+  "at_points": 0.1120555498499343,
+  "box_output": 0.06,
+  "output": 0.06904445754251398,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 2.1282366017998005,
+  "open": 400197,
+  "regions": 861695,
+  "seconds": 760.8490329159999
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 6.825194207027794e-06,
+  "at_points": 0.6557577482252986,
+  "box_output": 0.06,
+  "output": 0.07354884521063909,
+  "proved": true,
+  "why": "",
+  "regions": 81427,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 72.13388397199999
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 6.831940294611542e-06,
+  "at_points": 0.36649009153504597,
+  "box_output": 0.06,
+  "output": 0.07354884521063909,
+  "proved": true,
+  "why": "",
+  "regions": 650496,
+  "error_1000": 2.980155126591777e-05,
+  "broken": false,
+  "seconds": 278.743885207
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 6.820282227402524e-06,
+  "at_points": 0.20570098436465284,
+  "box_output": 0.06,
+  "output": 0.07354884521063909,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 2.3880395695938366,
+  "open": 400010,
+  "regions": 866815,
+  "seconds": 818.0621056650001
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 6.846729648637037e-06,
+  "at_points": 0.10200541696750522,
+  "box_output": 0.06,
+  "output": 0.07354884521063909,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 7.784373203532445,
+  "open": 346942,
+  "regions": 698367,
+  "seconds": 1067.329234429
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 3.4100853923604076e-06,
+  "at_points": 0.3906748076343221,
+  "box_output": 0.06,
+  "output": 0.07805336539514693,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 2.429477141631986,
+  "open": 400082,
+  "regions": 891903,
+  "seconds": 853.405947105
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 3.4233689477541814e-06,
+  "at_points": 0.20128409190904353,
+  "box_output": 0.06,
+  "output": 0.07805336539514693,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 8.75505589422668,
+  "open": 359731,
+  "regions": 725503,
+  "seconds": 1067.075726919
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 6.846257785495121e-06,
+  "at_points": 0.02829555159606048,
+  "box_output": 0.06,
+  "output": 0.07354884521063909,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 23.184326596383453,
+  "open": 176384,
+  "regions": 352767,
+  "seconds": 1074.504920097
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.06979454066769547,
+  "at_points": 13820.48071813367,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.15127805799999994
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.06973141228730069,
+  "at_points": 86.23870771741106,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.21334619599999982
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.06941249979866007,
+  "at_points": 54.94252920919711,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.34721856800000017
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.07000117040237562,
+  "at_points": 24.383520559979576,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2052730140000001
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.028292994138217228,
+  "at_points": 90.16779649247053,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.1436500140000001
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.028239069544671154,
+  "at_points": 59.21551653482249,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2554606599999998
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.02819941756466412,
+  "at_points": 28.314846832959038,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.17488798399999994
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.02885634289246187,
+  "at_points": 13.829882886557867,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.27907141699999993
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.024232307802298944,
+  "at_points": 79.77324396231738,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.14389210900000005
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.024350746096911617,
+  "at_points": 50.465013836748895,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.18087316199999992
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.022017998629895768,
+  "at_points": 26.531131732095407,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.176028627
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.02458172288172432,
+  "at_points": 12.802297900661365,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.305653795
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.017185214119861677,
+  "at_points": 49.52844484092864,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2042471990000001
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.01610595494007852,
+  "at_points": 23.936356064691367,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.29835962699999996
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.021170761871599084,
+  "at_points": 0.36529919404482586,
+  "box_output": 0.0702634291045337,
+  "output": 0.0886402891529097,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 8067.433961053721,
+  "open": 400128,
+  "regions": 800255,
+  "seconds": 388.28578598400003
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.1591132607890579,
+  "at_points": 15930.223493652422,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.3051625870000001
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.15844173276227094,
+  "at_points": 62840.542708238056,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.3710190070000001
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.15756778384598497,
+  "at_points": 116563.85022172867,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.48969257099999997
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.15815196489353564,
+  "at_points": 1397026.8087105583,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.7152901590000003
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.020920818067644887,
+  "at_points": 6625.697271032257,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.26750813299999976
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.021075341390664935,
+  "at_points": 67.39958599949372,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.4235453650000003
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.020977209735087387,
+  "at_points": 35.41060080778004,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.8164869449999999
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.021105174383782947,
+  "at_points": 15.39872340543231,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.7090135590000002
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.003597357154055387,
+  "at_points": 345.25362934433684,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.35860947499999996
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.0037169898089230726,
+  "at_points": 63.36026821582106,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.4061125859999999
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.0037763558866073287,
+  "at_points": 27.25909968581975,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.525946427
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.0036000648322390212,
+  "at_points": 7.507915966586661,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.912302591
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.0008332445853844231,
+  "at_points": 97.09441305016746,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.49747737599999997
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.0008333537697917471,
+  "at_points": 67.82026614968338,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.49107421000000007
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.003718170327104345,
+  "at_points": 0.51317555067166,
+  "box_output": 0.06579465803713416,
+  "output": 0.09453818494789296,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 2476588.8512009038,
+  "open": 160256,
+  "regions": 320511,
+  "seconds": 1111.424392227
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.0026529810862250774,
+  "at_points": 0.5832106926725266,
+  "box_output": 0.06,
+  "output": 0.07226497855523571,
+  "proved": true,
+  "why": "",
+  "regions": 469,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 14.676753288
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.0027965598239427488,
+  "at_points": 0.2971902246727303,
+  "box_output": 0.06,
+  "output": 0.07226497855523571,
+  "proved": true,
+  "why": "",
+  "regions": 1974,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 10.385765857
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.003041537019931167,
+  "at_points": 0.1664606625652535,
+  "box_output": 0.06,
+  "output": 0.07226497855523571,
+  "proved": true,
+  "why": "",
+  "regions": 9865,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 26.618184291
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.002802988255645698,
+  "at_points": 0.08559809095402002,
+  "box_output": 0.06,
+  "output": 0.07226497855523571,
+  "proved": true,
+  "why": "",
+  "regions": 15364,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 40.177400323
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.0013749684520368585,
+  "at_points": 0.5561414545706647,
+  "box_output": 0.06,
+  "output": 0.08131511580788038,
+  "proved": true,
+  "why": "",
+  "regions": 513845,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 133.572861476
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.0015141411644500821,
+  "at_points": 0.2994163047873664,
+  "box_output": 0.06,
+  "output": 0.08131511580788038,
+  "proved": true,
+  "why": "",
+  "regions": 2152624,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 885.1337379119999
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.0013953865672295675,
+  "at_points": 0.14715509243013808,
+  "box_output": 0.06,
+  "output": 0.08131511580788038,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 1.4010210420502869,
+  "open": 56008,
+  "regions": 1629183,
+  "seconds": 1060.651743056
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.0014108485074858569,
+  "at_points": 0.080682808737635,
+  "box_output": 0.06,
+  "output": 0.08131511580788038,
+  "proved": true,
+  "why": "",
+  "regions": 507966,
+  "error_1000": 0.0024424379607933533,
+  "broken": false,
+  "seconds": 389.375297506
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.000823859352251599,
+  "at_points": 0.5643387709644402,
+  "box_output": 0.06,
+  "output": 0.08812553451325536,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 21.512889423794537,
+  "open": 400128,
+  "regions": 800255,
+  "seconds": 431.188126844
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.0007592437881020742,
+  "at_points": 0.27724179936987015,
+  "box_output": 0.06,
+  "output": 0.08812553451325536,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 8.134991374294216,
+  "open": 400128,
+  "regions": 800255,
+  "seconds": 529.5947477819999
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.0007225676831161056,
+  "at_points": 0.1483883165001128,
+  "box_output": 0.06,
+  "output": 0.08812553451325536,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 2.3961250138948316,
+  "open": 400151,
+  "regions": 1010175,
+  "seconds": 1054.763450618
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.0006902441630593987,
+  "at_points": 0.0818736227070716,
+  "box_output": 0.06,
+  "output": 0.08812553451325536,
+  "proved": false,
+  "why": "first times: undetermined",
+  "bound": 16.492356658693446,
+  "open": 400128,
+  "regions": 851898,
+  "seconds": 513.3236959220001
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.00034208719081333777,
+  "at_points": 0.2788112343717798,
+  "box_output": 0.06,
+  "output": 1.339998405505138,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 106.372741643
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.00033318904094222195,
+  "at_points": 0.1517966320621167,
+  "box_output": 0.06,
+  "output": 1.3001519332678222,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 107.82178846000001
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.0007314575627807166,
+  "at_points": 0.02355604176115435,
+  "box_output": 0.06,
+  "output": 0.08812553451325536,
+  "proved": false,
+  "why": "first times: undetermined",
+  "bound": 16.492356658693446,
+  "open": 400128,
+  "regions": 800446,
+  "seconds": 488.918763498
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.21715699351202056,
+  "at_points": 2419.686465512834,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.133851626
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.22193387104019768,
+  "at_points": 4.490744777988181,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.11654445400000002
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.2183538693409873,
+  "at_points": 2.4574331386200727,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.24766184999999985
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.22130582318021505,
+  "at_points": 0.8000000000036476,
+  "box_output": 0.11152548475344186,
+  "output": 0.16318902960259224,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 8.251349106000001
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.07096226051774868,
+  "at_points": 12.685963191461417,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.1350739730000008
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.07079905935257633,
+  "at_points": 1.0394910511437898,
+  "box_output": 0.06412821004516706,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 1.0226685890000002
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.07089647566604479,
+  "at_points": 0.7143238509552533,
+  "box_output": 0.06,
+  "output": 0.16338379970517763,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 10.074638424
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.0707027034643202,
+  "at_points": 0.5896578358512768,
+  "box_output": 0.06,
+  "output": 0.16338379970517763,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 14.55639656
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.021860685458105874,
+  "at_points": 15.104442492179984,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2710483239999999
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.021927066701566935,
+  "at_points": 0.7492110173661259,
+  "box_output": 0.0831561896719511,
+  "output": 0.22050980579218318,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 12.887826677000001
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.021821133927384488,
+  "at_points": 0.4794756336610825,
+  "box_output": 0.06,
+  "output": 0.199666595294093,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 9.680621601999999
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.02186071213590261,
+  "at_points": 0.5514743144698261,
+  "box_output": 0.06,
+  "output": 0.1996660401838372,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 18.852195733000002
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.0066722419431811605,
+  "at_points": 8.922607958661668,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.22863786000000008
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.007364491145609879,
+  "at_points": 0.5553314300848986,
+  "box_output": 0.09857122132636251,
+  "output": 0.2656551694118312,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 77.102360999
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.02193820512730726,
+  "at_points": 0.17489482852007135,
+  "box_output": 0.06,
+  "output": 0.1996660401838372,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 57.278644539
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.21101113999469626,
+  "at_points": 19.587836221787423,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.21435483300000002
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.2110432834896365,
+  "at_points": 33.88051254580005,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.675767665
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.21008281860939523,
+  "at_points": 65.00873607150042,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.6228785640000001
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.21005714931920244,
+  "at_points": 129.08705409200837,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 1.079971729
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.1516806190304676,
+  "at_points": 11.54218233757468,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2545119720000002
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.15158334324777792,
+  "at_points": 20.110350332774118,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.4520919750000001
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.15204624742887143,
+  "at_points": 29.293989649436615,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.6239064700000001
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.15193569715854952,
+  "at_points": 33.14862261910986,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.83947536
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.163782277114508,
+  "at_points": 42.53316403555702,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.44893386300000016
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.16394490386304628,
+  "at_points": 87.40968122126816,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.4702223600000002
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.16382570125598464,
+  "at_points": 92.23413227586829,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.8447842280000002
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.16400923944614723,
+  "at_points": 84.72043618403347,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 1.2855231010000003
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.16470964750858474,
+  "at_points": 145.9297451714558,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.6979343720000002
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.1648930915716818,
+  "at_points": 165.120167274768,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.9105359470000001
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.16373819445645785,
+  "at_points": 165.13088216693575,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 1.1275193389999991
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.20285460981915565,
+  "at_points": 300311.4579510234,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.34001177100000035
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.20717441222275645,
+  "at_points": 41860.7804019307,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.2550918059999998
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.20497243703585258,
+  "at_points": 47028.664547944885,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.32390863599999986
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.20434567344736776,
+  "at_points": 12.384561880783904,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.3325678660000002
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.04652235301847458,
+  "at_points": 15952.870181087404,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.4906113219999999
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.054227871618641454,
+  "at_points": 14.996291009048907,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.288689883
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.05606164893211859,
+  "at_points": 10.61340736628408,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.38129236600000027
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.04422074707969699,
+  "at_points": 1.2030020706317786,
+  "box_output": 0.09712025805148936,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 2.0103384470000005
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.04577066241928374,
+  "at_points": 5192.576468908438,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.5312711680000002
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.046182876460844985,
+  "at_points": 18.476266722750687,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.34320833699999964
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.04436999603284506,
+  "at_points": 8.948724503101062,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.42601568300000014
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.043468164917508656,
+  "at_points": 6.143236570556343,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 2.8754732430000005
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.05565997924316067,
+  "at_points": 39.680221829953084,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.3689433710000003
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.05585533332719091,
+  "at_points": 14.372388156519747,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.7163470769999998
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.05141305893861231,
+  "at_points": 0.8000000000000113,
+  "box_output": 0.06,
+  "output": 0.08452871488963455,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 14230219229.525324,
+  "open": 338688,
+  "regions": 677375,
+  "seconds": 1098.27908225
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 1,
+  "rest_seen": 0.2714287219047324,
+  "at_points": 152947.37455182505,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.24423911399999998
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 2,
+  "rest_seen": 0.26965319361768497,
+  "at_points": 7247.86151692564,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.26905978500000005
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 3,
+  "rest_seen": 0.2710617069987466,
+  "at_points": 1.0081724910515546,
+  "box_output": 0.09957000151861346,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 17.203754997
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 1,
+  "k": 4,
+  "rest_seen": 0.2727292952383476,
+  "at_points": 0.7416934770752153,
+  "box_output": 0.06,
+  "output": 0.08813443153434117,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 205515.25590041713,
+  "open": 400128,
+  "regions": 800255,
+  "seconds": 616.631005337
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 1,
+  "rest_seen": 0.0866404068845728,
+  "at_points": 1463.2905097201628,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.25637489500000044
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.08816061811765762,
+  "at_points": 0.8,
+  "box_output": 0.06,
+  "output": 0.13057744576104052,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 1.423935402805981,
+  "open": 400080,
+  "regions": 890879,
+  "seconds": 474.384257346
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 3,
+  "rest_seen": 0.08777813540841613,
+  "at_points": 0.5645653973253522,
+  "box_output": 0.06,
+  "output": 0.13057744576104055,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 295.3147793708219,
+  "open": 400181,
+  "regions": 803839,
+  "seconds": 390.94861588599997
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 4,
+  "rest_seen": 0.08778520131283866,
+  "at_points": 0.6095068591401831,
+  "box_output": 0.06,
+  "output": 0.13057744576104055,
+  "proved": false,
+  "why": "induction: undetermined",
+  "bound": 124.73697281603697,
+  "open": 400128,
+  "regions": 800255,
+  "seconds": 468.822092931
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 1,
+  "rest_seen": 0.014795976793407127,
+  "at_points": 229.80847247173173,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.310346604
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 2,
+  "rest_seen": 0.015647977089361834,
+  "at_points": 0.6659341636322064,
+  "box_output": 0.07099095701257367,
+  "output": 0.16950224422186233,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 30.186703841
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 3,
+  "rest_seen": 0.014574303668316512,
+  "at_points": 0.3909806014816083,
+  "box_output": 0.06,
+  "output": 0.15960868412999069,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 23.202097076
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 4,
+  "rest_seen": 0.015268860773010477,
+  "at_points": 0.5906770719572597,
+  "box_output": 0.06,
+  "output": 0.15960868412999069,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 39.677229752
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 2,
+  "rest_seen": 0.004745130170008464,
+  "at_points": 8.549209685955757,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.409001119
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 4,
+  "k": 3,
+  "rest_seen": 0.005463192911743012,
+  "at_points": 0.2754461347431314,
+  "box_output": 0.08908469536652276,
+  "output": 0.20958321814594466,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 105.00271191499999
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "right",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 3,
+  "k": 6,
+  "rest_seen": 0.01539565647495203,
+  "at_points": 0.39421157782382615,
+  "box_output": 0.06,
+  "output": 0.15960868412999069,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 39.88068372
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "s": 0.8,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.34491891018838117,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.32862479899999997
+ },
+ {
+  "task": "average",
+  "arm": "A",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.4971706560320169,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.37694661800000007
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "s": 0.8,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.34101813854737173,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.19901245000000012
+ },
+ {
+  "task": "average",
+  "arm": "B16",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.5104755385066404,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.22691343199999991
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "s": 0.8,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.8916621587582735,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.49850367599999945
+ },
+ {
+  "task": "average",
+  "arm": "C",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.4709208159456969,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.69289158
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "sx": 1.3
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.04567512200652898,
+  "at_points": 0.8000000000000002,
+  "box_output": 0.08862757621124064,
+  "output": 0.4414045444202109,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 24.181578324
+ },
+ {
+  "task": "product",
+  "arm": "A",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.3104991260637252,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.43460461299999986
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "sx": 1.3
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.08836234284476666,
+  "at_points": 1.501425889146867,
+  "box_output": 0.07645996130131548,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.37282803600000003
+ },
+ {
+  "task": "product",
+  "arm": "B16",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.444317664308608,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.20134663699999988
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "sx": 1.3
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.151583343247376,
+  "at_points": 15.47549238598399,
+  "box_output": 0.06,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 0.532006312
+ },
+ {
+  "task": "product",
+  "arm": "C",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.3750843112130815,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.4501664640000005
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "s": 0.8,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 1.5071937085380556,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.47306297499999994
+ },
+ {
+  "task": "average",
+  "arm": "B",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "sx": 1.0
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.5172910190174173,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.49233981800000004
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "wrong coefficient",
+  "program": {
+   "sx": 1.3
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.11715933362866206,
+  "at_points": 1.0598041753703162,
+  "box_output": 0.11058998189786824,
+  "proved": false,
+  "why": "the rest does not come back, even at single points",
+  "seconds": 1.4138540710000003
+ },
+ {
+  "task": "product",
+  "arm": "B",
+  "seed": 0,
+  "case": "other task",
+  "program": {
+   "s": 0.5,
+   "x": 0.5
+  },
+  "j": 2,
+  "k": 2,
+  "rest_seen": 0.4088502692964825,
+  "proved": false,
+  "why": "output too far",
+  "seconds": 0.4544271879999999
+ }
+]

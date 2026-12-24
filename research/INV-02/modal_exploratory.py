@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why | restart_dev | hidden_train | hidden_dev
 """
 import importlib
 import json
@@ -189,6 +189,14 @@ def main(what: str):
         rows = run([("trained", "train", j) for j in (trained.DEV if what == "trained_dev" else trained.DEV_B)])
         write(new / "results" / f"{what}.json", rows)
         trained.table(rows)
+    elif what == "hidden_train":
+        new = HERE.parent / "INV-03"
+        sys.path.insert(0, str(new))
+        import hidden
+        rows = run([("hidden", "train", j) for j in hidden.TRAIN])
+        write(new / "results" / "hidden_train.json", rows)
+        for r in rows:
+            print(f"{r['task']:9s} seed {r['seed']} | largest error {r['error']:.4f} good {r['good']} | " + " ".join(f"{e:.3f}" for e in r["curve"]) + f" | {r['seconds']:.0f} s")
     elif what == "prove_dev":
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
@@ -196,7 +204,7 @@ def main(what: str):
         rows = run([("prove", "run", j) for j in prove.dev()])
         write(new / "results" / "prove_dev.json", rows)
         prove.table(rows)
-    elif what in ("geometry", "shadow_look", "shadow_close", "shadow_dev", "difference_dev", "difference_why"):
+    elif what in ("geometry", "shadow_look", "shadow_close", "shadow_dev", "difference_dev", "difference_why", "restart_dev", "hidden_dev"):
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
         module = importlib.import_module(what.removesuffix("_dev"))
@@ -214,4 +222,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev or difference_why")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev, difference_why, restart_dev, hidden_train or hidden_dev")
