@@ -143,14 +143,29 @@ Then after t steps
 | Not zero, but small | A bound for a number of steps that we can calculate, not for ever. **It is a worst case:** the errors could cancel, or the inputs could correct them |
 | The program also forgets | Claim 13 |
 
+**The pair (e, d) is not unique.** The claim holds for any choice that satisfies 1 to 3 at every step, but to use it one has to choose. A projection p from the memory to the states of the program, with p(E(z)) = z, fixes it: e = p(h) − z and d = h − E(p(h)). Another p gives other values of λ and μ, so choosing p well is part of the work. If the step were one linear map, with what is kept and what fades well separated, there is a p with μ = 0 (the one of the invariant subspaces). With units that switch there may be none that serves for all.
+
+**Claim 16 (from the state to the output).** Suppose also that |r·E(f(z, x)) + o − g(z, x)| ≤ α, |r·(E(z + e) − E(z))| ≤ κ|e| and |r·d| ≤ β‖d‖. Then the outputs differ by at most **α + κ|e| + β‖d‖**, with e and d after the step.
+*Proof.* The output of the network is r·E(z′ + e) + r·d + o, with z′ = f(z, x). Subtract g(z, x) and use the three bounds. ∎
+
+**Claim 17 (the opposite case).** The program forgets, |f(z + e, x) − f(z, x)| ≤ λ₂|e| with λ₂ < 1, and *across* nothing has to fade: it is enough that ‖d‖ ≤ Q always. With 3, |e| ≤ max(|e₀|, (μQ + δ₂)/(1 − λ₂)) at every time.
+*Proof.* If |e| is at most that number, call it M, the next one is at most λ₂M + μQ + δ₂ ≤ M. ∎
+
+So what decides is not if the memory forgets, but **what the part that stays does to the rest**:
+
+| | Across, it fades | Across, it stays |
+|---|---|---|
+| **The program forgets** | Claim 13 | Claim 17: a fixed bound, small if μ is small |
+| **The program keeps** | Claim 15: a fixed bound only if the program is exact | Nothing here helps, except if μ = 0 |
+
 It is a simple sum. Stability across a surface is a known subject in control theory (transverse stability, invariant manifolds), and we have not looked for this form of it.
 
-**What it asks of the program.** For a law that keeps a number, near is not enough: it must be the **real** law of the network and not the ideal one. A trained network will hardly calculate s′ = s + x. It will calculate something like s′ = 0.9998s + 1.0003x, and the difference between the two grows. While no hidden unit switches, the step of a ReLU network is exactly affine and can be read from its weights. So δ can be zero there, at the price of an uglier program. **We have not tried it.** And if the coefficient is over 1, the network itself does not work for ever.
+**What it asks of the program.** For a law that keeps a number, near is not enough: it must be the **real** law of the network and not the ideal one. A trained network will hardly calculate s′ = s + x. It will calculate something like s′ = 0.9998s + 1.0003x, and the difference between the two grows. While no hidden unit switches, the step of a ReLU network is exactly affine and can be read from its weights. So δ can be zero there, at the price of an uglier program. **We have not tried it.** A coefficient over 1 enlarges the errors **while the network stays in that piece**. That does not mean that the whole network fails: another unit may switch, or a limit may stop it, and then the error may even disappear. It has to be studied with all the pieces that are visited, and condition 1 fails in some of them.
 
 **Two things that remain hard:**
 
 - **The range.** With inputs that are always positive, a sum leaves every bounded region, and the network was trained in one. The promise needs a condition on the inputs ("while |s| ≤ S"), or a law that keeps without growing.
-- **The rounding.** As a computer runs it, each step adds some 1e-14 along what is kept, and nothing removes it. For a run in floating point, claim 10 does not hold in those directions, except if the operations are exact (for example with fixed point). What can be promised is a number of steps: with 1e-14 at each one and a margin of 0.01, some 10¹².
+- **The rounding.** As a computer runs it, each step adds some 1e-14 along what is kept, and nothing removes it. If the errors of the two runs are bounded apart, claim 10 cannot hold in those directions. There are two ways out: that the operations are exact (for example with fixed point), or that **both runs make the same operations in the same order, so that they round in the same way** and their states stay equal. The second does not serve as it is for a short program, because it replaces 64 units by one formula and rounds in another way. Only the difference between both roundings matters, and we have no bound for it better than the sum. Without that, what can be promised is a number of steps: with 1e-14 at each one and a margin of 0.01, some 10¹².
 
 ## 9. An experiment with spare memory (idea, no design)
 
@@ -172,6 +187,24 @@ So "more memory, more difficult" is too simple. The hidden units, or how many di
 - **Change the memory and the hidden units apart.** In the table of the review only the memory changes. With 64 hidden units and 64 numbers of memory the relation between the two also changes, and we already suspect of it.
 - **A control that does not depend on the training.** With more memory the training and the number of weights change too. So take also the networks of 2 and add unused memory, mixed with the rest ([hidden.py](hidden.py) does it). The function is the same and we know what is left over.
 - **Measure each stage apart:** variables, program, error along and across, proof. If only proofs are counted, the present verifier decides the result, not the network.
-- **At least one law that keeps something**, and *Product C* as the first case: does what stays there touch the output? If not, it is the example that claim 15 needs. If it does, the program is missing a variable.
+- **At least one law that keeps something.** None of the networks that we have is of this kind.
+- **First, *Product C***, with the networks that we already have (section 10).
 
 That the memory has 2 numbers and the law 2 variables does not prove that nothing is left over: the map between them could be not invertible somewhere. It can be checked with the slope of E, and we have not done it.
+
+## 10. Product C: what the saved data already say
+
+The review asks if what stays in the memory of *Product C* changes its later answers. It had been measured, in 4,000 sequences, throwing the memory away and starting again from the state of the program ([SHADOW.md](SHADOW.md), section 2; [numbers](results/shadow_look.json)):
+
+| Steps after the change | 0 | 1 | 4 | 8 | 16 |
+|---|---|---|---|---|---|
+| Difference in the memory, as part of its size | 0.34 | 0.21 | 0.16 | 0.16 | **0.16** |
+| Difference in the output | 0.014 | 0.017 | 0.005 | 0.0023 | **0.0021** |
+
+- **Something stays in the memory and it hardly touches the output:** 0.0021, when the distance allowed in the proofs is 0.15. So, in what was measured, the program is not missing a variable that matters.
+- **But it does not go to zero.** From 8 to 16 steps it goes down very little. We do not know what happens after 16, nor in the worst case: these are sequences, not a proof. And the state of the program was that of the **true** law, not that of the extracted one.
+- **It is not the case of claim 15, as an earlier version of this page suggested, but the opposite one:** its law forgets and what stays is across. It is claim 17, and it asks for two things: a bound Q for what stays, and that μ is small.
+
+**Why our proof could not do it.** It asks for a box that comes back in **all** the directions. Along something that stays, a box never comes back smaller. Claim 17 does not ask for that. But a bound Q for every length still has to be proved, and that is the difficult part: something that stays may also grow slowly.
+
+**Smallest experiment** (not approved): in *Product C* only, find the direction that stays, follow it for 1,000 steps and more, and see (1) if it stays in a bounded interval, (2) if it takes separate values or any value, and (3) how much it moves the rest, which is μ. If it grows without limit or μ is not small, claim 17 is of no use for this network. It is one network and minutes of one core.
