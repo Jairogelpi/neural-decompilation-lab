@@ -381,3 +381,48 @@ def test_the_search_finishes_when_some_inputs_are_fixed():
     low[0, 2], high[0, 2] = -1, 1
     answer = q.solve(low, high, 20)
     assert answer["status"] == "certified" and answer["regions"] < 2000
+
+
+def test_the_laws_of_the_whole_evaluation_are_in_the_language():
+    import hidden as H
+    import whole_eval as V2
+    x = H.inputs(500, 60, np.random.default_rng(74))
+    for t in V2.INSIDE:
+        z, y = H.run_alone(V2.true_law(t), x)
+        right = H.truth(t, x)
+        assert np.allclose(y, right[0][1:].T, atol=1e-8) and np.allclose(z, right[1], atol=1e-8)
+
+
+def test_the_shared_search_says_the_same_as_the_one_of_development(monkeypatch):
+    import trained as T
+    import whole as U
+    import whole_eval as V2
+    monkeypatch.setattr(V2, "CORES", 2)
+    rng = np.random.default_rng(75)
+    p, terms = T.start(2, 9, rng), U.monomials(2, 1)
+    p |= dict(r=np.zeros(2), d=np.zeros(1))
+    side = np.linspace(-.5, .5, 13)
+    low = np.array([[a, b, -1, -1, -1] for a in side[:-1] for b in side[:-1]])
+    high = low + np.array([1 / 12, 1 / 12, 2, 2, 2])
+    seen = set()
+    for size in (.05, 30.):
+        q = U.Question(p, variance_law(), terms, np.zeros((3, 2)), 1, np.eye(2), np.ones(2) * size)
+        q.last[-1] = 0.
+        one, many = V2.SOLVE(q, low, high, 60), V2.solve(q, low, high, 60)
+        assert one["status"] == many["status"]
+        seen.add(one["status"])
+    assert seen == {"counterexample", "certified"}
+
+
+def test_the_count_of_the_whole_evaluation():
+    import whole_eval as V2
+    good = [(t, s) for t in [*V2.INSIDE, *V2.OUTSIDE] for s in range(5)]
+    programs = [dict(task=t, found=2 if t in V2.INSIDE else None) for t, _ in good]
+    proofs = [dict(task=t, seed=s, case="right", proved=t in V2.INSIDE) for t, s in good]
+    fine = dict(conditions=[.9], left_the_cells=0, runs_error=.1)
+    word = lambda **k: V2.verdict(**(dict(good=good, programs=programs, proofs=proofs, wrongs=[dict(wrong=True, proved=False), dict(wrong=False)], audits=[fine]) | k))["verdict"]
+    assert word() == "works in its scope"
+    assert word(wrongs=[dict(wrong=True, proved=True)]) == word(audits=[fine | dict(conditions=[1.1])]) == word(audits=[fine | dict(runs_error=.2)]) == "refuted"
+    some = list(V2.INSIDE)
+    assert word(proofs=[r for r in proofs if r["task"] not in some[:2]]) == "partial"
+    assert word(proofs=[r for r in proofs if r["task"] not in some[:4]]) == "refuted"

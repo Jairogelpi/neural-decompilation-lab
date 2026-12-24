@@ -1,6 +1,6 @@
 # INV-03 · The whole chain: evaluation
 
-**Status:** 2026-12-24. **Design. Not approved, no code of it written, nothing trained.** It evaluates the method of [WHOLE.md](WHOLE.md) on new networks and new laws.
+**Status:** 2026-12-24. **Design approved. The code ([whole_eval.py](whole_eval.py)) and section 11 were written and uploaded before training any network.** It evaluates the method of [WHOLE.md](WHOLE.md) on new networks and new laws.
 
 ## 1. The question
 
@@ -101,3 +101,18 @@ Training: about 2 hours of one core (3 minutes each). Proofs: at most 25 hours o
 - Correctness in computer arithmetic. The margin is 1e-9 and it is not a rounding proof. Nobody outside has checked the verifier.
 - That the program is what the network calculates. It is near it, at every time, for every input.
 - Novelty. It is not checked.
+
+## 11. Changes and facts before training
+
+**Changes, none of them after seeing a new network:**
+
+- **Faster machines.** The cells are independent, so they are shared among 16 cores ([whole_eval.py](whole_eval.py)); each part is searched by the frozen code, and there is a proof only if every part is proved. The limit is 6 minutes for each attempt in place of 25, and 2 in place of 10 for the wrong programs. On the development networks the attempts that took 628 and 476 seconds take 76 to 104 and 65 to 72, so there is more calculation than before, not less.
+- The program of each network is searched once, and all the attempts use that one.
+- Each counterexample is calculated again without bounds, at its point. For a right program it means that **the box does not hold**, not that the program is false.
+- The seeds are 100 to 104. *Slow variance* is called *variance 0.6* in the code.
+
+**The box is not always the same.** Its coordinates come from a search limited by time. With k = 1, network 20 was proved in development and not in the rehearsal: the new box does not hold. With k = 2 both networks were proved every time. We do not change it: the method is frozen.
+
+**Exact machines** ([results](results/whole_exact.json)). The number of variables is right in the 8 laws: 2 in the six inside, and "no program" in the two outside. **But in *modulated* and *damped swing* the cells do not close**: the method cannot say that its own program stays in a region, and without that there is no proof. As section 9 says, they stay in and the method is not changed. **If the same happens in the networks, at most 4 of 6 laws can be proved, and the verdict cannot be better than "partial".**
+
+**Rehearsal of all the steps** with the two development networks: both proved with k = 2, 0 of 7 wrong programs accepted. It is not evidence, only a test of the code.
