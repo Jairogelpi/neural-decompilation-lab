@@ -39,7 +39,7 @@ What it does not solve: in *damped swing* the region does not close in any of th
 
 ## 4. Criteria
 
-Developed with the 63 networks of above. Then, once, on **the other 56** of EXTREMES.md (seeds 208 to 214 and 1208 to 1214), without changes. They were trained, and proved or not, before; nobody has looked at them with this method.
+Developed with the 63 networks of above. Then, once, on **the other 56** of EXTREMES.md (seeds 208 to 214 and 1208 to 1214), without changes. They were trained, and proved or not, before; nobody has looked at them with this method. (Added on 2026-12-24: their results with the **old chain** were used, together with the others, in the first count of section 7. The method of this page does not come from there, so this evaluation does not change; the one of section 7 does.)
 
 | | |
 |---|---|
@@ -94,3 +94,79 @@ So **the box that learns from its failures gives most of it**, and the more exac
 And about the four of *variance*: their programs are already as near to the network as the true law (0.01 to 0.05), and the old chain did not prove the true law there either. **So a more exact program would not solve them.** What fails is E, the box, or the region.
 
 **Left to do:** the 75 jobs of development, the 4 of *variance*, freeze, and the 56 held networks, once.
+
+## 7. Can we know before the proof which networks will be proved? (design)
+
+**Status:** 2026-12-24. **Design, not approved. No code, nothing run.** It adds a question to the evaluation of section 4 and changes nothing in it: not the method, nor its criteria.
+
+### The question
+
+Two networks can be equally exact and one is proved and the other not. A tool that only tries does not explain why. If something measured **before** the proof tells them apart, we learn what makes a network easy to decompile.
+
+**A reason to expect it** (deduction). Training rewards only the answers in the sequences it sees. It asks nothing of the states of the memory that they never reach. The proof has to cover some of those too. So the error of a network does not decide if it can be proved.
+
+**Hypothesis.** A network is proved when its program explains almost all of its **memory**, not only its output. What it leaves unexplained is the **rest**: memory − E(z), with E and z as in claim 9 ([README.md](README.md)).
+
+### Where it comes from, and what is wrong with that
+
+Looking at proofs already saved, of the old chain ([extremes_proofs.json](results/extremes_proofs.json)). For each pair of networks of the same law, one proved and one not, we ask if the measure is smaller in the proved one. 0.50 is chance.
+
+| Measure | Development networks only (107 pairs) |
+|---|---|
+| Growth: how slowly the network forgets | 0.46 |
+| **Size of the rest** | **0.80** |
+
+We expected the first to matter, and here it says nothing. But this is a clue, not a result:
+
+- The measure was chosen after seeing these data. The pairs share networks, so they are far fewer than 107 independent cases.
+- **The first time we counted with all the networks, the 56 held ones included** (0.80 of 428 pairs). So the 56 are **not clean for this question**, although nobody has seen their results with the new method.
+- We have not compared it with the distance between network and program, which is the obvious rival.
+
+### What is measured
+
+All of it is calculated and **saved before the proof of that network starts**, with random numbers of its own, so that the proof does not change.
+
+| | Definition |
+|---|---|
+| **Prediction** | The largest norm of the rest in 2,000 runs of 40 steps, with the program to read and E of degree 2. Smaller means "easier". One number, with nothing to adjust |
+| Rival 1 | The largest distance between the outputs of network and program in 1,000 steps (`distance`, [whole_eval.py](whole_eval.py)) |
+| Rival 2 | Growth, as in [whole.py](whole.py) |
+| Only reported | The rest divided by the size of the memory; the same counts comparing only networks with the same training |
+
+A linear change of the coordinates of the program does not change the rest, because E can absorb it. So it does not matter in which ones the proof is made.
+
+**What is predicted:** proved or not, by the new method, in its only attempt. No proof for lack of time or of a region counts as not proved. A network for which a measure cannot be calculated counts as the most difficult one for that measure.
+
+**Score:** the fraction of pairs in the right order, **always inside the same law**, a tie counting one half. Without that, it would be enough to know which laws are easy.
+
+### Order
+
+1. **Development networks**, when their run is finished. If the prediction is below 0.65 there, the hypothesis is dropped and the 56 are not used for it. The definition is **not** changed to rescue it.
+2. **The 56**, in the same single run of section 4.
+3. Only if it passes: networks trained for this. It needs its own design and approval.
+
+### Criteria on the 56
+
+| Verdict | Condition |
+|---|---|
+| **Worth a clean test** | At least 0.70, p < 0.05, and at least 0.10 better than each of the two rivals |
+| **Refuted here** | At most 0.55, or not better than the distance |
+| **Not decided** | Anything else, or fewer than 40 pairs |
+
+p: the labels "proved" are shuffled 100,000 times inside each law, and we count how often the score is as high. It treats networks, not pairs, as the cases.
+
+**No result on the 56 can confirm the hypothesis**, because they helped to suggest it. That favours it, so if it fails even there, the failure does count.
+
+**The likely problem is that there are too few pairs.** The better the method, the fewer networks are left without a proof: in development *running product* had none. With the proportions seen until now we expect some 60 pairs, almost all of *variance* and *twice smoothed*. It is possible that it ends in "not decided".
+
+### What would make a success worth less
+
+- **Part of it is expected.** The box has to contain the rest, so a larger rest gives a larger box and a more difficult proof. What is not given in advance is that this, and not the distance or the forgetting, is what separates trained networks.
+- **The rest is not a property of the function.** The same network can be written with its memory multiplied by any invertible matrix, and the rest changes. It can only compare networks trained in the same way. A better measure would not depend on that; we do not have one.
+- **It predicts the proof, not the extraction.** It needs the program.
+- It does not say how the hidden units share the calculation. A small rest says that the memory **is** the state of the program, almost entirely.
+- Four laws, small networks. Novelty is **not established**: we have not searched for this question yet, and it must be done before saying anything about it.
+
+### Cost
+
+Rest and growth are already calculated in each proof, or nearly. The distance is 1,500 runs of 1,000 steps for each network, on one core. We have not measured its time; we expect it to be small beside the proofs, and it will be measured in development first.
