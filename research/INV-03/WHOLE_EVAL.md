@@ -1,6 +1,6 @@
 # INV-03 · The whole chain: evaluation
 
-**Status:** 2026-12-24. **Design approved. The code ([whole_eval.py](whole_eval.py)) and section 11 were written and uploaded before training any network.** It evaluates the method of [WHOLE.md](WHOLE.md) on new networks and new laws.
+**Status:** 2026-12-24. **Evaluated once. Verdict by the rules of section 6: PARTIAL** (section 12). Sections 1 to 11 and the code ([whole_eval.py](whole_eval.py)) were uploaded, at `eab42a6`, before training any network. It evaluates the method of [WHOLE.md](WHOLE.md) on new networks and new laws.
 
 ## 1. The question
 
@@ -116,3 +116,59 @@ Training: about 2 hours of one core (3 minutes each). Proofs: at most 25 hours o
 **Exact machines** ([results](results/whole_exact.json)). The number of variables is right in the 8 laws: 2 in the six inside, and "no program" in the two outside. **But in *modulated* and *damped swing* the cells do not close**: the method cannot say that its own program stays in a region, and without that there is no proof. As section 9 says, they stay in and the method is not changed. **If the same happens in the networks, at most 4 of 6 laws can be proved, and the verdict cannot be better than "partial".**
 
 **Rehearsal of all the steps** with the two development networks: both proved with k = 2, 0 of 7 wrong programs accepted. It is not evidence, only a test of the code.
+
+## 12. Result
+
+40 networks trained once, all good enough. The chain was run once and not changed. [Training](results/whole_eval_train.json), [programs](results/whole_eval_programs.json), [proofs](results/whole_eval_proofs.json), [checks](results/whole_eval.json).
+
+**Verdict: partial.** No false proof. Program found and proved for every length in **16 of 30** networks (53 %; 80 % was needed), and in most networks of **3 of the 6 laws** (5 were needed). No program in the 10 networks outside.
+
+| Law | Proved | 2 variables found |
+|---|---|---|
+| jumps | **5 of 5** | 5 |
+| running product | **4 of 5** | 4 |
+| twice smoothed | **3 of 5** | 5 |
+| variance 0.6 | 2 of 5 | 5 |
+| damped swing | 2 of 5 | 3 |
+| modulated | 0 of 5 | 0 |
+| **All** | **16 of 30** | **22 of 30** |
+| fold, fading maximum: "no program" | 10 of 10 | |
+
+### Does it prove anything false? Not that we found
+
+- **Wrong programs:** 88 tried. 16 were still within 0.15 of their network in our runs and do not count. Of the other 72, **0 were accepted**: 60 with a counterexample, and 12 because the start was outside the box or the region of the program was not closed.
+- **Attack** on the 19 finished proofs: no condition over 1 (largest 0.998), no program out of its cells, largest error in long runs 0.073 (limit 0.15).
+
+The 0.998 is near the limit. It breaks nothing, but the margins of some proofs are thin, and computer rounding is not covered.
+
+### Where the other 14 failed
+
+| Where | Networks | |
+|---|---|---|
+| **1 variable in place of 2** | the 5 *modulated* | One variable is enough to stay at about 0.1 (0.09 to 0.12 in long runs), and the method takes the fewest. No proof was tried: section 3 counted it as a failure |
+| **No program** | running product 101, damped swing 100 and 101 | The best was at 0.115, 0.112 and 0.108, and the limit is 0.1 |
+| **The rest does not come back** | variance 101 and 102, twice smoothed 100 and 101 | The true law is not proved there either |
+| **Time over** | variance 104 | Nothing against it; 44 % done |
+| **The region does not close** | damped swing 102 | **The true law is proved here**: the fault is of the coordinates in which our search writes the program |
+
+### What seems to decide it (looked at after the verdict)
+
+How far the network goes from its **true** law with extreme inputs, in 1,000 steps. Without *modulated*, where no proof was tried:
+
+| Distance to the true law | Proved |
+|---|---|
+| 0.06 or less | 16 of 20 |
+| More than 0.06 | 0 of 5 |
+
+With inputs like those of training, all these networks are at 0.06 or less. So, as in [HIDDEN_EVAL.md](HIDDEN_EVAL.md), part of the failures are networks that leave their law with inputs that they saw seldom. **We chose the 0.06 after seeing the data: it is a hypothesis, not a result.** And it does not explain the 4 of 20.
+
+### Our predictions of section 8
+
+"Partial" was right, and no false proof. *Running product* and *twice smoothed* did work. **Variance 0.6, the nearest to development, was to work and did not** (2 of 5). *Jumps* was doubtful and it was the best. *Damped swing* was the most doubtful, but *modulated* was the worst, for a reason that we did not foresee. The fear of section 11 was only partly right: *damped swing* was proved in 2 networks, in other coordinates than the exact machine.
+
+### What can be said
+
+- **Held on new laws and new networks:** in small networks without spare memory, the chain is possible from beginning to end, without being told the variables, and not only in one chosen example.
+- **Not held:** that it works as a rule. It fails in almost half.
+- **What the proof adds:** the 22 programs with 2 variables are within 0.15 of their network in 1,000 steps. Of these, 16 are proved. A test cannot tell them from the other 6, and in these 6 we do not know.
+- **Not shown:** wide networks, rounding, an outside check of the verifier, or novelty.
