@@ -2,7 +2,7 @@
 
 **Status:** 2026-12-24. **Code and document written, NOTHING RUN**, not even the tests: Modal is stopped by its spend limit. No result of this page exists yet. It is about proofs that we already have, not about finding more.
 
-Files: [checker.py](checker.py) (372 lines, not the 300 we aimed at), [ROUNDING.md](ROUNDING.md) (its inequalities), [checker_runs.py](checker_runs.py) (what is given to it; not trusted).
+Files: [checker.py](checker.py) (375 lines, not the 300 we aimed at), [ROUNDING.md](ROUNDING.md) (its inequalities), [checker_runs.py](checker_runs.py) (what is given to it; not trusted).
 
 **Changed while writing it, before any run:** no saved proof is in other coordinates. We had said that two were, and it was false ([SHARP.md](SHARP.md), section 6). The checker can do it, but only a small test made by hand uses it. And in the test of the bars half of the regions are a single point, where the bar has only rounding.
 

@@ -149,7 +149,7 @@ class Certificate:
         right = [self.W.shape == (n + 1, m), self.V.shape == (m, n), self.c.shape == self.r.shape == self.size.shape == (n,), self.M.shape == (n, n), self.law.shape == (len(self.terms), d + 1),
                  self.E.shape == (len(self.E_terms), n), self.on.shape == tuple(len(a) - 1 for a in self.nodes), all((np.diff(a) > 0).all() and abs(a).max() <= 1e12 for a in self.nodes),
                  all(0 <= i <= d for t in self.terms for i in t), all(0 <= i < d for t in self.E_terms for i in t), max(map(len, self.terms + self.E_terms)) <= 4, len(self.terms) + len(self.E_terms) <= 1000,
-                 (self.size > 0).all(), self.k >= 1, 0 < self.eps < 1e12, 0 <= self.eta < 1, abs(self.o) <= 1e12, self.on.any()]
+                 (self.size > 0).all(), 1 <= self.k <= 1000, 0 < self.eps < 1e12, 0 <= self.eta < 1, abs(self.o) <= 1e12, self.on.any()]
         if not all(right):
             raise ValueError(f"the certificate is badly made: {right}")
         self.Q = None if given["Q"] is None else np.array(given["Q"], float)
@@ -311,7 +311,7 @@ class Certificate:
         output = up(gamma(n + 2) * (h @ abs(self.r) + abs(self.o)), n + 4)
         mono = np.array([np.prod([[*z, 1.][i] for i in t]) if t else 1. for t in self.terms])
         program = up(gamma(len(self.terms) + 8) * (mono @ abs(self.law)), len(self.terms) + 8)
-        return float(max(memory.max(), output, program.max()))
+        return float(max(memory.max(), output, program.max(), 1e-200))   # far above what an underflow inside these products can hide
 
 
 def solve(M, right):
@@ -342,7 +342,10 @@ def check(given, seconds=600., cores=1):
     global WORK
     t0 = time.time()
     with np.errstate(all="ignore"):                                   # an infinite or a NaN never passes a comparison
-        cert = Certificate(given)
+        try:
+            cert = Certificate(given)
+        except ValueError as error:                                   # also a matrix without inverse
+            return dict(answer="don't know", why=f"not a valid certificate: {error}")
         out = dict(run_error=cert.run_error())
         if not out["run_error"] <= cert.eta:
             return out | dict(answer="don't know", why="a run can make a larger error than eta")

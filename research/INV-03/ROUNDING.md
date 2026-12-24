@@ -14,9 +14,9 @@ If `check` answers **accepted**, then for every sequence of inputs in [−1, 1],
 
 ## 2. The tools
 
-**[1] `up(v, n)`.** v is an expression of terms ≥ 0, calculated with at most n roundings one after another. Then its exact value is at most v/(1 − u)ⁿ ≤ v(1 + (n + 1)·2u) for n ≤ 10⁶. The code gives v·(1 + 2(n + 2)u) + 10⁻²⁹⁰. The factor is an exact number of the machine. The product and the sum lose at most two roundings, less than the 2u left over.
+**[1] `up(v, n)`.** v is an expression of terms ≥ 0, calculated with at most n roundings one after another. Then its exact value is at most v/(1 − u)ⁿ ≤ v(1 + (n + 1)·2u) for n ≤ 10⁹. The largest n is the number of symbols of a form. The limits that `Certificate` checks (1,000 steps, 10,000 units) keep it below 10⁸. The code gives v·(1 + 2(n + 2)u) + 10⁻²⁹⁰. The factor is an exact number of the machine. The product and the sum lose at most two roundings, less than the 2u left over.
 
-*Underflow.* Each product can lose 2⁻¹⁰²² < 2.3·10⁻³⁰⁸. An operation here has fewer than 10⁸ products and the factors are at most about 10¹², so it is far below the 10⁻²⁹⁰ added at each one.
+*Underflow.* Each product can lose 2⁻¹⁰²² < 2.3·10⁻³⁰⁸, however large its factors are. Each number of a result here adds fewer than 10⁸ products, so the loss is below the 10⁻²⁹⁰ added at each operation. That goes to s, and later operations enlarge it like any other error. The exception is the products of variables of [15], up to four in a row without adding anything between them: there a loss can grow up to about 10⁻²⁷⁰, and so the result of [15] is never given below 10⁻²⁰⁰.
 
 **[2] `gamma(n)`** = (n + 1)u ≥ γₙ if n(n + 1)u ≤ 1, true for n ≤ 10⁵.
 
@@ -54,7 +54,21 @@ By claim 10 ([CHECKER.md](CHECKER.md)) this gives section 1. ∎
 
 **[15] The error of a run.** The memory at any time is E(s) + rest, or the first one, so its size is bounded over the region and the box. The error of (h, x)W + b is at most γₙ₊₃ times its sum of absolute values; relu does not enlarge it; the second product adds its own. For the program, the coefficients cost u, each term at most 4 products, and the sum the number of terms. *This is not a circle.* The bound for step t + 1 needs only that the calculated values of time t are inside, and that comes from steps up to t. So both things advance together, one step at a time.
 
-## 4. What we do not know
+## 4. Audit on paper, before running
+
+On 2026-12-24, after an outside reading that asked for it, each call was compared with its condition. By the same author, so it does not replace a review.
+
+| Point | What was found |
+|---|---|
+| Counts given to `up` and `gamma` | Each one is at least the number of roundings of its line |
+| Limits | **Gap, repaired:** the proof supposed a limit for n, and the number of steps k had none in the code |
+| Underflow | **The argument was wrong, repaired:** it used the size of the factors. What matters is the number of products, except in [15] |
+| Inverse | An ill-conditioned matrix gives a large ρ and is refused, not approximated. **Repaired:** it stopped the program with an error; now it is "don't know" |
+| Decimals | What is proved is the coefficients of `law`, with all their digits. The short sentences printed in the logs can have fewer, and nothing is claimed of them |
+
+None of the three gaps could change the answer in our networks (k ≤ 2, numbers of ordinary size).
+
+## 5. What we do not know
 
 - If the code does what this says. The tests compare it with fractions, and that is not a proof.
 - A run in other formats (32 bits, 8 bits) has a larger η: it needs its own bound in place of [15].

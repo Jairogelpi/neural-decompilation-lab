@@ -506,12 +506,8 @@ def test_the_checker_accepts_a_true_certificate_and_only_that():
     assert C.check(halves(eta=1e-18), 60)["why"] == "a run can make a larger error than eta"
     assert C.check(halves(eta=.004), 5)["answer"] == "don't know"                   # .005 + .004 + .004 > .01
     assert C.check(halves(eta=.002), 60)["answer"] == "accepted"
-    for bad in (dict(E=[[float("nan")]]), dict(size=[-1.]), dict(M=[[0.]]), dict(on=[True])):
-        try:
-            C.check(halves(**bad), 5)
-        except (ValueError, np.linalg.LinAlgError):
-            continue
-        raise AssertionError(bad)
+    for bad in (dict(E=[[float("nan")]]), dict(size=[-1.]), dict(M=[[0.]]), dict(on=[True]), dict(k=1001)):
+        assert C.check(halves(**bad), 5)["why"].startswith("not a valid certificate"), bad
 
 
 def test_the_bars_of_the_checker_hold_the_values_in_fractions():
