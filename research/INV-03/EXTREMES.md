@@ -1,0 +1,88 @@
+# INV-03 · Do networks fail because they never saw the extremes?
+
+**Status:** 2026-12-24. **Design. Not approved, no code of it written, nothing trained.** It tests one explanation of the failures of [WHOLE_EVAL.md](WHOLE_EVAL.md). It is a comparison, not a new evaluation of the method.
+
+## 1. The question
+
+The proof covers every sequence of numbers in [−1, 1]. The networks are trained with numbers taken at random, so they almost never see several extreme numbers in a row. In WHOLE_EVAL.md, leaving out *modulated*, the proof was complete in 16 of 20 networks that stay within 0.06 of their true law with extreme inputs, and in 0 of 5 of the others.
+
+We chose the 0.06 after seeing the data, and both things could have a common cause. **If we train on the extremes too, are more networks proved?**
+
+**Is this making the network fit the verifier?** The verifier, its limits and the method are not touched, and the training does not know them. What changes is that the network is trained on all the domain that the proof speaks of. But a yes would hold only for networks trained so. It would not make the method better for a network that somebody gives us.
+
+## 2. The comparison
+
+Pairs of networks. In each pair, the same law, first weights, number of steps and size of batch. **Only the training inputs change:**
+
+| Arm | Training sequences, of 10 numbers |
+|---|---|
+| **Ordinary** | All at random in [−1, 1], as until now |
+| **Wide** | One third as in ordinary; one third at random, with each number moved to −1 or 1 with probability 1/2; one third with all the numbers at −1 or 1, changing sign at each step with probability 0.3 |
+
+The second third is like the inputs that our search uses to accept programs. The last third is not used anywhere in the method.
+
+**Four laws, 15 pairs each: 60 pairs, 120 networks**, with seeds from 200: *variance 0.6*, *running product*, *twice smoothed* and *damped swing*. In WHOLE_EVAL.md they gave 11 of 20.
+
+Left out, and why: *jumps* was proved in 5 of 5, so there is nothing to gain; *modulated* failed for another reason, one variable was enough. So **this does not say anything about those two**.
+
+The chain is the one of WHOLE_EVAL.md, frozen at `eab42a6`: 2 attempts, k = 1 and 2, 16 cores, 6 minutes.
+
+## 3. What is measured
+
+1. **Main:** in how many pairs only the wide network is proved (gains), and in how many only the ordinary one (losses).
+2. **Did the training do what it had to?** Distance from the network to its **true** law in 1,000 steps, with the inputs of the method. Share of networks over 0.06.
+
+A network with an error over 0.05 in 10,000 ordinary sequences counts as **not proved**, in both arms. Leaving it out would break the pairs and could hide that wide training is harder.
+
+## 4. Criteria
+
+First, the check of the training. **If the share of networks over 0.06 in the wide arm is not half or less of that of the ordinary arm, the hypothesis has not been tested**, and we say only that.
+
+If it is:
+
+| Verdict | Condition |
+|---|---|
+| **Supported** | Gains minus losses of at least 9 pairs (15 points); exact sign test of one side with p < 0.05; and more gains than losses in at least 3 of the 4 laws |
+| **Refuted** | Gains minus losses of 3 pairs or fewer (5 points): the networks follow their law and the proofs do not increase, so the obstacle is in our method |
+| **Not decided** | Anything else |
+
+**One false proof in any arm stops everything**, and it matters more than this question. All the finished proofs are attacked with `audit`. Each program also has one wrong version (a coefficient at random changed by 0.3), with the rule of WHOLE_EVAL.md, section 5.
+
+**Can it see the effect?** By a rough calculation, if ordinary gives 55 % and wide 80 %, with 60 pairs we would say "supported" about 8 times in 10. With a real improvement of 15 points or less it would often be "not decided".
+
+## 5. The rival explanation: length
+
+The networks are trained with 10 steps and the proof is for all. In WHOLE_EVAL.md, of the 5 networks over 0.06, 3 were already over it in the first 10 steps, and 2 only in longer sequences (*variance* 101 and *damped swing* 101). Those two could be missing length, not extremes.
+
+This comparison does not change the length. But we measure the distance in 10, 50 and 1,000 steps, and it can point to it:
+
+| In the wide arm | It points to |
+|---|---|
+| Small distance in 10 steps and in 1,000 | The extremes were what was missing |
+| Small in 10 and large in 1,000 | Length. It would need its own comparison |
+| Large in 10 | The training does not learn the extremes, although it sees them |
+
+## 6. Reported, without deciding
+
+- Where each failure happens, as in WHOLE_EVAL.md, section 7, and the verifier with the true law in the networks that fail. **If with wide training the true law is proved and the program found is not, the search is at fault.**
+- Error with ordinary inputs in each arm: what the wide training costs.
+- Programs found and proofs, apart. Wide training can help the search (its limit of 0.1 is checked with extreme inputs) and not the proof.
+- In all the networks, those proved by distance to the true law, with the same 0.06. It is the first test of that number with networks not used to choose it.
+
+## 7. What we expect
+
+Written before, so that it can be wrong. **"Supported", without much confidence.** The clearest gain, in *variance* and *running product*. Doubtful in *damped swing*, where length can matter more. In *twice smoothed* we expect little: two of its networks were within 0.06 and were not proved, so there is something there that this explanation does not cover.
+
+## 8. Order and cost
+
+1. Write the wide training and the count of section 4, with tests. The chain is not touched.
+2. Upload the code. Train the 120 networks, once.
+3. Run the chain once, then the attack and the wrong programs.
+
+Training, about 6 hours of one core. Proofs: 240 attempts, that at the pace of WHOLE_EVAL.md (50 seconds on average with 16 cores) are some 55 hours of one core; at most 385 if all use up their time. In parallel on Modal, about half an hour.
+
+## 9. What a "supported" would not show
+
+- That the method works in networks already trained by others, that nobody trained on the extremes.
+- That it reaches the 80 % of WHOLE_EVAL.md. **That verdict stays "partial".**
+- Anything about new laws, wide networks, more variables or rounding.
