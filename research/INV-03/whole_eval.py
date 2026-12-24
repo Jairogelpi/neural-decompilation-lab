@@ -129,12 +129,13 @@ def real(p, r):
 
 
 def prove(job):
-    """Step 2: one attempt of proof. `case`: right, true law, or one of WRONG."""
+    """Step 2: one attempt of proof. `case`: right, true law, or one of WRONG. `k`: the steps, or (steps, box): another number of box is another search of it."""
     row, law, case, k = job
+    k, box = k if isinstance(k, (tuple, list)) else (k, 0)
     t0, right = time.perf_counter(), case in ("right", "true law")
-    out = dict(task=row["task"], seed=row["seed"], case=case, degree=2, k=k, law=law)
+    out = dict(task=row["task"], seed=row["seed"], case=case, degree=2, k=k, law=law, attempt=box)
     try:
-        out |= U.certify(net(row), np.array(law), 2, k, key(row, 961), LIMIT if right else LIMIT_WRONG, right)
+        out |= U.certify(net(row), np.array(law), 2, k, key(row, 961 + 100 * box), LIMIT if right else LIMIT_WRONG, right)
         if out["why"] == "induction: counterexample":
             out["real"] = real(net(row), out)                         # it must be over 1: the box does not hold (not that the program is false)
     except Exception as error:                                        # it counts as not proved, and it is shown
@@ -191,7 +192,7 @@ def verdict(good, programs, proofs, wrongs, audits):
     return dict(verdict=word, false_proofs=false, laws_evaluated=len(seen), laws_proved=most, share=share, programs_outside=outside, by_law={t: f"{sum(h)} of {len(h)}" for t, h in hits.items()})
 
 
-def evaluate(small, big, save, nets=None):
+def evaluate(small, big, save, nets=None, cases=WRONG, count=verdict, attempts=STEPS):
     """All the steps. `small` and `big` run jobs on Modal, with one core or with CORES; each step is saved as soon as it ends."""
     nets = nets or [r for r in json.loads((Path(__file__).parent / "results" / "whole_eval_train.json").read_text(encoding="utf8")) if r["good"]]
     of = {(r["task"], r["seed"]): r for r in nets}
@@ -199,15 +200,15 @@ def evaluate(small, big, save, nets=None):
     save("whole_eval_programs", programs)
     ready = [r for r in programs if r["found"] == 2]
     inside = [r for r in ready if r["task"] in INSIDE]
-    proofs = big([("whole_eval", "prove", (of[r["task"], r["seed"]], r["law"], "right", k)) for r in ready for k in STEPS])
+    proofs = big([("whole_eval", "prove", (of[r["task"], r["seed"]], r["law"], "right", k)) for r in ready for k in attempts])
     save("whole_eval_proofs", proofs)
     done = {(r["task"], r["seed"]) for r in proofs if r["proved"]}
-    rest = [("whole_eval", "wrong", (of[r["task"], r["seed"]], r["law"], c)) for r in inside for c in WRONG]
-    rest += [("whole_eval", "prove", (r, true_law(r["task"]).tolist(), "true law", k)) for q, r in of.items() if q[0] in INSIDE and q not in done for k in STEPS]
+    rest = [("whole_eval", "wrong", (of[r["task"], r["seed"]], r["law"], c)) for r in inside for c in cases]
+    rest += [("whole_eval", "prove", (r, true_law(r["task"]).tolist(), "true law", k)) for q, r in of.items() if q[0] in INSIDE and q not in done for k in attempts]
     more = big(rest)
     wrongs, true = [r for r in more if "wrong" in r], [r for r in more if "wrong" not in r]
     audits = small([("whole_eval", "audit", (of[r["task"], r["seed"]], r)) for r in proofs if r["proved"]])
-    out = verdict(list(of), programs, proofs, wrongs, audits)
+    out = count(list(of), programs, proofs, wrongs, audits)
     save("whole_eval", dict(verdict=out, wrong=wrongs, true_law=true, audits=audits))
     print(f"wrong programs: {sum(r['wrong'] for r in wrongs)}, accepted {sum(r['wrong'] and r['proved'] for r in wrongs if r['wrong'])}; changed but still near the network: {sum(not r['wrong'] for r in wrongs)}")
     print("true law proved where the program was not:", sorted({(r["task"], r["seed"]) for r in true if r["proved"]}))

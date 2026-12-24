@@ -426,3 +426,36 @@ def test_the_count_of_the_whole_evaluation():
     some = list(V2.INSIDE)
     assert word(proofs=[r for r in proofs if r["task"] not in some[:2]]) == "partial"
     assert word(proofs=[r for r in proofs if r["task"] not in some[:4]]) == "refuted"
+
+
+def test_the_two_trainings_of_a_pair_differ_only_in_the_inputs(monkeypatch):
+    import extremes as X
+    import hidden as H
+    import trained as T
+    x, y, _ = X.wide("variance 0.6", 3000, 10, np.random.default_rng(76))
+    assert np.allclose(y, H.truth("variance 0.6", x)[0])
+    ends = (abs(x) == 1).mean(1)
+    assert (ends[::3] == 0).all() and .45 < ends[1::3].mean() < .55 and (ends[2::3] == 1).all()
+    assert .25 < (x[2::3, 1:] != x[2::3, :-1]).mean() < .35 and abs(x[2::3].mean()) < .1
+    firsts = []
+    monkeypatch.setattr(H, "RECIPE", (10, 16, 1e-2, 2))
+    monkeypatch.setattr(T, "learn", lambda p, task, steps, batch, rate, rng, look=None, draw=None: (firsts.append((p["W"].copy(), draw)) or p, []))
+    X.train(("variance 0.6", 200)), X.train(("variance 0.6", 1200))
+    assert all(np.array_equal(a[0], b[0]) and a[1] is H.draw and b[1] is X.wide for a, b in zip(firsts[:2], firsts[3:5]))          # the third is the best of the two, chosen with the inputs of each training
+
+
+def test_the_count_of_the_pairs():
+    import extremes as X
+    pairs = [(t, s) for t in X.LAWS for s in range(200, 215)]
+    every = [(t, s + w) for t, s in pairs for w in (0, X.WIDE)]
+
+    def word(ordinary, wide, far=(.1, .01), wrongs=()):
+        """How many are proved in each law, the ordinary ones the first and the wide ones the last."""
+        proofs = [dict(task=t, seed=s, case="right", proved=(s % 1000 - 200 < ordinary) if s < X.WIDE else (1214 - s < wide)) for t, s in every]
+        programs = [dict(task=t, seed=s, found=2, law_far=dict(method=[0, 0, far[s >= X.WIDE]])) for t, s in every]
+        return X.count(every, programs, proofs, list(wrongs), [])
+    assert word(5, 10)["verdict"] == "supported" and word(5, 10)["gains"] == 40 and word(5, 10)["losses"] == 20
+    assert word(8, 8)["verdict"] == word(8, 4)["verdict"] == "refuted"
+    assert word(6, 8)["verdict"] == "not decided"
+    assert word(5, 10, (.1, .1))["verdict"] == "not tested"
+    assert word(5, 10, wrongs=[dict(wrong=True, proved=True)])["verdict"] == "false proof"

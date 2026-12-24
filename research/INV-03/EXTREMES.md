@@ -1,6 +1,6 @@
 # INV-03 · Do networks fail because they never saw the extremes?
 
-**Status:** 2026-12-24. **Design. Not approved, no code of it written, nothing trained.** It tests one explanation of the failures of [WHOLE_EVAL.md](WHOLE_EVAL.md). It is a comparison, not a new evaluation of the method.
+**Status:** 2026-12-24. **Design approved. The code ([extremes.py](extremes.py)) and section 10 were written and uploaded before training any network.** It tests one explanation of the failures of [WHOLE_EVAL.md](WHOLE_EVAL.md). It is a comparison, not a new evaluation of the method.
 
 ## 1. The question
 
@@ -25,7 +25,7 @@ The second third is like the inputs that our search uses to accept programs. The
 
 Left out, and why: *jumps* was proved in 5 of 5, so there is nothing to gain; *modulated* failed for another reason, one variable was enough. So **this does not say anything about those two**.
 
-The chain is the one of WHOLE_EVAL.md, frozen at `eab42a6`: 2 attempts, k = 1 and 2, 16 cores, 6 minutes.
+The chain is the one of WHOLE_EVAL.md, frozen at `eab42a6`: 2 attempts, 16 cores, 6 minutes. The attempts are not k = 1 and 2, but k = 2 with two different boxes (section 10).
 
 ## 3. What is measured
 
@@ -86,3 +86,12 @@ Training, about 6 hours of one core. Proofs: 240 attempts, that at the pace of W
 - That the method works in networks already trained by others, that nobody trained on the extremes.
 - That it reaches the 80 % of WHOLE_EVAL.md. **That verdict stays "partial".**
 - Anything about new laws, wide networks, more variables or rounding.
+
+## 10. Facts before training
+
+- **"The same first weights" is not exact.** The usual training begins with five sets of weights and continues with the best. In a pair the five are the same, but each network chooses with its own inputs, so the choice can differ. It is one more effect of the training inputs.
+- **The proof has luck in it.** The box comes from a search limited by time and from points at random. In a rehearsal, **neither of the two development networks was proved with k = 2, after being proved every time before**: one by 1.001 against 1, the other for lack of time. It is the same for the two arms, so it does not favour any, but it hides part of the effect.
+- **So we change the two attempts, before training anything.** They were k = 1 and k = 2; now they are k = 2 with two boxes searched apart. In WHOLE_EVAL.md k = 1 proved nothing that k = 2 had not proved. The cost is the same. The verifier and its limits do not change. The 11 of 20 of WHOLE_EVAL.md can no longer be compared directly: the control is the ordinary arm.
+- **It also says something about WHOLE_EVAL.md:** its 16 of 30 is the count of one run, and another run of the same networks would give a somewhat different one.
+- A network that is not good counts as over 0.06 in the check of the training.
+- In `whole_eval.py` only the list of wrong programs and the function that counts can now be chosen from outside.
