@@ -119,6 +119,59 @@ Their question is another one: which part of the memory of a network can be corr
 
 1. **In our networks the rest is not "memory that the program leaves unexplained".** They have 2 numbers of memory and their laws need 2 variables: nothing is left over. If E can be inverted near there, the real memory is E of **another state of the program**. So the rest is the error of the state of the program, in other units. It is a close relative of the distance at the output, and it may well not beat it. The idea of unexplained memory needs networks with spare memory, which are our declared limit.
 2. **Why forgetting did not order the networks: a better reason.** We said here that a good network must not forget what the program keeps. That was loose: their theorem speaks of corrections, not of the steps of the network, and all our laws do forget. The simpler reason is that, with no spare memory, the speed at which a good network forgets **is that of its law**. Inside one law it can hardly tell anything.
-3. **A border for the whole method.** Claim 13, and claim 9 with a box in all the directions of the memory, need that **everything** fades, also what the program keeps. A law that keeps a real number for ever, like a counter or a position, cannot be proved like this: a small error at each step adds up. With real networks this is not only a fault of the proof, because the error really grows, unless the inputs correct it from time to time. **What we can hope to decompile for every length are laws that fade, or that keep only separate values.**
+3. **A border of our present proof, not of decompilation.** Claim 13, and claim 9 with a box in all the directions of the memory, need that everything fades, also what the program keeps. **The first version of this page said that only laws that fade, or that keep separate values, can be decompiled for every length. That was too strong and it was wrong** (pointed out in an outside review). A network that calculates s′ = s + x exactly forgets nothing, and its program is right for every length by induction, because the error of each step is zero. Section 8 separates the two cases.
 
-**And then?** Of the four claims, 11 is a line of reasoning, 12 is theirs, 13 is standard and 14 is a remark. The border of point 3 is the most useful thing on this page. It is probably known in control theory.
+**And then?** Of the four claims, 11 is a line of reasoning, 12 is theirs, 13 is standard and 14 is a remark. The most useful thing is to know what our proof asks for without need (section 8).
+
+## 8. When something is kept for ever
+
+**Claim 15.** Write the memory as E(z + e) + d: e is the error of the state of the program, *along* what it calculates, and d what is *across*. Suppose that, wherever the network and the program go:
+
+1. the program does not enlarge errors: |f(z + e, x) − f(z, x)| ≤ |e|;
+2. across, it forgets: ‖d′‖ ≤ λ‖d‖ + δ₁, with λ < 1;
+3. along, one step adds at most μ‖d‖ + δ₂ to the error.
+
+Then after t steps
+
+  |e| ≤ |e₀| + μ‖d₀‖/(1 − λ) + **t·(δ₂ + μδ₁/(1 − λ))**.
+
+*Proof.* By 2, ‖d‖ at time s is at most λˢ‖d₀‖ + δ₁/(1 − λ). By 1 and 3, |e| grows at each step by at most μ‖d‖ + δ₂. Add from 0 to t − 1. ∎
+
+| Case | What follows |
+|---|---|
+| δ₁ = δ₂ = 0: the program is **exact** where the network ends up | A fixed bound for every length, **without forgetting what is kept** |
+| Not zero, but small | A bound for a number of steps that we can calculate, not for ever. **It is a worst case:** the errors could cancel, or the inputs could correct them |
+| The program also forgets | Claim 13 |
+
+It is a simple sum. Stability across a surface is a known subject in control theory (transverse stability, invariant manifolds), and we have not looked for this form of it.
+
+**What it asks of the program.** For a law that keeps a number, near is not enough: it must be the **real** law of the network and not the ideal one. A trained network will hardly calculate s′ = s + x. It will calculate something like s′ = 0.9998s + 1.0003x, and the difference between the two grows. While no hidden unit switches, the step of a ReLU network is exactly affine and can be read from its weights. So δ can be zero there, at the price of an uglier program. **We have not tried it.** And if the coefficient is over 1, the network itself does not work for ever.
+
+**Two things that remain hard:**
+
+- **The range.** With inputs that are always positive, a sum leaves every bounded region, and the network was trained in one. The promise needs a condition on the inputs ("while |s| ≤ S"), or a law that keeps without growing.
+- **The rounding.** As a computer runs it, each step adds some 1e-14 along what is kept, and nothing removes it. For a run in floating point, claim 10 does not hold in those directions, except if the operations are exact (for example with fixed point). What can be promised is a number of steps: with 1e-14 at each one and a margin of 0.01, some 10¹².
+
+## 9. An experiment with spare memory (idea, no design)
+
+The review proposes the same law with 2, 4, 8, 16, 32 and 64 numbers of memory. It is the right question, because with 2 there may be nothing left over.
+
+**Part of the answer is already in the repository:**
+
+| Known | Where |
+|---|---|
+| Spare memory hardly disturbs the extraction. With unused memory added, the number of variables found is the same in 40 of 45 | [HIDDEN_EVAL.md](HIDDEN_EVAL.md) |
+| **The size of the memory alone does not forbid the proof.** Two networks with 32 numbers of memory and a law of one variable were proved for every length. They had as many hidden units as memory | [SHADOW.md](SHADOW.md), section 4 |
+| With 16 numbers of memory, 0 of 4: two networks with 16 hidden units and two with 64 | The same |
+| In sequences, a small change of the whole memory dies in 17 of 18 networks. In the other one, *Product C*, something stays | SHADOW.md, section 10 |
+
+So "more memory, more difficult" is too simple. The hidden units, or how many directions are lost in them, may matter more than the size. With 8 networks this is only a suspicion.
+
+**What to settle before a design:**
+
+- **Change the memory and the hidden units apart.** In the table of the review only the memory changes. With 64 hidden units and 64 numbers of memory the relation between the two also changes, and we already suspect of it.
+- **A control that does not depend on the training.** With more memory the training and the number of weights change too. So take also the networks of 2 and add unused memory, mixed with the rest ([hidden.py](hidden.py) does it). The function is the same and we know what is left over.
+- **Measure each stage apart:** variables, program, error along and across, proof. If only proofs are counted, the present verifier decides the result, not the network.
+- **At least one law that keeps something**, and *Product C* as the first case: does what stays there touch the output? If not, it is the example that claim 15 needs. If it does, the program is missing a variable.
+
+That the memory has 2 numbers and the law 2 variables does not prove that nothing is left over: the map between them could be not invertible somewhere. It can be checked with the slope of E, and we have not done it.
