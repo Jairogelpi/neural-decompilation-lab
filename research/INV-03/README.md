@@ -194,7 +194,7 @@ The faces can be built from the output backwards. Then they say what a rest can 
 
 Then the output differs from the one of the program by at most ε at every time.
 *Proof.* z_t is in C at every time. The rest is in D at the times 1, …, k by condition 2, and at t + k if it was at t, by condition 1. So every time after k comes k steps after a time with its rest in D. Conditions 2 and 1 give the output. ∎
-C is not a box because a box holds pairs that no past gives. It is claim 6 with more than one number and nothing else new. Used in [WHOLE.md](WHOLE.md).
+C is not a box because a box holds pairs that no past gives. It is claim 6 with more than one number and nothing else new. Used in [WHOLE.md](WHOLE.md). Claim 10, with rounding, is in [CHECKER.md](CHECKER.md); claims 11 to 14, on when a program can exist, in [LIMITS.md](LIMITS.md).
 
 ## 6. Against our own proposal
 

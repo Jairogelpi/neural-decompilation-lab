@@ -1,0 +1,101 @@
+# INV-03 · When can a network become a program? Conditions and limits
+
+**Status:** 2026-12-24. Short proofs on paper and one hypothesis. **Nothing run, and nobody else has reviewed it.** Most of it is known or an easy consequence of known things, and it is marked. It is not a theory of decompilation: it is what we can say today with a proof, and what is missing.
+
+## 1. Three questions that we were mixing
+
+| Question | What decides it | Here |
+|---|---|---|
+| **A. Is there a program** with so many states or variables, at a distance of at most ε? | What the answers of the network tell apart | Claims 11 and 12: lower limits |
+| **B. Does this program stay near** for every length? | Its error in one step, and how the network forgets | Claim 13: a sufficient condition |
+| **C. Can we prove it** at a reasonable cost? | The room that is left, and how the memory is written | **Open.** Section 5 has a hypothesis |
+
+A network can pass A and B and fail C. Our failures are often of this kind: in EXTREMES.md the true law was proved in 23 of the 76 networks where our own program was not.
+
+**Notation.** The network has memory h, one step F(h, x) and output r·h′ + o. The program has state z in a region C, one step f(z, x) and output g(z, x). A *past* is a sequence of allowed inputs from the start. A *future* w is another one, read afterwards. N(h; w) is the last output of the network if it reads w from the memory h, and P(z; w) the same for the program. "At a distance of at most ε" means for every sequence and at every time.
+
+## 2. Lower limits
+
+**Claim 11 (states).** Suppose that there are m pasts and that, for each pair of them, some future gives outputs of the network that differ by **more than 2ε**. Then every program at a distance of at most ε has at least m states.
+*Proof.* If two of those pasts left the program in the same state, it would give the same output a after the future that separates them. The network would be within ε of a in both cases, so its two outputs would differ by at most 2ε. ∎
+
+It holds for any program, however it is written. It is one half of Myhill–Nerode with a tolerance. With a tolerance the other half is lost: "to differ by at most 2ε" does not divide the pasts into classes, because A can be near B, and B near C, with A far from C.
+
+**With real variables it says nothing**, because one variable already has infinitely many states. In principle one variable can hold two, with their digits mixed. What stops it is that such a variable is too sensitive, and this can be counted:
+
+**Claim 12 (variables).** The program has d variables with |zᵢ| ≤ S. It is **not too sensitive**: |P(z; w) − P(z′; w)| ≤ L·max|zᵢ − z′ᵢ| for every future w. Suppose m pasts, and for each pair a future where the network differs by more than 2ε + γ, with γ > 0. If the program is at a distance of at most ε,
+
+  m ≤ (1 + 2SL/γ)ᵈ, that is, **d ≥ ln m / ln(1 + 2SL/γ)**.
+
+*Proof.* For each pair, the outputs of the program differ by more than γ, so their states are more than γ/L apart in some variable. Cut the interval [−S, S] of each variable into at most 1 + 2SL/γ pieces of length at most γ/L. Two of the states cannot be in the same cell. ∎
+
+- **The futures that we try are enough.** Each separation found is a fact, so the limit is valid with any number of them. With few it is only weaker.
+- It is a limit for the pair "variables and sensitivity". **There is no minimum number of variables without saying how sensitive they may be.** This corrects how we have been speaking of "the number of variables that the network needs".
+- What is not covered: how long the formulas are. The shortest program in a general language cannot be computed (Kolmogorov). It only makes sense in a fixed language, and what we find is an upper limit.
+
+## 3. A sufficient condition
+
+**Claim 13.** E is a function from C to the memory, ‖·‖ a norm of the memory, 0 ≤ λ < 1 and ρ ≥ δ/(1 − λ). C has the first state and is closed under f. Suppose that for every z in C, every allowed x, and every d with ‖d‖ ≤ ρ:
+
+1. ‖F(E(z), x) − E(f(z, x))‖ ≤ δ: *the error of one step*;
+2. ‖F(E(z) + d, x) − F(E(z), x)‖ ≤ λ‖d‖: *it forgets*;
+3. |r·E(f(z, x)) + o − g(z, x)| ≤ α, and |r·d| ≤ β‖d‖;
+4. the first memory is at most ρ from E(first state).
+
+Then at every time the rest, memory − E(z), is at most ρ, and the outputs differ by at most **α + βρ**.
+*Proof.* If the rest is at most ρ, the next one is at most λρ + δ ≤ ρ, by 2 and 1. The output is r·E(z′) + o plus r·(rest), so 3 gives the bound. ∎
+
+**This is standard** in control theory, and it is claim 9 with one step and a ball for D. **So a fixed bound for every length is not our novelty.** The work is to find f and E, and to prove 1 and 2 in the whole region.
+
+**It is not necessary.** A network may keep for ever something that never reaches the output. There λ = 1 is unavoidable and the program can still be perfect.
+
+## 4. What cannot be hoped for
+
+[Chen et al.](https://arxiv.org/abs/1711.05408) (2018): for recurrent ReLU networks with rational weights and symbols as inputs, as recognisers of weighted languages, **equivalence and minimisation are undecidable** (read: abstract).
+
+So there is no method that always decides if two such networks do the same, nor one that always finds the smallest. **Our case is different** (real inputs in an interval, a tolerance ε, a memory in a bounded region) and we have no proof for it. We suspect that a criterion that is general, exact and calculable does not exist there either. What is realistic: sufficient conditions, lower limits, and "don't know".
+
+## 5. Hypothesis: the effect on the future
+
+**What we saw** ([SHARP.md](SHARP.md), section 7): the size of the rest puts the networks in order (0.80) and how slowly they forget does not (0.46).
+
+**A possible reason.** By claim 13 the rest is limited by δ/(1 − λ). Forgetting alone is only λ: it lacks δ. This was thought **after** seeing the data, so it explains and does not confirm. It also has a hole: in many networks the growth in one step is over 1, and there the formula says nothing.
+
+**What is wrong with the rest.** The same network can be written with its memory multiplied by an invertible matrix. Nothing that it calculates changes, and the rest does.
+
+**Proposal.** To measure what the rest **does** and not its size:
+
+  effect = largest |N(h; w) − N(E(z); w)| / ε,
+
+over pairs (h, z) reached by the same past and over futures w. In words: exchange the real memory for the one that the program predicts, and see how much the answers change.
+
+**Claim 14.** With E fitted by least squares, the effect does not change if the memory is written as hA + b, with A invertible.
+*Proof.* The same network in the new coordinates gives the same outputs from hA + b. With a constant among the terms, least squares gives E·A + b in place of E. So both memories change in the same way, and their futures do not change. ∎
+
+**Against it:**
+
+- It is measured in runs. It can only say "at least this much".
+- It does not see the part of the rest that never reaches the output. The proof does have to contain it, so **here the size could predict better**.
+- E(z) may be a memory that the network never reaches. There the effect can be large although the program is perfect: it would show a bad E, not a bad program.
+- It is near things that we already have: claim 7 restarts the network from the program, and claim 8 measures the rest by what it can still do. **What is new for us is only to use it to predict.**
+
+**What would refute it** is in SHARP.md, section 7, written before measuring it in any network.
+
+## 6. Smallest experiments, none approved
+
+| Question | Experiment | What would refute or empty it |
+|---|---|---|
+| Does claim 12 say anything useful? | In the networks already trained: pasts and futures at random, a set of pasts all separated by more than 2ε + γ, and the limit of d with the S and L of the program found | If it gives d ≥ 1 where the law needs 2, it is true and useless. We fear this with ε = 0.15 |
+| Does the effect predict the proof? | SHARP.md, section 7 | It does not order better than the size and the distance |
+| Is δ/(1 − λ) the reason? | δ and λ measured apart, with λ in several steps, and compared with the rest | The rest does not follow δ/(1 − λ), or δ alone does as well |
+
+## 7. What exists already
+
+One short search on 2026-12-24, by titles and extracts. Not a review.
+
+- [Canonical state of a filter](https://arxiv.org/abs/2007.12141) (2021): the smallest state system for a map from sequences to sequences, also with real values. It is the exact version of A.
+- [Metric entropy and recurrent networks](https://arxiv.org/abs/2407.01250) (2024): counts how many systems can be told apart at a precision, and how large a network must be. Claim 12 is a count of the same kind, for the pasts of **one** network.
+- [What can a recurrent state safely forget?](https://arxiv.org/abs/2609.23366) (September 2026): read: abstract. Two memories are the same if they give the same futures, and a network cannot forget in a direction that some future tells apart without losing memory. It is the principle of section 1 with real numbers, already said by others, and with proofs. **It has to be read in full before claiming anything about claims 11 and 12.** It also gives a reason why forgetting alone does not order our networks: a good network must **not** forget what the program keeps, and we measure forgetting for all the memory at once.
+- Claim 13: control theory, approximate bisimulation.
+
+**So there is nothing here that we can call new today.** What it gives us is order: which failures are of the network, which of the program and which of our proof.

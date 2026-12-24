@@ -97,7 +97,7 @@ And about the four of *variance*: their programs are already as near to the netw
 
 ## 7. Can we know before the proof which networks will be proved? (design)
 
-**Status:** 2026-12-24. **Design, not approved. No code, nothing run.** Changed the same day after looking for earlier work. It adds a question to the evaluation of section 4 and changes nothing in it: not the method, nor its criteria.
+**Status:** 2026-12-24. **Design, not approved. No code, nothing run.** Changed the same day, after looking for earlier work and after writing [LIMITS.md](LIMITS.md). It adds a question to the evaluation of section 4 and changes nothing in it: not the method, nor its criteria.
 
 ### The question
 
@@ -173,10 +173,11 @@ All of it is calculated and **saved before the proof of that network starts**, w
 
 | | Definition |
 |---|---|
-| **Prediction** | The largest norm of the rest in 2,000 runs of 40 steps, with the program to read and E of degree 2. Smaller means "easier". One number, with nothing to adjust |
+| **Candidate 1: size** | The largest norm of the rest in 2,000 runs of 40 steps, with the program to read and E of degree 2. Smaller means "easier". One number, with nothing to adjust |
+| **Candidate 2: effect on the future** | In the same runs, one step of each at random: the largest difference between the outputs of the network from its real memory and from E(z), during 50 futures of 20 steps, the same for all, divided by ε. It does not depend on how the memory is written ([LIMITS.md](LIMITS.md), section 5) |
 | Rival 1 | The largest distance between the outputs of network and program in 1,000 steps (`distance`, [whole_eval.py](whole_eval.py)) |
 | Rival 2 | Growth, as in [whole.py](whole.py) |
-| Rival 3 | How many hidden units are on in some step and off in another, in the same runs as the prediction |
+| Rival 3 | How many hidden units are on in some step and off in another, in the same runs as the candidates |
 | Only reported | The rest with E of degree 4; the rest divided by the size of the memory; the same counts comparing only networks with the same training |
 
 A linear change of the coordinates of the program does not change the rest, because E can absorb it. So it does not matter in which ones the proof is made.
@@ -187,7 +188,7 @@ A linear change of the coordinates of the program does not change the rest, beca
 
 ### Order
 
-1. **Development networks**, when their run is finished. If the prediction is below 0.65 there, the hypothesis is dropped and the 56 are not used for it. The definition is **not** changed to rescue it.
+1. **Development networks**, when their run is finished. **The candidate with the best score there becomes the prediction, and the only one tested on the 56**; the other is only reported. If they differ by less than 0.02, the effect. The effect, as an idea, is refuted if in development it does not order better than the size and the distance. If the prediction is below 0.65 there, the hypothesis is dropped and the 56 are not used for it. The definitions are **not** changed to rescue it.
 2. **The 56**, in the same single run of section 4.
 3. Only if it passes: networks trained for this. It needs its own design and approval.
 
@@ -208,11 +209,11 @@ p: the labels "proved" are shuffled 100,000 times inside each law, and we count 
 ### What would make a success worth less
 
 - **Part of it is expected.** The box has to contain the rest, so a larger rest gives a larger box and a more difficult proof. What is not given in advance is that this, and not the distance, the forgetting or the units that switch, is what separates trained networks.
-- **The rest is not a property of the function.** The same network can be written with its memory multiplied by any invertible matrix, and the rest changes. It can only compare networks trained in the same way. A better measure would not depend on that; we do not have one.
+- **The rest is not a property of the function.** The same network can be written with its memory multiplied by any invertible matrix, and the rest changes. It can only compare networks trained in the same way. Candidate 2 was added for this, before measuring it in any network. The clue of 0.80 is only of candidate 1.
 - **It predicts the proof, not the extraction.** It needs the program.
 - It does not say how the hidden units share the calculation. A small rest says that the memory **is** the state of the program, almost entirely.
 - Four laws, small networks. Novelty is **not established**, and the general idea is not ours (see "What is already known").
 
 ### Cost
 
-Rest and growth are already calculated in each proof, or nearly. The distance is 1,500 runs of 1,000 steps for each network, on one core. We have not measured its time; we expect it to be small beside the proofs, and it will be measured in development first.
+Rest and growth are already calculated in each proof, or nearly. The effect is some 4 million steps of the network, all of them in blocks. The distance is 1,500 runs of 1,000 steps for each network, on one core. We have not measured its time; we expect it to be small beside the proofs, and it will be measured in development first.
