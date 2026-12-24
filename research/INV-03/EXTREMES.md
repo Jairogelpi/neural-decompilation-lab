@@ -110,7 +110,7 @@ Training, about 6 hours of one core. Proofs: 240 attempts, that at the pace of W
 | damped swing | 0 | 2 | 2, 0 | 8 → 7 |
 | **All** | **18 of 60** | **25 of 60** | **12, 5** | **13 → 7** |
 
-**No false proof.** 100 wrong programs, 0 accepted (58 with a counterexample, 42 because the region was not closed or the start was outside the box); 13 more were still near their network and do not count. The attack on the 66 finished proofs broke none: largest condition 0.997, largest error in long runs 0.085.
+**No false proof.** 100 wrong programs, 0 accepted (58 with a counterexample, 42 because the region was not closed or the start was outside the box); 13 more were still near their network and do not count. The attack on the 68 finished proofs broke none: largest condition 0.997, largest error in long runs 0.085.
 
 ### What was fixed before and did come out
 
