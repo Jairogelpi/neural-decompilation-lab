@@ -99,4 +99,4 @@ Steps 1 and 2 can be written without Modal; **to run even the tests needs it**, 
 - That anybody else has checked it. It would have the same author as the rest. But one file and one document can be given to another person, and today that is not possible.
 - That the method finds more proofs, or works in wide networks. It changes nothing there.
 - Anything about a run with an error over η at some step: other formats of numbers, or a machine that fails.
-- Novelty. Proofs with error bars, and small checkers for large searches, are known things. What we have not found, in a short search, is one for a recurrent network of real numbers as it is run, for every length.
+- Novelty. Proofs with error bars, and small checkers for large searches, are known things. **Also in recurrent networks and for every length:** [Barkhuizen](https://doi.org/10.5281/zenodo.23972276) (November 2026, not reviewed) has an independent checker and bounds of the rounding, for networks with a finite set of states. What we have not found is one for states and inputs that are real numbers. More in [SHARP.md](SHARP.md), section 7.
