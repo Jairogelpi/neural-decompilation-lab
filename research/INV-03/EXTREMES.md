@@ -1,6 +1,6 @@
 # INV-03 · Do networks fail because they never saw the extremes?
 
-**Status:** 2026-12-24. **Design approved. The code ([extremes.py](extremes.py)) and section 10 were written and uploaded before training any network.** It tests one explanation of the failures of [WHOLE_EVAL.md](WHOLE_EVAL.md). It is a comparison, not a new evaluation of the method.
+**Status:** 2026-12-24. **Run once. Verdict by the rules of section 4: NOT TESTED** (section 11): the wide training did not bring the networks near enough to their law. Sections 1 to 10 and the code ([extremes.py](extremes.py)) were uploaded, at `cd81104`, before training any network. It tests one explanation of the failures of [WHOLE_EVAL.md](WHOLE_EVAL.md). It is a comparison, not a new evaluation of the method.
 
 ## 1. The question
 
@@ -95,3 +95,52 @@ Training, about 6 hours of one core. Proofs: 240 attempts, that at the pace of W
 - **It also says something about WHOLE_EVAL.md:** its 16 of 30 is the count of one run, and another run of the same networks would give a somewhat different one.
 - A network that is not good counts as over 0.06 in the check of the training.
 - In `whole_eval.py` only the list of wrong programs and the function that counts can now be chosen from outside.
+
+## 11. Result
+
+120 networks trained once, 119 good enough (one ordinary at 0.0501 counts as not proved). The chain was run once. [Training](results/extremes_train.json), [programs](results/extremes_programs.json), [proofs](results/extremes_proofs.json), [checks](results/extremes.json).
+
+**Verdict: not tested.** The share of networks over 0.06 went from 13 of 60 to 7 of 60, and 6 or fewer were needed. It failed by one network, and we do not move the line. **With that check passed it would not be "supported" either:** 12 gains and 5 losses, a difference of 7 where 9 were needed, p = 0.07.
+
+| Law | Proved, ordinary | Proved, wide | Gains, losses | Over 0.06, ordinary → wide |
+|---|---|---|---|---|
+| running product | 14 of 15 | 12 | 1, 3 | 0 → 0 |
+| twice smoothed | 3 | 7 | 6, 2 | 1 → 0 |
+| variance 0.6 | 1 | 4 | 3, 0 | 4 → 0 |
+| damped swing | 0 | 2 | 2, 0 | 8 → 7 |
+| **All** | **18 of 60** | **25 of 60** | **12, 5** | **13 → 7** |
+
+**No false proof.** 100 wrong programs, 0 accepted (58 with a counterexample, 42 because the region was not closed or the start was outside the box); 13 more were still near their network and do not count. The attack on the 66 finished proofs broke none: largest condition 0.997, largest error in long runs 0.085.
+
+### What was fixed before and did come out
+
+- **The 0.06, tried on networks not used to choose it.** Over 0.06: **0 of 19** proved. At 0.06 or less: 43 of 100. To be near the law seems necessary, **and it is far from enough**.
+- **Length, the rival of section 5.** In *damped swing* with wide training the median distance is 0.001 in 10 steps and 0.058 in 1,000. By the table of section 5 that points to length and not to extremes. In the other three laws the wide training brought it to 0.02 or less.
+- **The wide training costs nothing** with ordinary inputs: the typical error is about the same or smaller in the four laws.
+
+### The main finding: often it is our search that fails
+
+In the networks not proved we tried the verifier with the **true** law. **It proved 23 of the 76 with a good network.** Section 6 said what that means: the search is at fault. It was not the question of this comparison, so it is a lead and not a verdict.
+
+| | Proved with our program | Proved with ours or with the true law |
+|---|---|---|
+| twice smoothed (30) | 10 | 23 |
+| damped swing (30) | 2 | 8 |
+| variance 0.6 (29 good) | 5 | 8 |
+| running product (30) | 26 | 27 |
+| **All (119 good)** | **43** | **66** |
+
+*Against it:* the true law had two more attempts, with other boxes, so a part of the 23 is luck.
+
+**Why, in *twice smoothed*** (looked at afterwards): the typical network is at 0.002 of its true law, and the program that we take from it, at 0.04 to 0.09 of the network. **The network knows the law some 30 times better than the program that we write.** The search takes the shortest program within 0.1, and stops there. That limit was enough to say which variables there are, and it is a bad one to prove something afterwards: it spends most of the 0.15 before beginning.
+
+In *damped swing* it is another thing: in 20 of 24 programs the region does not close. The verifier depends on the coordinates in which the program is written, and our search does not look at that.
+
+### Our prediction
+
+"Supported, without much confidence": wrong. We expected the gain in *variance* and *running product* and little in *twice smoothed*. It was the other way round in two of the three.
+
+### What can be said
+
+- Training on the extremes brings the networks nearer to their law in three of the four laws. That it gives more proofs is likely and **not established**.
+- The part that fails most is not the one that we were looking at. It is the step between "which variables there are" and "a program good enough to be proved".

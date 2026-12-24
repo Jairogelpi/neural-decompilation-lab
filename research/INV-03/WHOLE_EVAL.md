@@ -160,7 +160,7 @@ How far the network goes from its **true** law with extreme inputs, in 1,000 ste
 | 0.06 or less | 16 of 20 |
 | More than 0.06 | 0 of 5 |
 
-With inputs like those of training, all these networks are at 0.06 or less. So, as in [HIDDEN_EVAL.md](HIDDEN_EVAL.md), part of the failures are networks that leave their law with inputs that they saw seldom. **We chose the 0.06 after seeing the data: it is a hypothesis, not a result.** And it does not explain the 4 of 20.
+With inputs like those of training, all these networks are at 0.06 or less. So, as in [HIDDEN_EVAL.md](HIDDEN_EVAL.md), part of the failures are networks that leave their law with inputs that they saw seldom. **We chose the 0.06 after seeing the data: it is a hypothesis, not a result.** And it does not explain the 4 of 20. (Tried later in [EXTREMES.md](EXTREMES.md) with other networks: over 0.06, 0 of 19 proved; under it, 43 of 100.)
 
 ### Our predictions of section 8
 
