@@ -86,4 +86,11 @@ So **the box that learns from its failures gives most of it**, and the more exac
 
 **What is still not proved** (7 networks): no box is found. Three of them leave their law by more than 0.06, as expected. The other four are *variance*, and we do not know why yet.
 
+**Two things that these numbers do not show** (added after a review, looking again at the code and the log):
+
+- **The second way of writing the program is almost not tested.** The code changes the coordinates only when the region does not close in those to read, and that happens only in *damped swing*. One network of that law ended in this run, and two in the pilot, both proved. So the 28 of 35 of "only the proof new" come from the box, not from the coordinates. The idea of section 2 that seemed most our own is the one with least evidence.
+- **"0 of 48 wrong programs accepted" is weak evidence about the verifier.** None of them reached it: in all, the search of the box gave up before. It shows that the whole chain rejects them. The verifier has to receive them directly, with a box that is not good, as in [WHOLE.md](WHOLE.md).
+
+And about the four of *variance*: their programs are already as near to the network as the true law (0.01 to 0.05), and the old chain did not prove the true law there either. **So a more exact program would not solve them.** What fails is E, the box, or the region.
+
 **Left to do:** the 75 jobs of development, the 4 of *variance*, freeze, and the 56 held networks, once.
