@@ -23,7 +23,7 @@ It holds for any program, however it is written. It is one half of Myhill–Nero
 
 **With real variables it says nothing**, because one variable already has infinitely many states. In principle one variable can hold two, with their digits mixed. What stops it is that such a variable is too sensitive, and this can be counted:
 
-**Claim 12 (variables).** The program has d variables with |zᵢ| ≤ S. It is **not too sensitive**: |P(z; w) − P(z′; w)| ≤ L·max|zᵢ − z′ᵢ| for every future w. Suppose m pasts, and for each pair a future where the network differs by more than 2ε + γ, with γ > 0. If the program is at a distance of at most ε,
+**Claim 12 (variables; it is theorem 4 of [Zhang and Xu](https://arxiv.org/abs/2609.23366), see section 7).** The program has d variables with |zᵢ| ≤ S. It is **not too sensitive**: |P(z; w) − P(z′; w)| ≤ L·max|zᵢ − z′ᵢ| for every future w. Suppose m pasts, and for each pair a future where the network differs by more than 2ε + γ, with γ > 0. If the program is at a distance of at most ε,
 
   m ≤ (1 + 2SL/γ)ᵈ, that is, **d ≥ ln m / ln(1 + 2SL/γ)**.
 
@@ -74,10 +74,11 @@ over pairs (h, z) reached by the same past and over futures w. In words: exchang
 
 **Against it:**
 
+- **In our networks, with no spare memory, it may say little more than the distance** (section 7).
 - It is measured in runs. It can only say "at least this much".
 - It does not see the part of the rest that never reaches the output. The proof does have to contain it, so **here the size could predict better**.
 - E(z) may be a memory that the network never reaches. There the effect can be large although the program is perfect: it would show a bad E, not a bad program.
-- It is near things that we already have: claim 7 restarts the network from the program, and claim 8 measures the rest by what it can still do. **What is new for us is only to use it to predict.**
+- It is near things that we already have: claim 7 restarts the network from the program, and claim 8 measures the rest by what it can still do. The measure itself is that of Zhang and Xu. **What is new for us is only to use it to predict.**
 
 **What would refute it** is in SHARP.md, section 7, written before measuring it in any network.
 
@@ -95,7 +96,29 @@ One short search on 2026-12-24, by titles and extracts. Not a review.
 
 - [Canonical state of a filter](https://arxiv.org/abs/2007.12141) (2021): the smallest state system for a map from sequences to sequences, also with real values. It is the exact version of A.
 - [Metric entropy and recurrent networks](https://arxiv.org/abs/2407.01250) (2024): counts how many systems can be told apart at a precision, and how large a network must be. Claim 12 is a count of the same kind, for the pasts of **one** network.
-- [What can a recurrent state safely forget?](https://arxiv.org/abs/2609.23366) (September 2026): read: abstract. Two memories are the same if they give the same futures, and a network cannot forget in a direction that some future tells apart without losing memory. It is the principle of section 1 with real numbers, already said by others, and with proofs. **It has to be read in full before claiming anything about claims 11 and 12.** It also gives a reason why forgetting alone does not order our networks: a good network must **not** forget what the program keeps, and we measure forgetting for all the memory at once.
+- [Zhang and Xu, What can a recurrent state safely forget?](https://arxiv.org/abs/2609.23366) (September 2026, not reviewed; **read in full**). See below.
 - Claim 13: control theory, approximate bisimulation.
 
 **So there is nothing here that we can call new today.** What it gives us is order: which failures are of the network, which of the program and which of our proof.
+
+### What changes after reading Zhang and Xu in full
+
+Their question is another one: which part of the memory of a network can be corrected without changing its predictions. But the ground is the same.
+
+| Theirs | Ours |
+|---|---|
+| Two memories are the same if every future is the same (it comes from predictive states, 2001) | The principle of section 1 |
+| Theorem 4: d ≥ ln M(2δ) / ln(1 + R/r), where M counts states that differ by more than 2δ and r is the noise that the state stands | **Claim 12 is this theorem.** With R = S, r = γ/(2L) and δ = ε + γ/2 it is the same formula. It is not ours |
+| The error follows e′ ≤ L·e + b, with limit b/(1 − L). With L = 1 it does not stop growing, and only new inputs can repair it | Claim 13, also with its limit |
+| "Semantic distortion": the largest change in a list of futures when a memory is exchanged for another | **The effect on the future is this measure**, with E(z) as the other memory |
+| Proposition 12: if the data never visit a region, no estimate made only from them can guarantee anything there | The reason why sampling is not enough and we use the weights |
+
+**What it does not have:** a program, a proof for all the states (its guarantees are statistical, about a list of futures and with the power of restarting the system where one wants), or a prediction of which networks can be proved.
+
+**Three consequences for us** (deductions, not measured):
+
+1. **In our networks the rest is not "memory that the program leaves unexplained".** They have 2 numbers of memory and their laws need 2 variables: nothing is left over. If E can be inverted near there, the real memory is E of **another state of the program**. So the rest is the error of the state of the program, in other units. It is a close relative of the distance at the output, and it may well not beat it. The idea of unexplained memory needs networks with spare memory, which are our declared limit.
+2. **Why forgetting did not order the networks: a better reason.** We said here that a good network must not forget what the program keeps. That was loose: their theorem speaks of corrections, not of the steps of the network, and all our laws do forget. The simpler reason is that, with no spare memory, the speed at which a good network forgets **is that of its law**. Inside one law it can hardly tell anything.
+3. **A border for the whole method.** Claim 13, and claim 9 with a box in all the directions of the memory, need that **everything** fades, also what the program keeps. A law that keeps a real number for ever, like a counter or a position, cannot be proved like this: a small error at each step adds up. With real networks this is not only a fault of the proof, because the error really grows, unless the inputs correct it from time to time. **What we can hope to decompile for every length are laws that fade, or that keep only separate values.**
+
+**And then?** Of the four claims, 11 is a line of reasoning, 12 is theirs, 13 is standard and 14 is a remark. The border of point 3 is the most useful thing on this page. It is probably known in control theory.

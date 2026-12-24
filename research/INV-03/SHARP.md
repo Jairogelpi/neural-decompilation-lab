@@ -167,6 +167,8 @@ We have not found this exact test. Two rounds: web search, and then open indexes
 
 **What the search changed in the design:** a third rival, the units that can be on and off; and one more measure that is only reported. By the work of Marraffa et al., a large rest can have two causes: the memory keeps something of its own, or it is a function of the program that a polynomial of degree 2 does not follow well. The second would be a fault of ours and not of the network. The rest with degree 4 tells them apart.
 
+**Added after reading [Zhang and Xu](https://arxiv.org/abs/2609.23366) in full** ([LIMITS.md](LIMITS.md), section 7). The networks of this test have 2 numbers of memory and laws of 2 variables: **they have no spare memory**. So here the rest is not something that the network keeps apart. It is the error of the state of the program seen in the memory, a relative of the distance. **We now expect that neither candidate will be much better than the distance**, and the criteria stay as they were. If so, the hypothesis would not be answered but wrongly placed: it needs networks with spare memory.
+
 ### What is measured
 
 All of it is calculated and **saved before the proof of that network starts**, with random numbers of its own, so that the proof does not change.
@@ -197,7 +199,7 @@ A linear change of the coordinates of the program does not change the rest, beca
 | Verdict | Condition |
 |---|---|
 | **Worth a clean test** | At least 0.70, p < 0.05, and at least 0.10 better than each of the three rivals |
-| **Refuted here** | At most 0.55, or not better than one of the rivals |
+| **Refuted here**, for networks without spare memory | At most 0.55, or not better than one of the rivals |
 | **Not decided** | Anything else, or fewer than 40 pairs |
 
 p: the labels "proved" are shuffled 100,000 times inside each law, and we count how often the score is as high. It treats networks, not pairs, as the cases.
