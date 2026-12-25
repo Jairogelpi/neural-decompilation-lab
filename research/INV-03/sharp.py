@@ -184,8 +184,10 @@ def for_proof(law, rng):
 class Box:
     """The conditions of the proof at points, for any box: z, k inputs, and the four corners of the rest."""
 
-    def __init__(self, p, law, terms, E, k):
+    def __init__(self, p, law, terms, E, k, early=None):
+        """early: what the box has to contain beside the conditions, as h - E(z). The start, or what follows it."""
         self.p, self.law, self.terms, self.E, self.k, self.net, self.d = p, law, terms, E, k, H.system(p), law.shape[1] - 1
+        self.early = (p["u"] - U.table_of(np.zeros((1, self.d)), terms) @ E) if early is None else early
 
     def shape(self, a):
         return np.array([np.cos(a[:2]), np.sin(a[:2])]), np.exp(a[2:])
@@ -203,7 +205,7 @@ class Box:
         M, size = self.shape(a)
         if abs(np.linalg.det(M)) < .02 or abs(a[2:]).max() > 12:
             return 1e6
-        begin = (self.p["u"] - U.table_of(np.zeros((1, self.d)), self.terms) @ self.E)[0] @ M / size
+        begin = self.early @ M / size
         return max(float(self.values(a, v, side).max()), float(abs(begin).max()) * 1.02)
 
     def attack(self, a, cells, rng, many=60000):
@@ -231,11 +233,12 @@ class Box:
         return out[:, :-1], float(out[:, -1].max())
 
 
-def decide(p, law, cells, E, M, size, degree, k, limit):
-    """The verifier: the first steps from the start, and one round from every pair of the box."""
+def decide(p, law, cells, E, M, size, degree, k, limit, inside=True):
+    """The verifier: the first steps from the start, and one round from every pair of the box.
+    inside: ask also that the box contains the start. The proof does not need it: steps 1 to k are checked here from the start itself, and the round covers the others (SHARP.md, section 11)."""
     d, n, terms, regions, t0 = law.shape[1] - 1, len(p["u"]), U.monomials(law.shape[1] - 1, degree), 0, time.perf_counter()
     begin = (p["u"] - U.table_of(np.zeros((1, d)), terms) @ E)[0] @ M / size
-    if abs(begin).max() > 1:
+    if inside and abs(begin).max() > 1:
         return dict(proved=False, why="the start is outside the box")
     for t in range(1, k + 1):
         low, high = np.concatenate([np.zeros(d), np.full(t, -1.), begin])[None], np.concatenate([np.zeros(d), np.full(t, 1.), begin])[None]
@@ -248,7 +251,7 @@ def decide(p, law, cells, E, M, size, degree, k, limit):
     return dict(proved=s["status"] == "certified", why="" if s["status"] == "certified" else "induction: " + s["status"], regions=regions + s["regions"], done=s.get("done"), at=s.get("at"))
 
 
-def certify(p, law, rng, degree=2, k=2, limit=None):
+def certify(p, law, rng, degree=2, k=2, limit=None, inside=True):
     """The proof of whole.py with another way of choosing the coordinates and the box. The bounds and the search that decide are the same."""
     from scipy.optimize import minimize
     t0, d, n, limit = time.perf_counter(), law.shape[1] - 1, len(p["u"]), limit or V.LIMIT
@@ -258,9 +261,12 @@ def certify(p, law, rng, degree=2, k=2, limit=None):
         return out | dict(why="the program is not known to stay in a region")
     terms, x = U.monomials(d, degree), H.inputs(2000, 40, rng)
     h, z = U.follow(p, law, x)
+    if not inside:                                                    # the start is apart, also for the map
+        h, z = h[1:], z[1:]
     h_, z_ = h.reshape(-1, n), z.reshape(-1, d)
     E = np.linalg.lstsq(U.table_of(z_, terms), h_, rcond=None)[0]
-    rest, box, q = h_ - U.table_of(z_, terms) @ E, Box(p, law, terms, E, k), d + k
+    rest, q = h_ - U.table_of(z_, terms) @ E, d + k
+    box = Box(p, law, terms, E, k, None if inside else rest[:k * len(x)])
     out |= dict(E=E.tolist(), cells=len(cells[0]), rest=float(np.linalg.norm(rest, axis=1).max()))
     corners = np.array([[i, j] for i in (-1, 1) for j in (-1, 1)], float)
     points = np.column_stack([z_[rng.integers(0, len(z_), 1000)], H.inputs(1000, k, rng)])
@@ -293,17 +299,17 @@ def certify(p, law, rng, degree=2, k=2, limit=None):
         a = best[1]
         M, size = box.shape(a)
         out |= dict(M=M.tolist(), box=size.tolist(), at_points=best[0], rounds=rounds)
-        return out | decide(p, law, cells, E, M, size, degree, k, limit - (time.perf_counter() - t0))
+        return out | decide(p, law, cells, E, M, size, degree, k, limit - (time.perf_counter() - t0), inside)
     return out | dict(why="time over", at_points=best[0], rounds=rounds)
 
 
 def prove(job):
-    """way: both new, only the program new, only the proof new, or a wrong program (one coefficient of the new one changed) with the new proof."""
+    """way: both new, only the program new, only the proof new, or a wrong program (one coefficient of the new one changed) with the new proof. "free" and "free wrong": the same with the start out of the box."""
     row, start, found, way = job
     t0, p, rng = time.perf_counter(), V.net(row), V.key(row, 942)
     law, about = program(row, start) if way != "new proof" else (np.array(start), {})
     out = dict(task=row["task"], seed=row["seed"], way=way, about=about, reading=law.tolist(), words=H.words(law))
-    if way == "wrong":
+    if way.endswith("wrong"):
         law = V.changed(law, "random coefficient", rng)
         out["distance"] = V.distance(p, law, rng)
         if out["distance"] <= U.EPS:
@@ -313,7 +319,7 @@ def prove(job):
         if way == "new program":
             out |= dict(degree=2, k=2, law=law.tolist()) | U.certify(p, law, 2, 2, rng, V.LIMIT)
         else:
-            out |= certify(p, law, rng)
+            out |= certify(p, law, rng, inside=not way.startswith("free"))
     except Exception as error:                                        # it counts as not proved, and it is shown
         out |= dict(proved=False, why=f"error: {error!r}")
     out["seconds"] = time.perf_counter() - t0
@@ -367,8 +373,30 @@ def direct(job):
     if not out["wrong"] or cells is None:
         out |= dict(proved=False if out["wrong"] else None, why="the program is not known to stay in a region" if out["wrong"] else "it is still near the network")
     else:
-        out |= decide(p, law, cells, *(np.array(r[a]) for a in ("E", "M", "box")), r["degree"], r["k"], 480.)
+        out |= decide(p, law, cells, *(np.array(r[a]) for a in ("E", "M", "box")), r["degree"], r["k"], 480., inside=not r["way"].startswith("free"))
     print(f"{row['task']:15s} {row['seed']} wrong, direct: proved {out['proved']} {time.perf_counter() - t0:.0f} s | {out['why']}", flush=True)
+    return out
+
+
+def far_starts():
+    """The development networks whose start is far from the map (section 10)."""
+    far = {(r["task"], r["seed"]) for r in json.loads((RESULTS / "map_why.json").read_text(encoding="utf8")) if r["true"]["maps"]["by_step"][0] > 1}
+    return [s for s in starts(nets()) if (s[0]["task"], s[0]["seed"]) in far]
+
+
+def bad_start(job):
+    """The same network from another start, that gives a wrong output in its first steps. The box does not see it: only the first steps of the proof can."""
+    V.CORES, (row, r) = 4, job
+    p, law, rng = V.net(row), np.array(r["law"]), V.key(row, 944)
+    x, way = H.inputs(4000, r["k"], rng), rng.normal(size=len(p["u"]))
+    for size in .05 * 1.3 ** np.arange(30):
+        q = p | dict(u=p["u"] + size * way / np.linalg.norm(way))
+        far = float(abs(H.run_alone(law, x)[1] - H.play(H.system(q), H.begin(H.system(q), len(x)), x)[1]).max())
+        if far > U.EPS * 1.02:
+            break
+    out = dict(task=row["task"], seed=row["seed"], moved=float(size), distance=far, wrong=far > U.EPS)
+    out |= decide(q, law, region(law), *(np.array(r[a]) for a in ("E", "M", "box")), r["degree"], r["k"], 480., inside=False)
+    print(f"{row['task']:15s} {row['seed']} bad start, moved {size:.2f}, distance {far:.3f}: proved {out['proved']} | {out['why']}", flush=True)
     return out
 
 

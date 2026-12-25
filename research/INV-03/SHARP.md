@@ -325,7 +325,7 @@ By section 8 this is not the test designed in section 7: neither candidate 2 nor
 - In *damped swing* it separates without overlap: the 4 proved have 0.11 or less, and the 10 not proved 2.02 or more. The two of *twice smoothed* without a box are also above 2.
 - In *variance 0.6* the two groups are mixed, so something else decides there.
 
-**Open question.** Those networks answer well, but their memory is far from any polynomial of degree 2 of the state of the program. Either they calculate in another way, or the map is too simple. This run does not tell them apart. **(Answered in section 10: neither. In the development networks it is only the start.)**
+**Open question.** Those networks answer well, but their memory is far from any polynomial of degree 2 of the state of the program. Either they calculate in another way, or the map is too simple. This run does not tell them apart. **(Answered in section 10: neither. In the development networks it is only the start. And section 11: 8 of the 10 of *damped swing* do not answer well in extreme sequences, so they could not be proved.)**
 
 ### What this does not say
 
@@ -381,3 +381,51 @@ Data: [map_why.json](results/map_why.json). In the 7 networks, with the true law
 **Hypothesis, not tested:** without that condition, and with E fitted from the first input on, some of these networks are proved. It would touch 8 networks of development. In the 56, 12 of the 24 not proved also have a rest above 2, but whether it is only in their start has not been looked at.
 
 **Not explained:** why these are also the worst trained networks.
+
+## 11. The proof with the start out of the box
+
+**Design, written on 2026-12-25 before running it.** Development, with the 8 networks of section 10 whose start is far from the map: 7 of *damped swing* and *twice smoothed* 207. None of them was proved with the frozen method. This is a variant (`free` in [sharp.py](sharp.py)); the method evaluated in section 9 does not change.
+
+**What changes**
+
+1. E is fitted, and the box looked for, with the states after the first input.
+2. The verifier does not ask that the start be in the box. The search asks instead that the states after inputs 1 to k be in it.
+
+**Why it is still a proof** (deduction). Let I(t) be: after t inputs the memory is in the box around E(z), and the output is within ε. The verifier shows I(1), ..., I(k) from the real start, for all the inputs. It also shows that I(t) gives I(t + k), for every state in the box. So I(t) holds for all t ≥ 1, and there is no output before the first input. The start appears only in the first part.
+
+**What could go wrong, and its control.** If the start is not looked at, a network that begins badly could pass. So each proof is repeated with the start of the network moved until its first outputs are wrong by more than ε. All must be rejected.
+
+| Verdict | Condition |
+|---|---|
+| **The condition was the obstacle** | At least 4 of the 8 proved, and nothing false accepted |
+| **It was not** | 1 or none, or anything false accepted |
+| **In part** | 2 or 3 |
+
+False: a wrong program (whole chain or straight to the verifier) or a bad start accepted, or a proof broken by the attack.
+
+**Prediction:** 4 to 6. The ones in doubt are 203, 204 and 207 of *damped swing*, that have other strange states. Whatever comes out, it says nothing about new networks: for that, others have to be trained.
+
+### Result (2026-12-25)
+
+**Verdict: it was not. 0 of the 8 proved** ([sharp_free.json](results/sharp_free.json)), and the prediction (4 to 6) was wrong. The search of the box ends as before: the largest condition at points goes from 3.5 to 7.5 with the start inside, and from 3.6 to 9.3 with the start outside, in the 6 networks of *damped swing* where we have both. The 8 wrong programs were not accepted either, but they stopped at the same place, so they say little. The attack and the bad starts had no proof to work on.
+
+The variant is still a valid proof and stays in the code, but **nothing shows that it helps**.
+
+### What was really happening (looked at after this failure, not planned)
+
+**In most of these networks the proof does not exist: they are wrong.** In a law whose state is linear, the inputs that take the state furthest in a direction are known. We give those to the network, and from the worst ones we climb ([extreme_runs.py](extreme_runs.py), [extreme_runs.json](results/extreme_runs.json)). A sequence that separates the network from **its own program** by more than 0.15 is a refutation: no method can prove that pair.
+
+| *Damped swing* | Networks | Proved | **Refuted by a real sequence** | Not decided |
+|---|---|---|---|---|
+| Development | 16 | 8 | **6** | 2 (201 without time; 1202 reaches 0.1498) |
+| The 56 | 14 | 4 | **8** | 2 (1210 and 1212, that reach 0.13) |
+
+- **Fact.** The 14 refuted networks reach between 0.153 and 0.452. No proved network of the two laws goes over 0.023.
+- **Fact.** So 8 of the 24 held networks without a proof **could not have one**. The method was right not to give it.
+- **Correction of sections 9 and 10.** They said that these networks answer well. That was so in the sequences that we had tried, not in all.
+- **The rest and the far start were signs, not causes.** They go together with networks that learned worse, and section 10 took one for the obstacle.
+- In the 3 networks of *twice smoothed* without a box (207, 210, 1210) the largest found is 0.079. The method does fail there, or the search of sequences does. *Variance* and *running product* are not looked at: their state is not linear and this search does not serve.
+
+**This does not change the verdict of section 9**, whose criteria counted proved networks, nor its numbers. It was seen after, and with the 56 already used.
+
+**What we take from it.** "Not proved" mixed two answers that are opposite: *the network does not follow the program* and *we do not know*. A tool has to give three: **proved, refuted with a sequence that anyone can run, or not decided**. That is claim 22 of [LOOP.md](LOOP.md). We had it written and did not use it before looking for causes in the memory.

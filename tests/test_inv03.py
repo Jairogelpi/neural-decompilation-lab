@@ -748,3 +748,32 @@ def test_two_ways_to_the_same_state_tell_a_memory_that_is_a_function_of_it_from_
     assert m["degree 2"][2] > .2 and m["near"][1] < .02 and w["gap"] < 1e-9 and w["difference"][2] < 1e-9
     m, w = out[1.]
     assert m["near"][1] > .3 and w["difference"][1] > .3 and w["after"][10][2] < w["after"][0][2] / 5
+
+
+def test_the_start_can_be_out_of_the_box_but_not_wrong(monkeypatch):
+    import sharp as S
+    monkeypatch.setattr(S.U.Question, "solve", S.V.SOLVE)
+    monkeypatch.setattr(S.V, "CORES", S.V.CORES)
+    proof = min((r for r in json.loads((S.RESULTS / "sharp_dev.json").read_text(encoding="utf8")) if r["proved"] and r["way"] == "both"), key=lambda r: r["regions"])
+    row = next(r for r in S.nets() if (r["task"], r["seed"]) == (proof["task"], proof["seed"]))
+    p, law, parts = S.V.net(row), np.array(proof["law"]), [np.array(proof[a]) for a in ("E", "M", "box")]
+    few = tuple(c[:1] for c in S.region(law))                                     # one cell: here only the first steps matter
+    away = np.linalg.svd(np.column_stack([p["W"][:len(p["u"])]]))[0][:, -1]       # where a move of the start is least seen
+    ask = lambda size, inside: S.decide(p | dict(u=p["u"] + size * away), law, few, *parts, proof["degree"], proof["k"], 20., inside)["why"]
+    assert ask(3., True) == "the start is outside the box" and ask(3., False) == "start, step 1: counterexample"
+    edge = 1.001 / abs(away @ parts[1] / parts[2]).max()                          # just out of the box if it was in the centre
+    sizes = [s * edge for s in (1, 1.5, 2, 2.5)]
+    assert any(ask(s, True) == "the start is outside the box" and not ask(s, False).startswith("start") for s in sizes)
+    assert S.bad_start((row, proof))["wrong"] and S.bad_start((row, proof))["why"].startswith("start, step")
+
+
+def test_the_extreme_sequences_refute_what_they_say_and_no_proved_network():
+    import extreme_runs as X
+    rows = json.loads((X.S.RESULTS / "extreme_runs.json").read_text(encoding="utf8"))
+    of = {(held, n["task"], n["seed"]): (n, r) for held, n, r in X.jobs()}
+    assert len(rows) == len(of) and not any(r["refuted"] and r["proved"] for r in rows)
+    for r in rows:
+        n, saved = of[r["held"], r["task"], r["seed"]]
+        net, x = X.H.system(X.V.net(n)), np.array([r["inputs"]])
+        far = abs(X.H.play(net, X.H.begin(net, 1), x)[1] - X.H.run_alone(np.array(saved["reading"]), x)[1]).max()
+        assert abs(x).max() <= 1 and abs(far - r["largest"]) < 1e-6 and r["refuted"] == (far > X.S.U.EPS)
