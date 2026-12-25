@@ -17,11 +17,13 @@ g() { gcloud compute "$@" --project="$PROJECT" --zone="$ZONE" --quiet; }
 trap 'g instances delete "$name"; rm -rf "$box"' EXIT
 g instances create "$name" --machine-type="$MACHINE" --image-family=debian-12 --image-project=debian-cloud --boot-disk-size=20GB \
   --metadata=enable-guest-attributes=TRUE --no-service-account --no-scopes --max-run-duration="${HOURS}h" --instance-termination-action=DELETE
+ip=$(gcloud compute instances describe "$name" --project="$PROJECT" --zone="$ZONE" --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
+[ -z "${LOCALAPPDATA:-}" ] || MSYS2_ARG_CONV_EXCL='*' reg delete 'HKCU\Software\SimonTatham\PuTTY\SshHostKeys' /v "ssh-ed25519@22:$ip" /f >/dev/null 2>&1 || true   # an address that an older machine had: its key stops the connection
 tar czf "$box/code.tgz" --exclude=__pycache__ research tests
 for i in $(seq 20); do g ssh "$name" --command=true && break; sleep 5; done
 (cd "$box" && g scp code.tgz "$name:code.tgz")
 g ssh "$name" --command='set -e; mkdir ndl; tar xzf code.tgz -C ndl; touch start; curl -LsSf https://astral.sh/uv/install.sh | sh
-  ~/.local/bin/uv venv -q -p 3.14 env; ~/.local/bin/uv pip install -q -p env numpy==2.5.5 scipy pytest pytest-xdist z3-solver modal'
+  ~/.local/bin/uv venv -q -p 3.14 env; ~/.local/bin/uv pip install -q -p env numpy==2.5.5 scipy numba pytest pytest-xdist z3-solver modal'
 status=0
 for what in "$@"; do
   g ssh "$name" --command="cd ndl && printf '%s\n' $what | xargs -P 8 -I{} timeout $((HOURS * 3600 - 600)) ../env/bin/python -W ignore research/INV-02/on_vm.py {}" || { status=$?; echo "FAILED: $what"; break; }

@@ -777,3 +777,115 @@ def test_the_extreme_sequences_refute_what_they_say_and_no_proved_network():
         net, x = X.H.system(X.V.net(n)), np.array([r["inputs"]])
         far = abs(X.H.play(net, X.H.begin(net, 1), x)[1] - X.H.run_alone(np.array(saved["reading"]), x)[1]).max()
         assert abs(x).max() <= 1 and abs(far - r["largest"]) < 1e-6 and r["refuted"] == (far > X.S.U.EPS)
+
+
+def test_the_finer_region_is_smaller_and_no_run_leaves_it(monkeypatch):
+    import box_why as B
+    law = B.V.true_law("variance 0.6")
+    size = {}
+    for grid in (1, 2, 4):
+        cells = B.region(law, grid)
+        size[grid] = (cells[1] - cells[0]).prod(1).sum()
+        on, place, seen = B.visited(law, cells, np.random.default_rng(5))
+        assert seen <= {tuple(q) for q in place((cells[0] + cells[1]) / 2)} and on.any()
+    assert size[4] < size[2] < size[1]
+    monkeypatch.setattr(B.U.Question, "solve", B.V.SOLVE)
+    monkeypatch.setattr(B.V, "CORES", B.V.CORES)
+    proof = min((r for r in json.loads((B.S.RESULTS / "sharp_dev.json").read_text(encoding="utf8")) if r["proved"] and r["way"] == "both"), key=lambda r: r["regions"])
+    row = next(r for r in B.S.nets() if (r["task"], r["seed"]) == (proof["task"], proof["seed"]))
+    out = B.verify((row, proof | dict(grid=2, way="cells / 2"), True))
+    assert out["wrong"] and not out["proved"]
+
+
+def test_the_shapes_have_true_bounds_and_the_verifier_rejects_a_shape_that_does_not_hold_a_wrong_program_and_a_bad_start():
+    import shapes as Z
+    row = next(r for r in Z.S.nets() if (r["task"], r["seed"]) == ("damped swing", 1200))
+    p, rng = Z.V.net(row), np.random.default_rng(8)
+    case = Z.Case(p, Z.V.true_law("damped swing"), rng)
+    turn = np.array([[.8, -.6], [.6, .8]]) * 1.7
+    for side, k, Q in ((10, 1, None), (0, 2, turn)):
+        shape = Z.Shape(case, side, k, Q)
+        shape.slack = .03
+        shape.add(case.z, shape.rest(case.z, case.h))
+        shape.fill()
+        n = 300
+        c, wide = rng.integers(0, len(shape.home), n), rng.random((n, k + 4)) * .3
+        lo = np.hstack([case.cells[0][c], rng.uniform(-1, .7, (n, k)), rng.uniform(-.2, .2, (n, 2))])
+        hi = lo + np.hstack([wide[:, :2] * case.wide * 3, wide[:, 2:]])
+        centre, radius, _, nz, rz, _ = Z.Check(shape).bound(lo, hi)
+        for _ in range(40):                                                   # with corners, where a bound breaks first
+            t = rng.random(lo.shape)
+            v = lo + (hi - lo) * np.where(rng.random(lo.shape) < .5, np.round(t), t)
+            z, e, out = shape.after(v[:, :2], v[:, 2:2 + k], v[:, 2 + k:])
+            assert (abs(z - nz) <= rz).all() and (abs(e @ Z.UNIT - centre[:, :Z.M]) <= radius[:, :Z.M]).all()
+            assert (out <= abs(centre[:, Z.M]) + radius[:, Z.M] + 1e-12).all()
+    few = case.cells[0][:40], case.cells[1][:40]                              # the verifier, in some cells
+    shape = Z.Shape(case, 0, 2)
+    shape.slack, shape.more = .03, .1
+    shape.add(case.z, shape.rest(case.z, case.h))
+    assert shape.grow(rng, 30)["closed"]
+    case.cells, shape.home = few, shape.home[:40]
+    good = shape.lo.copy(), shape.hi.copy()
+    assert Z.verify(shape, 4., 1, True)["status"] in ("certified", "undetermined")
+    away = (shape.mid + .3) @ Z.UNIT                                             # it forgets towards 0, so it leaves this one
+    shape.lo, shape.hi = away - .01, away + .01
+    assert Z.verify(shape, 20., 1, True)["status"] == "counterexample"
+    shape.lo, shape.hi = good
+    right = case.law.copy()
+    case.law = right.copy()
+    case.law[1, 2] += .4
+    assert Z.verify(shape, 20., 1, True)["status"] == "counterexample"
+    case.law, case.p = right, p | dict(u=p["u"] + 1.)
+    r = Z.verify(shape, 20., 1, True)
+    assert r["status"] == "counterexample" and r["where"].startswith("start")
+
+
+def test_the_compiled_verifier_has_the_same_bounds_and_answers():
+    pytest.importorskip("numba")
+    import fast as F
+    Z = F.Z
+    row = next(r for r in Z.S.nets() if (r["task"], r["seed"]) == ("variance 0.6", 203))
+    p, rng = Z.V.net(row), np.random.default_rng(9)
+    case = Z.Case(p, Z.V.true_law("variance 0.6"), rng)
+    for side, k, Q in ((10, 1, None), (0, 3, np.array([[.8, -.6], [.6, .8]]) * 1.7)):
+        shape = Z.Shape(case, side, k, Q)
+        shape.slack = .05
+        shape.add(case.z, shape.rest(case.z, case.h))
+        shape.fill()
+        n, D, m = 200, k + 4, Z.M
+        c, wide = rng.integers(0, len(shape.home), n), rng.random((n, D)) * rng.choice([.02, .3, 1], (n, 1))
+        lo = np.hstack([case.cells[0][c], rng.uniform(-1, 0, (n, k)), rng.uniform(-.2, .2, (n, 2))])
+        hi = lo + np.hstack([wide[:, :2] * case.wide * 3, wide[:, 2:]])
+        centre, radius, _, nz, rz, _ = Z.Check(shape).bound(lo, hi)
+        for i in range(n):
+            out = np.zeros(m + 1), np.zeros(m + 1), np.zeros((D, m + 1)), np.zeros(2), np.zeros(2), np.zeros((D, 2))
+            F.bound((lo[i] + hi[i]) / 2, (hi[i] - lo[i]) / 2, *F.pack(shape).values(), *out)
+            assert abs(out[0] - centre[i]).max() < 1e-11 and (abs(out[1] - radius[i]) <= 1e-7 * radius[i]).all()
+            assert abs(out[3] - nz[i]).max() < 1e-11 and (abs(out[4] - rz[i]) <= 1e-7 * rz[i] + 1e-9).all()
+    proofs = [r for r in json.loads((Z.S.RESULTS / "sharp_dev.json").read_text(encoding="utf8")) if r["proved"] and r["way"] == "both"]
+    proof = min(proofs, key=lambda r: r["regions"])                           # the slow one accepted it
+    row = next(r for r in Z.S.nets() if (r["task"], r["seed"]) == (proof["task"], proof["seed"]))
+    shape = Z.load(Z.V.net(row), Z.square(proof, "box"))
+    case = shape.case
+    case.cells, shape.home = (case.cells[0][::100], case.cells[1][::100]), shape.home[::100]
+    assert Z.verify(shape, 60., 2)["status"] == "certified"
+    away = np.array([[.7, 0.]]) @ Z.UNIT
+    shape.lo, shape.hi = away - .01, away + .01
+    assert Z.verify(shape, 60., 2)["status"] == "counterexample"
+
+
+def test_the_state_that_rules_out_one_shape():
+    """Section 15: replayed one input at a time, without `ceiling.worst`. The state is in the region, its rest is small, and its future goes out of the limit."""
+    import ceiling as C
+    row = next(r for r in json.loads((C.S.RESULTS / "ceiling.json").read_text(encoding="utf8")) if r["seed"] == 207 and r["kind"] == "one shape, all the region")
+    job = next(j for j in C.B.nets() if j[1]["seed"] == 207)
+    p, rng = C.V.net(job[1]), C.V.key(job[1], 975)
+    case = C.Z.Case(p, np.array(job[3]["reading"]) if "reading" in job[3] else C.S.program(*job[1:3])[0], rng)
+    z = np.array([row["z"]])
+    assert ((case.cells[0] <= z) & (z <= case.cells[1])).all(1).any()
+    h, most = C.U.table_of(z, case.terms) @ case.E + row["rest"], 0.
+    for x in row["inputs"]:
+        out = C.H.features(z, np.array([x])) @ case.law
+        h = case.net[1](h, np.array([x]))
+        z, most = out[:, :2], max(most, abs(float(case.net[2](h)[0] - out[0, 2])))
+    assert most > C.U.EPS and abs(most / C.U.EPS - row["largest"]) < 1e-6

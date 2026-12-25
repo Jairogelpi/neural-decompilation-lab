@@ -251,11 +251,12 @@ def decide(p, law, cells, E, M, size, degree, k, limit, inside=True):
     return dict(proved=s["status"] == "certified", why="" if s["status"] == "certified" else "induction: " + s["status"], regions=regions + s["regions"], done=s.get("done"), at=s.get("at"))
 
 
-def certify(p, law, rng, degree=2, k=2, limit=None, inside=True):
+def certify(p, law, rng, degree=2, k=2, limit=None, inside=True, cells=None):
     """The proof of whole.py with another way of choosing the coordinates and the box. The bounds and the search that decide are the same."""
     from scipy.optimize import minimize
     t0, d, n, limit = time.perf_counter(), law.shape[1] - 1, len(p["u"]), limit or V.LIMIT
-    law, cells = for_proof(law, rng)
+    law, own = for_proof(law, rng)
+    cells = own if cells is None else cells
     out = dict(law=law.tolist(), degree=degree, k=k, proved=False)
     if cells is None:
         return out | dict(why="the program is not known to stay in a region")

@@ -1,6 +1,6 @@
 """Exploratory work and controls on Modal: one job per container, one dedicated core, one thread.
 
-  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why | restart_dev | hidden_train | hidden_dev | forget_look | futures_dev | hidden_exact | hidden_eval_train | hidden_eval | hidden_eval_why | whole_train | whole_dev | whole_why | whole_check | whole_speed | whole_exact | whole_eval_train | whole_eval | extremes_train | extremes_rehearsal | extremes | sharp_look | sharp_pilot | sharp_dev | sharp_held | sharp_free | refute | map_why | checker_bars | checker_run | kept | hybrid_train | hybrid
+  modal run research/INV-02/modal_exploratory.py --what tests | dev | k5 | step3 | f4 | leak | rounding | z3 | learning | coverage | certify | shares | h1 | access_dev | window_dev | h4_dev | h4 | access | h4_limits | h4_stitched | h4_trained | h4_curved | h4_decoy | h4_when | h4_when_eval | h4_cost | h4_swap | h4_why | h4_regions | storage_dev | storage | extract_dev | extract | extract_why | extract2_dev | extract_hand | extract2 | extract2_why | limits | limits_trained | limits_why | same_parts_dev | same_parts_why | shared_errors_dev | middle_step_dev | one_step_hand | one_step_why | several_steps_dev | several_steps | several_steps_why | trained_dev | trained_dev_b | prove_dev | geometry | shadow_look | shadow_close | shadow_dev | difference_dev | difference_why | restart_dev | hidden_train | hidden_dev | forget_look | futures_dev | hidden_exact | hidden_eval_train | hidden_eval | hidden_eval_why | whole_train | whole_dev | whole_why | whole_check | whole_speed | whole_exact | whole_eval_train | whole_eval | extremes_train | extremes_rehearsal | extremes | sharp_look | sharp_pilot | sharp_dev | sharp_held | sharp_free | refute | box_why | shapes_look | shapes_why | shapes | map_why | checker_bars | checker_run | kept | hybrid_train | hybrid
 """
 import importlib
 import json
@@ -270,6 +270,45 @@ def main(what: str):
                 out[name].append(json.loads(r))                       # saved one by one, as above
                 write(path, out)
         write(path, out | dict(summary=sharp.summary(rows, out["audits"], out["direct"], len(rows) + len(sharp.jobs(part)))))
+    elif what == "shapes_why":
+        sys.path.insert(0, str(HERE.parent / "INV-03"))
+        import shapes
+        write(HERE.parent / "INV-03" / "results" / "shapes_why.json", run([("shapes", "why", (n, side, only)) for only in (False, True) for side in (1, 2, 4) for n in shapes.nets() if n[1]["seed"] != 200]))
+    elif what in ("shapes_look", "shapes"):                       # first the shapes, in minutes; then the verifier, that goes on from what is saved
+        sys.path.insert(0, str(HERE.parent / "INV-03"))
+        import shapes
+        path, all_ = HERE.parent / "INV-03" / "results" / "shapes.json", shapes.nets()
+        out = json.loads(path.read_text(encoding="utf8")) if path.exists() else dict(shapes=[], proofs=[], audits=[])
+        key = lambda r: (r["seed"], r["way"], r["wrong"])
+
+        def add(name, where, f, jobs):
+            for r in where.starmap([("shapes", f, j) for j in jobs], order_outputs=False):
+                out[name].append(json.loads(r))
+                write(path, out)
+        if what == "shapes_look":
+            add("shapes", solve, "propose", [(n, w, wrong) for wrong in (False, True) for w in shapes.WAYS for n in all_])
+        else:
+            of, done = {n[1]["seed"]: n[1] for n in all_}, {key(r) for r in out["proofs"]}
+            add("proofs", solve_4, "prove", [(of[r["seed"]], r) for r in sorted(out["shapes"] + shapes.boxes(), key=lambda r: not r["wrong"]) if r["closed"] and key(r) not in done])
+            done = {(r["seed"], r["way"]) for r in out.setdefault("direct", [])}
+            add("direct", solve_4, "direct", [(of[r["seed"]], r) for r in out["proofs"] if r["proved"] and (r["seed"], r["way"]) not in done])
+            done = {key(r) for r in out["audits"]}
+            add("audits", solve, "audit", [(of[r["seed"]], r) for r in out["proofs"] if r["proved"] and key(r) not in done])
+    elif what == "box_why":
+        sys.path.insert(0, str(HERE.parent / "INV-03"))
+        import box_why
+        path, out = HERE.parent / "INV-03" / "results" / "box_why.json", dict(boxes=[], proofs=[], audits=[])
+
+        def add(name, where, f, jobs):
+            for r in where.starmap([("box_why", f, j) for j in jobs], order_outputs=False):
+                out[name].append(json.loads(r))
+                write(path, out)
+        add("boxes", solve, "box", box_why.jobs())
+        of = {j[1]["seed"]: j[1] for j in box_why.nets()}
+        ready = sorted((r for r in out["boxes"] if r["why"] == "box found" and r["way"] != "only visited"), key=lambda r: (r["k"], r["at_points"]))
+        add("proofs", solve_4, "verify", [(of[r["seed"]], r, wrong) for wrong in (True, False) for r in ready])
+        done = {(r["seed"], r["way"]) for r in out["proofs"] if r["proved"] and not r["wrong"]}
+        add("audits", solve, "audit", [(of[r["seed"]], r) for r in ready if (r["seed"], r["way"]) in done])
     elif what == "refute":
         sys.path.insert(0, str(HERE.parent / "INV-03"))
         import extreme_runs
@@ -387,4 +426,4 @@ def main(what: str):
         import order
         write(old / "results" / f"{what}.json", run([("order", "run", j) for j in (order.JOBS if what == "h4" else [(a, 1000 + i) for a in order.ARMS for i in range(6)])]))
     else:
-        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev, difference_why, restart_dev, hidden_train, hidden_dev, forget_look, futures_dev, hidden_exact, hidden_eval_train, hidden_eval, hidden_eval_why, whole_train, whole_dev, whole_why, whole_check, whole_speed, whole_exact, whole_eval_train, whole_eval, extremes_train, extremes_rehearsal, extremes, sharp_look, sharp_pilot, sharp_dev, sharp_held, sharp_free, refute, map_why, checker_bars, checker_run, kept, hybrid_train, hybrid, hybrid_why, modes, modes_attack, cells, sturdy_train, sturdy, sturdy_proof, sturdy_again, fresh_train, fresh, fresh_small, fresh_wrong, fresh_a, fresh_b or fresh_table")
+        sys.exit("--what tests, dev, k5, step3, f4, leak, rounding, z3, learning, coverage, certify, shares, h1, access_dev, window_dev, h4_dev, h4, access, h4_limits, h4_stitched, h4_trained, h4_curved, h4_decoy, h4_when, h4_when_eval, h4_cost, h4_swap, h4_why, h4_regions, storage_dev, storage, extract_dev, extract, extract_why, extract2_dev, extract_hand, extract2, extract2_why, limits, limits_trained, limits_why, same_parts_dev, same_parts_why, shared_errors_dev, middle_step_dev, one_step_hand, one_step_why, several_steps_dev, several_steps, several_steps_why, trained_dev, trained_dev_b, prove_dev, geometry, shadow_look, shadow_close, shadow_dev, difference_dev, difference_why, restart_dev, hidden_train, hidden_dev, forget_look, futures_dev, hidden_exact, hidden_eval_train, hidden_eval, hidden_eval_why, whole_train, whole_dev, whole_why, whole_check, whole_speed, whole_exact, whole_eval_train, whole_eval, extremes_train, extremes_rehearsal, extremes, sharp_look, sharp_pilot, sharp_dev, sharp_held, sharp_free, refute, box_why, shapes_look, shapes_why, shapes, map_why, checker_bars, checker_run, kept, hybrid_train, hybrid, hybrid_why, modes, modes_attack, cells, sturdy_train, sturdy, sturdy_proof, sturdy_again, fresh_train, fresh, fresh_small, fresh_wrong, fresh_a, fresh_b or fresh_table")

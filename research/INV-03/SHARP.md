@@ -468,3 +468,101 @@ Data: [refute.json](results/refute.json), with the sequence of each network. The
 - Of the 48 held networks that are not refuted, 32 are proved. This count was made after seeing the results; the figure of the evaluation is still 32 of 56.
 
 **Next question:** why there is no box in *variance 0.6*, with the 6 networks of development.
+
+## 13. Why is there no box in *variance 0.6*? Three changes, one at a time
+
+**Design, written on 2026-12-25 before running it** ([box_why.py](box_why.py)). Development: the 6 networks of *variance 0.6* not proved. In none of them has a separating sequence been found. In 5 the search of the box fails, and network 200 has a box but no time.
+
+| Change | Idea | Tried |
+|---|---|---|
+| **More steps** in each round | The network forgets, so what is outside has more time to come back. Each step adds one input to the search, and before, with other networks, k = 3 never ended ([WHOLE.md](WHOLE.md)) | k = 3 and 4 |
+| **A richer map** E | A smaller rest needs a smaller box | degree 3 and 4 |
+| **Fewer impossible states** | The region is a net of 80 x 80 cells that only grows, so it has states where the program never goes. There the network was never trained | cells of 1/2 and 1/4 of the side |
+
+One case more, that is **not a proof**: only the cells where some real run has been. It says how much the third change could give at best.
+
+**Order:** the box first, one core each. Then the verifier with 4 cores and 1,440 s for each that has one, with a wrong program for each, and the attack to what is proved.
+
+**A change helps** if it finds a box in at least 3 of the 5 without one, and **reaches** if it proves at least 3 of the 6. With anything false accepted, it is thrown away. The best of three changes on 6 networks is chosen after looking, so whatever wins has to be tried with new networks.
+
+**Prediction:** the smaller cells help most, because the worst points will be in cells never visited. More steps will find boxes but the verifier will not end. The richer map will give little.
+
+### Result of section 13, the boxes (2026-12-25)
+
+Data: [box_why.json](results/box_why.json). New boxes in the 5 networks without one: 4 steps, 2 (1201 and 202); 3 steps, 1 (202); cells of 1/2 and of 1/4, 1 (202); degree 3 and 4, none. **No change reaches the 3 that were asked, and the prediction was wrong:** with only the cells that a real run visits, 4 of the 5 are still without a box.
+
+**Deduction.** So the states that the program never visits are not the main obstacle. What is left over are pairs: a state of the program, and a memory that the network never has *in that state*. One box for all the states cannot leave them out.
+
+### Result of section 13, the proofs (2026-12-25)
+
+Each box went through the compiled verifier of section 14, 300 s. **202 is proved with cells of 1/2**, and the attack did not break it (largest condition 0.96 of what is allowed, error in runs 0.060). In 200 no box ends in time or without a cell given up. In 1201 neither. So the changes prove **1 of 6**, and 3 were asked.
+
+## 14. The shape: an ellipse, one polygon, or one polygon for each zone
+
+**Design, written on 2026-12-25 before running it** ([shapes.py](shapes.py)). The same 6 networks of *variance 0.6*. The ellipse was proposed by the user from the theory of Lyapunov functions. It was thought for *damped swing*, where it cannot help: 8 of its 10 held networks without a proof are refuted.
+
+| Shape of the rest h - E(z) | Steps |
+|---|---|
+| **Ellipse**, the same for all states | 2 and 3 |
+| **One polygon** of 16 sides, the same for all states. Almost any convex shape, the ellipse too | 2 and 3 |
+| **One polygon for each zone** of states, of 10 x 10 or 4 x 4 cells | 1 and 2 |
+
+**How.** The ellipse is searched as the box was. The polygons are not searched: they start from the states of real runs and grow until nothing leaves them, with less and less left over (4 sizes). If an output goes out of the limit first, that says that the kind of shape does not serve, or that what is left over is still too much. **That is only a proposal.** A new verifier decides, with bounds: the first steps from the real start, and one round from every state of the shape. If it finds a state that leaves, the shape grows with it and it starts again. 4 cores and 1,440 s each.
+
+**Controls.** The bounds are tested against points. A wrong program for each network and shape goes through the whole chain. What is proved is attacked with points and with the search of section 12.
+
+**A shape helps** if it closes in at least 3 of the 5 networks without a box, and **reaches** if it proves at least 3 of the 6. With anything false accepted, the verifier is wrong and all of it is thrown away.
+
+**Prediction:** zones close in 3 or more; the ellipse and the polygon in 2 or fewer. It is not sure that the verifier has time.
+
+**Changed before seeing any shape, to end sooner.** The verifier is now compiled ([fast.py](fast.py)). It has the same bounds as the slow one, to 1 part in 10 million in a test with random regions, and it accepts a proof that the old one accepted. Each proof has 4 cores and **300 s**. The sizes of what is left over are 6 in place of 4, with looser ones first. The boxes of section 13 go through it too: that run was stopped with 2 proofs unfinished.
+
+### Result of section 14 (2026-12-25): no shape helps enough
+
+Data: [shapes.json](results/shapes.json), [shapes_why.json](results/shapes_why.json).
+
+| Shape | Closes, of the 5 without a box | Proved, of the 6 |
+|---|---|---|
+| Ellipse | 1 (202) | 2 (200, 202) |
+| One polygon | 1 (202) | 1 (200) |
+| A polygon for each zone | 2 (202, 1201) | 0 |
+
+**It does not help (3 were asked) and it does not reach (2 of 6, and 3 were asked).** The prediction for the zones was wrong. The good news is small: 200 and 202 had no proof before, and now they have one that the attack did not break. No wrong program was accepted: none of 48 closes a shape, and 4 went straight to the verifier. The boxes and shapes are 27 proofs tried on 3 networks, chosen after looking, so this counts nothing for new networks.
+
+**An error found in the middle.** The first compiled verifier always cut the same side of a region and gave up in seconds. It accepted nothing false, but its "not decided" were worth nothing. All was run again after the change.
+
+**Where they break.** With zones of 1, 2 or 4 cells, 1202, 1205 and 207 go out of the limit in most cases, while in real runs the error is 0.10 to 0.24 of it. With only the cells that real runs visit nothing goes out in 300 rounds, but nothing closes either.
+
+## 15. Can any shape exist?
+
+**Design, written on 2026-12-25 before running it** ([ceiling.py](ceiling.py)). A proof of the kinds of sections 13 and 14 says: from every state (z, h) of the relation, all the outputs that follow are inside the limit. So **one real future that goes out of the limit, from one state of the relation, refutes the whole relation**, with any geometry.
+
+And some states have to be in it. With one shape for all the states of the program, the relation has every z of the region together with every rest h - E(z) that real runs have. With a shape for each zone, every z with every real rest *of its zone*. We take those pairs, z from one run and the rest from another, and search inputs that send them out of the limit. Rests are taken only at times that are multiples of 12, so that it holds for rounds of 1, 2, 3 and 4 steps.
+
+- If a pair goes out: **no shape of that kind exists for that network and that E**. That is a refutation, by example.
+- If none goes out: nothing is proved. The search only gives a lower bound.
+
+**Control:** the pairs that are real, z and rest of the same run, cannot go out more than the largest error known.
+
+**Prediction:** with one shape for all, a pair goes out in 1202, 1205 and 207 and in none of 200 and 202, which are proved. With zones of 4 cells and only real states, in none.
+
+### Result of section 15 (2026-12-25): the shape was not the obstacle, it is the way of searching it
+
+Data: [ceiling.json](results/ceiling.json). The largest error found, as a part of the limit. Over 1, no shape of that kind can exist.
+
+| Pairs | 200 | 1201 | 202 | 1202 | 1205 | 207 |
+|---|---|---|---|---|---|---|
+| Real (control) | 0.30 | 0.13 | 0.40 | 0.15 | 0.17 | 0.37 |
+| One shape, all the region | 0.40 | 0.24 | 0.51 | 0.90 | 0.63 | **1.59** |
+| One shape, only real z | 0.44 | 0.13 | 0.55 | 0.28 | 0.25 | 0.59 |
+| Zones of 10, only real z | 0.37 | 0.15 | 0.40 | 0.23 | 0.16 | 0.41 |
+| Zones of 4, only real z | 0.37 | 0.13 | 0.40 | 0.21 | 0.17 | 0.41 |
+| Zones of 1, only real z | 0.32 | 0.13 | 0.40 | 0.19 | 0.15 | 0.38 |
+
+**Fact.** In 207 no single shape can exist with that region and that E: there is a state of the relation and 12 inputs that go out of the limit, replayed with other code. **The prediction was wrong for 1202 and 1205.** The control gives the same errors as the search of section 12.
+
+**Deduction, proved in Lean** ([Certificates.lean](../../theory/Theory/Certificates.lean)). If the program is right, a relation that proves it always exists: all the states from which no future goes out of the limit. It is the largest one. A function V(h, z) with the conditions proposed by the user exists in the same cases and no more, so it is another way to write a relation and not a stronger proof.
+
+**Hypothesis, not proved.** We look for the *smallest* relation: we start from real states and add what is left over in each round, and that is what goes out. The *largest* one has much more room, because what these shapes have to hold stays under 0.6 of the limit when z is real. So it should be easier to start from everything allowed and take away what ends badly. The search only gives lower bounds, so the room can be less than it seems.
+
+**What would refute it:** that taking away also reaches the start of the network, in networks where no real sequence goes out, however small the regions are.
