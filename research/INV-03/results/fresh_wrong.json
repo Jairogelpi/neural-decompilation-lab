@@ -1,0 +1,653 @@
+[
+ {
+  "task": "sturdy memory 4",
+  "seed": 20,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 6180,
+  "cells": 111,
+  "error": 1.0088836420630904,
+  "seconds": 0.7333717329999985,
+  "attack": 0.0031027795134056513,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 21,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 15230,
+  "cells": 125,
+  "error": 1.0108447603172752,
+  "seconds": 0.9987031910000042,
+  "attack": 0.01153770169600532,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 23,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 17943,
+  "cells": 191,
+  "error": 0.9888598394729391,
+  "seconds": 0.9103621900000007,
+  "attack": 0.011838498364836858,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 22,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 23249,
+  "cells": 149,
+  "error": 1.0000536632530819,
+  "seconds": 1.2376226330000009,
+  "attack": 0.028496613142398375,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 24,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 11716,
+  "cells": 125,
+  "error": 0.9947069618467845,
+  "seconds": 0.8708723579999997,
+  "attack": 0.009662952522317525,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 25,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 47524,
+  "cells": 203,
+  "error": 1.1019845101963388,
+  "seconds": 1.5611642249999989,
+  "attack": 0.010910753164461773,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 26,
+  "case": "equations exchanged",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 21825,
+  "cells": 194,
+  "error": 0.9600723894833798,
+  "seconds": 1.0935767550000008,
+  "attack": 0.020904069741661813,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 20,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 2305,
+  "cells": 120,
+  "error": 1.0213719830476686,
+  "seconds": 0.48689801999999816,
+  "attack": 0.0031027795134056513,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 21,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 1500,
+  "cells": 103,
+  "error": 1.0051053275236146,
+  "seconds": 0.4832431639999868,
+  "attack": 0.01153770169600532,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 22,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 1835,
+  "cells": 235,
+  "error": 1.0068043165367804,
+  "seconds": 0.4310540540000005,
+  "attack": 0.028496613142398375,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 24,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 2692,
+  "cells": 167,
+  "error": 1.0229295829723812,
+  "seconds": 0.6455501469999945,
+  "attack": 0.009662952522317525,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 23,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 11019,
+  "cells": 218,
+  "error": 1.027903456631165,
+  "seconds": 0.7698190800000049,
+  "attack": 0.011838498364836858,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 26,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 15836,
+  "cells": 465,
+  "error": 1.041688094284414,
+  "seconds": 1.0107981479999921,
+  "attack": 0.020904069741661813,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 25,
+  "case": "change missing",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "the outputs separate",
+  "rounds": 2,
+  "regions": 21930,
+  "cells": 189,
+  "error": 1.003261322192278,
+  "seconds": 1.1213805209999919,
+  "attack": 0.010910753164461773,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 20,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 8,
+  "regions": 72355523,
+  "cells": 37033,
+  "error": 0.28156570905462924,
+  "seconds": 500.34091715299996,
+  "attack": 0.0031027795134056513,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 21,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 9,
+  "regions": 70130209,
+  "cells": 57154,
+  "error": 0.27266895123146906,
+  "seconds": 500.336178567,
+  "attack": 0.01153770169600532,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 22,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 5,
+  "regions": 54469228,
+  "cells": 62216,
+  "error": 0.286048646916892,
+  "seconds": 500.3793817400001,
+  "attack": 0.028496613142398375,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 23,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 5,
+  "regions": 56897382,
+  "cells": 107415,
+  "error": 0.2335729690901607,
+  "seconds": 500.4550794019999,
+  "attack": 0.011838498364836858,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 24,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 7,
+  "regions": 66030182,
+  "cells": 49061,
+  "error": 0.2462232928206148,
+  "seconds": 500.3701989660001,
+  "attack": 0.009662952522317525,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 25,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 5,
+  "regions": 50432757,
+  "cells": 57387,
+  "error": 0.30521441148283945,
+  "seconds": 500.33607633500014,
+  "attack": 0.010910753164461773,
+  "runs": null,
+  "contradiction": false
+ },
+ {
+  "task": "sturdy memory 4",
+  "seed": 26,
+  "case": "wrong coefficient",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": false,
+  "bound": null,
+  "eta": 1e-11,
+  "closed": false,
+  "why": "time over",
+  "rounds": 5,
+  "regions": 93783208,
+  "cells": 127462,
+  "error": 0.2394025913259533,
+  "seconds": 500.39567517399996,
+  "attack": 0.020904069741661813,
+  "runs": null,
+  "contradiction": false
+ }
+]

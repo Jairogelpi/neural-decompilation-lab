@@ -271,7 +271,7 @@ It is still development: one law, chosen by us, and the verifier was written loo
 
 ## 15. The same with new networks, and everything fixed before (design)
 
-**Status:** written on 2026-12-25, before training any of these networks. Not run.
+**Status:** written on 2026-12-25, before training any of these networks (commit `4d58648`). **Stopped by us on the same day, halfway, to think about the direction. There is no verdict.**
 
 **Question.** In section 14 one network of 9 was proved, but the cells, the time and ETA (section 14, at the end) were adjusted while looking at those same networks. How often does the method work when nothing can be adjusted?
 
@@ -308,3 +308,14 @@ We also say how many are proved of the 16 trained. A wrong program stopped by th
 **What it will not say.** If the method works for other laws. And for a network not proved, if the cells are too large or if it has a failure that the attack did not find.
 
 **How it is run.** Five runs of at most one hour, one machine at a time: `tests fresh_train`; `fresh fresh_small`; `fresh_wrong`; `fresh_a`; `fresh_b`. Then `fresh_table` applies the criteria.
+
+**Where it stopped.** [Training](results/fresh_train.json), [attack and programs](results/fresh.json), [proofs with 2 numbers](results/fresh_small.json), [wrong programs with 4 numbers](results/fresh_wrong.json).
+
+| | |
+|---|---|
+| Pass the attack, with the right program | 9 of 16: 2 with 2 numbers of memory and 7 with 4 |
+| **Networks with 2 numbers** | **Both proved, in their only try**: ε = 0.030 (seed 22) and 0.024 (seed 23) |
+| Networks with 4 numbers | **Not tried.** `fresh_a` was cut after some minutes, nothing of it was saved, and `fresh_b` did not start |
+| Wrong programs and broken networks | None accepted, of 27 and 7. Of the 27, the 7 with a wrong coefficient and 4 numbers are *undecided*: time over |
+
+The criteria are not applied to a part. To finish it, `fresh_a` and `fresh_b` have to be run as they are.
