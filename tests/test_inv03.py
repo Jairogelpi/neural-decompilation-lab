@@ -727,3 +727,24 @@ def test_a_region_is_proved_only_if_it_is_whole():
     assert a_region("two modes", cells.HAND)[3].close(0)["why"] == "time over"
     g.high[:, -1] -= .3 * (high - low)[:, -1]
     assert g.verify() is None
+
+
+def test_two_ways_to_the_same_state_tell_a_memory_that_is_a_function_of_it_from_one_that_is_not(monkeypatch):
+    import map_why as M
+    law, rng = M.V.true_law("damped swing"), np.random.default_rng(3)
+    step = lambda z, x: M.H.features(z, x) @ law[:, :-1]
+    bent = lambda z: z + np.maximum(z[:, :1], 0) * 2                               # a fold: a function of the state, but no polynomial
+
+    def fake(extra):                                                              # the state, and beside it a number that is forgotten slowly
+        def go(h, x):
+            z = step(h[:, :2], x)
+            return np.column_stack([z, bent(z), .8 * h[:, 4] + extra * abs(x)])
+        return np.zeros(5), go, lambda h: h[:, 0]
+    out = {}
+    for extra in (0., 1.):
+        monkeypatch.setattr(M.H, "system", lambda p: fake(extra))
+        out[extra] = M.maps(dict(u=np.zeros(5)), law, rng), M.two_ways(dict(u=np.zeros(5)), law, rng, 4000)
+    m, w = out[0.]
+    assert m["degree 2"][2] > .2 and m["near"][1] < .02 and w["gap"] < 1e-9 and w["difference"][2] < 1e-9
+    m, w = out[1.]
+    assert m["near"][1] > .3 and w["difference"][1] > .3 and w["after"][10][2] < w["after"][0][2] / 5

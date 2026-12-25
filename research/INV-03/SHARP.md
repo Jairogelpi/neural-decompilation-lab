@@ -325,10 +325,59 @@ By section 8 this is not the test designed in section 7: neither candidate 2 nor
 - In *damped swing* it separates without overlap: the 4 proved have 0.11 or less, and the 10 not proved 2.02 or more. The two of *twice smoothed* without a box are also above 2.
 - In *variance 0.6* the two groups are mixed, so something else decides there.
 
-**Open question.** Those networks answer well, but their memory is far from any polynomial of degree 2 of the state of the program. Either they calculate in another way, or the map is too simple. This run does not tell them apart.
+**Open question.** Those networks answer well, but their memory is far from any polynomial of degree 2 of the state of the program. Either they calculate in another way, or the map is too simple. This run does not tell them apart. **(Answered in section 10: neither. In the development networks it is only the start.)**
 
 ### What this does not say
 
 - Networks with 2 numbers of memory, laws of 2 variables that we chose, programs that are polynomials of degree 2, and the inputs of the domain of the proofs. Nothing about larger networks nor about spare memory.
 - A network without a proof is not a wrong program.
 - The 56 are now used: they cannot evaluate a later version of the method.
+
+## 10. Why is the memory of some networks far from the program?
+
+**Design, written on 2026-12-25 before running it** ([map_why.py](map_why.py)). The 63 development networks; the question is about the 7 of *damped swing* without a box. The 56 are not used.
+
+**Seen before writing this, in data already saved:** those 7 are also the worst trained. Their training error is 0.0012 or more, and that of the other 9 is 0.0002 or less. So the rest may be only a sign of a network that did not finish learning.
+
+| Test | What it tells |
+|---|---|
+| **Maps:** degree 2, 4 and 8, and a plane through the 16 nearest points, that supposes no shape. Half of the runs to fit, the other half to measure | If a richer map follows the memory |
+| **Two ways:** two different pasts, with the last two inputs of the second chosen so that the program ends in exactly the same state. Only in the two linear laws | If the memory is a function of that state at all. Any map is wrong by half of the difference in one of the two |
+
+The state is that of the **true law**, so that how exact our program is does not matter. It is repeated with the program that was read, where it was saved.
+
+| Answer for the 7 | Condition, in at least 5 of them |
+|---|---|
+| **The map was too simple** | The 99% of the rest with the nearest points is less than a quarter of the one with degree 2, and the 99% of the two ways is below 0.1 |
+| **The memory is not a function of the state** | The 99% of the two ways is above 0.5 |
+| **Mixed** | Anything else |
+
+Control: in the 9 others both should be near 0. A test with an artificial memory, folded in one case and with a number of its own in the other, tells them apart.
+
+### Result (2026-12-25)
+
+Data: [map_why.json](results/map_why.json). In the 7 networks, with the true law:
+
+| | The 7 without a box | The other 9 |
+|---|---|---|
+| 99% of the rest, degree 2 | 1.70 to 2.70 | 0.02 or less |
+| The same, nearest points | 0.03 or less | 0.01 or less |
+| 99% of the two ways | **0.05 or less** | 0.01 or less |
+
+**By the letter of the criteria the answer is "the map was too simple". It is the wrong reading, and the criteria had a hole:** they did not separate the first state from the others. In the 7, the part of the states with a large rest is 0.024, that is exactly 1 of 41: **the start and nothing else**.
+
+| Largest rest of the 7, by step (degree 2) | |
+|---|---|
+| At the start | 1.70 to 2.70 |
+| After one input | **0.10 to 0.17** |
+
+- **Fact.** These networks start from a state that is far from the one they use later when the program is at the same point (z = 0). With the first input they are already near the map. The same happens in *twice smoothed* 207, the other network of development with a rest above 1.
+- **Fact.** Fitting E without the start, the largest rest falls to 0.10 to 0.25 in four of the 7. In 203, 207 and 204 it stays at 0.40, 0.67 and 1.17, in a few states. This second calculation was made after seeing the first.
+- **Correction of section 9.** It said that the memory of those networks is far from any polynomial of degree 2. **That is not so**: only their start is.
+- The two causes proposed there were both wrong. Our own condition asks that the box contain the start, so the box has to be some 15 times larger than what the rest of the run needs.
+
+**Deduction: that condition is not needed.** The proof already checks steps 1 to k from the start, one by one, and that they end inside the box. The induction goes from step t to step t + k. So every step from 1 on is covered, and the start itself can be outside.
+
+**Hypothesis, not tested:** without that condition, and with E fitted from the first input on, some of these networks are proved. It would touch 8 networks of development. In the 56, 12 of the 24 not proved also have a rest above 2, but whether it is only in their start has not been looked at.
+
+**Not explained:** why these are also the worst trained networks.
