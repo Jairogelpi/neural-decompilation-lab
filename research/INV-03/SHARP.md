@@ -429,3 +429,42 @@ The variant is still a valid proof and stays in the code, but **nothing shows th
 **This does not change the verdict of section 9**, whose criteria counted proved networks, nor its numbers. It was seen after, and with the 56 already used.
 
 **What we take from it.** "Not proved" mixed two answers that are opposite: *the network does not follow the program* and *we do not know*. A tool has to give three: **proved, refuted with a sequence that anyone can run, or not decided**. That is claim 22 of [LOOP.md](LOOP.md). We had it written and did not use it before looking for causes in the memory.
+
+## 12. Three answers: proved, refuted or not decided
+
+**Design, written on 2026-12-25 before running it** (`search` in [extreme_runs.py](extreme_runs.py)). All the networks, 63 and 56, each against the program read from it. For the 42 networks whose program is only in a log, it is read again; it has to be the same.
+
+**The search** knows nothing of the law. Six times: the worst 30 of 4,000 sequences of 60 inputs (at random, with changes of sign, constant, waves), and 250 rounds of changing some inputs and keeping what is worse. Before writing this it was tried on 3 networks. In the 2 of *damped swing* it gave the same as the search that knows the law (0.1529 and 0.1988).
+
+**Checks**
+
+| | What has to happen |
+|---|---|
+| The search is good enough | It finds the 14 refutations of section 11 |
+| The proofs hold | **No proved network is refuted.** One would be a false proof, and it would cancel the verdict of section 9. It is also the first attack on the 35 proofs of development that had none |
+
+**What is asked:** of the 24 held networks not proved, how many are wrong and how many we do not know. In *variance 0.6* there are 9, and nothing was looked at. **Prediction:** 3 to 6 of those 9 are refuted, and at most 1 of the 5 of the other two laws.
+
+"Not decided" does not mean that the network is right. The search can miss.
+
+### Result (2026-12-25)
+
+Data: [refute.json](results/refute.json), with the sequence of each network. The 119 programs are the same as before.
+
+**Both checks pass.** The search finds the 14 refutations known, and in no network it is more than 0.005 below the search that knows the law. **None of the 79 proved networks is refuted**: the largest error found in them is 0.064, with a limit of 0.15. That includes the 35 proofs of development that had not been attacked. (This attacks what they claim, not their boxes, that were not saved.)
+
+| | Networks | Proved | Refuted | Not decided |
+|---|---|---|---|---|
+| *running product* | 14 | 13 | 0 | 1 |
+| *twice smoothed* | 14 | 10 | 0 | 4 |
+| *variance 0.6* | 14 | 5 | 0 | **9** |
+| *damped swing* | 14 | 4 | **8** | 2 |
+| **The 56 held** | **56** | **32** | **8** | **16** |
+| Development | 63 | 47 | 6 | 10 |
+
+- **The prediction was wrong.** We expected 3 to 6 refuted in *variance 0.6*, and there is none. The largest error found in the 9 is 0.083, and in the 9 of development and 5 held that are proved it is 0.064. For the other two laws it was right: none refuted.
+- **So the two laws with most failures fail for opposite reasons.** In *damped swing* most networks are wrong. In *variance 0.6* we see nothing wrong in the networks: **there it is our proof that does not reach.** 7 of the 9 held have no box, 1 ended without time and 1 with a counterexample of the induction.
+- Of the 26 not decided in all, 3 are of *damped swing* and very near the limit (0.132, 0.133 and 0.150). They can be wrong with a sequence that we did not find.
+- Of the 48 held networks that are not refuted, 32 are proved. This count was made after seeing the results; the figure of the evaluation is still 32 of 56.
+
+**Next question:** why there is no box in *variance 0.6*, with the 6 networks of development.
