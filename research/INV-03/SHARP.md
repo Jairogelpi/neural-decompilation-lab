@@ -661,3 +661,13 @@ The three are proved again, all the real states are in the cells reached, and no
 **What would say that the idea is wrong:** that the search ends with the finest cells, in time, and still finds a bad cell in the three. An "out of time" says nothing.
 
 These networks were used to choose the method: it will say if it can be done, not how often.
+
+### First run of section 17 (2026-12-26): it does not count for 1202, 1205 and 207, a limit of ours stopped them
+
+Data: [reach_limit.json](results/reach_limit.json). 200, 1201 and 202 were proved with the coarse cells, in 18, 4 and 4 seconds, and the 6 wrong programs were rejected. But 1202, 1205 and 207 stopped in a few seconds with all the cells, coarse and fine, for "too many regions": no cell could be divided in more than 4,000. That limit was not in the design, and the smaller the cells, the sooner it is reached.
+
+**Why we know that it was the limit.** In 1202 the two cells that stopped the search end well when they can be divided more, and the largest error of random points there was 0.33 of the limit. Without that limit, on the laptop and with the coarse cells, the three networks stop for a real reason: the bounds say that an output can go out of the limit. That is what the prediction said of the coarse cells.
+
+**Two of the 6 rejections are weak too:** the wrong programs of 1205 and 207 were stopped by the same limit. They have to be repeated.
+
+**Changed for the next run:** the limit is now 2^15 regions, more than the 14 divisions in a row allow, so it cannot stop anything. Nothing else changes: same networks, cells, times, criterion and prediction.

@@ -107,7 +107,7 @@ def expand(place, seen, on, again, wrong, low, wide, half, step, deep, cap, W, b
     return done
 
 
-def reach(case, cells, parts, nr, seconds=np.inf, deep=14, cap=4000, say=False):
+def reach(case, cells, parts, nr, seconds=np.inf, deep=14, cap=2 ** 15, say=False):
     """The Carve object with the cells reached in place of those left, and what happened: why is None only if nothing more can be reached and nothing is bad."""
     t0, c = time.perf_counter(), A.Carve(case, cells, 64, 1.)
     c.wide, c.nz, c.nr, c.on = c.wide / parts, c.nz * parts, nr, np.kron(c.on, np.ones((parts, parts), bool))
