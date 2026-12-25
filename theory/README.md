@@ -26,7 +26,7 @@ These are known facts of simulation relations and invariant sets, written for ou
 
 ## Open
 
-- Does the largest relation, found by taking away from everything allowed, reach where growing does not?
+- Does the largest relation, found by taking away from everything allowed, reach where growing does not? In 1 of 4 networks, yes. In the other 3 everything went away with the grids tried, and it is not known if a finer one is enough. SHARP.md, section 16
 - What can be recovered of the network when two programs are equally near?
 
 ## Literature read for this

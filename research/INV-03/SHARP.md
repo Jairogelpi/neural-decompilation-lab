@@ -566,3 +566,68 @@ Data: [ceiling.json](results/ceiling.json). The largest error found, as a part o
 **Hypothesis, not proved.** We look for the *smallest* relation: we start from real states and add what is left over in each round, and that is what goes out. The *largest* one has much more room, because what these shapes have to hold stays under 0.6 of the limit when z is real. So it should be easier to start from everything allowed and take away what ends badly. The search only gives lower bounds, so the room can be less than it seems.
 
 **What would refute it:** that taking away also reaches the start of the network, in networks where no real sequence goes out, however small the regions are.
+
+## 16. Taking away: the largest relation, without choosing a shape
+
+**Design, written on 2026-12-25 before running it in the cloud** ([carve.py](carve.py)). The same 6 networks of *variance 0.6*: 200, 1201, 202, 1202, 1205, 207.
+
+**How.** The states are pairs (z, rest) in a grid of 4 dimensions, where the rest is h - E(z). For each cell and each slice of the input, the bounds of section 14 say in which cells the next state can be, and if the output is near. This is calculated once. Then a cell goes away if its output can go out of the limit, or if it can go to a cell that is not there, and this is repeated until nothing goes. What is left is a relation that is kept. If the real start enters it in 1 to 3 steps, with near outputs, the program is proved for every length.
+
+It is the way of computing the largest invariant set of control theory ([Ye, Zhang, Xu 2026](https://arxiv.org/abs/2608.07908) do it with boxes for neural networks with a control). What we have not seen is its use between a network and the program read from it.
+
+**Grids.** From coarse to fine, and it stops at the first that proves: 80 cells of z a side with 24 and 40 of the rest, 160 with 40, the same with a grid 1.5 times larger, and 240 with 48.
+
+**Controls.** (1) A wrong program for each network goes through the same, with its own region: the one of the right program proves nothing of it. (2) The relation is attacked with 200,000 points, half of them in the cells of its edge and half on the sides of the cells: none may leave it in one step, and no future may go out of the limit. (3) In a proved network, the real states are in the relation from the step where the start enters.
+
+**It works** if it proves at least 4 of the 6: all the shapes of section 14 proved 2. **It is better than the shapes** if it proves some of 1201, 1202, 1205 and 207, that have no proof of any kind. With one wrong program accepted, or one point that leaves, it is thrown away.
+
+**Prediction:** 5 of 6. 1202 is the one that I expect to fail, because in it the room with all the region was the smallest after 207, and 207 can lose the bad states of its region now.
+
+**What would say that the idea is wrong:** that everything goes away also with the finest grid.
+
+These networks were already used to choose the method, so the result says if it can be done, not how often it works with new networks.
+
+**Changed after trials on the laptop with coarse grids, in which everything went away, and before the run in the cloud.** The criteria and the prediction are the same.
+1. The next z was asked to be in cells of the region, and the bounds go a little out of its edge. It is not needed: that the program does not leave its region is proved apart.
+2. The grid had 3 times the largest *real* rest. In 1201, one step from a rest of zero already gives 4 times it, for states of the region where no run goes. Now the grid goes, along each axis, until the output goes out of the limit.
+3. The axes were those of the real rests. Now they are those in which one step shrinks the rest most.
+4. The wrong program had the region of the right one. That region proves nothing of it, so now it has its own.
+
+**Also changed before the run in the cloud, and written here only after it.**
+
+5. The input is not cut in fixed slices calculated once. Each cell is divided only where the bounds doubt, up to 400 regions, and it is looked at again when something goes from where it goes.
+6. Before the bounds, the centre of each cell with 17 inputs takes away, at low cost, what is surely bad.
+7. The grids were others: 80 cells of z a side with 64 and 128 of the rest, and 160 with 128 and 192. Each try had 300 seconds.
+
+### Result of section 16 (2026-12-25): 3 of 6 proved, one of them new. It is not enough by the criterion
+
+Data: [carve.json](results/carve.json) and [carve_fine.json](results/carve_fine.json). One machine of 32 cores, less than one hour.
+
+| Network | Any proof before | Left by the centres | Coarse grid (80, 64) | Finer rest (80, 128) |
+|---|---|---|---|---|
+| 200 | yes | 99.8 % | **proved**, 99.7 % left, 29 s | |
+| 1201 | **no** | 69.2 % | **proved**, 65.7 % left, 27 s | |
+| 202 | yes | 63.2 % | **proved**, 60.2 % left, 25 s | |
+| 1202 | no | 30.7 % | everything went away | out of time |
+| 1205 | no | 41.5 % | everything went away | out of time |
+| 207 | no | 40.8 % | everything went away | out of time |
+
+**Controls.** The 6 wrong programs, one for each network, were rejected. In the 3 proofs the start enters at step 1 and all the real states are in the relation. None of 200,000 points leaves it in any of the three, and the largest error of a future is 0.9996 of the limit.
+
+**An error of ours in the attack.** The first one said that 55,000 to 95,000 points left. It threw points that were not of the relation: it treated the axes of the rest as perpendicular, and they are not. It was corrected, with a check that the points belong to the relation, and the three proofs were repeated. The good numbers are those of `again` in the data; `left_in_a_step` and `future` of `proofs` are of the wrong attack.
+
+**By the criteria written before:**
+- "It works" asked for 4 of 6: **not reached**.
+- "Better than the shapes" asked for some of 1201, 1202, 1205 and 207: **yes, 1201**.
+- The prediction, 5 of 6, **was wrong**.
+- What would refute the idea, that everything goes away also with the finest grid, **was not tested**: we stopped the run before the two grids with 160 cells of z, because they did not fit in the hour.
+
+**One try outside the design,** decided after seeing the results: 1205 with 160 cells of z and 64 of the rest. Everything went away too, after 19 passes and 373 seconds.
+
+**What that try shows.** It almost stopped: at pass 6 only 0.07 % of the cells went, with half of them still there. Then the loss grew in every pass, about twice as large each time from pass 9 to 14, until nothing was left. With 80 cells of z and 128 of the rest it also slowed down first and then grew.
+
+**Hypothesis, not proved.** What fails is a small part of the states, and each cell lost there takes with it all those that can reach it. If so, the cells have to be divided only there, at the pass where the loss is smallest, and a finer grid everywhere is a waste. The centres alone stop with 54 % left and all the real states in it, so there may be room, but that is not a proof.
+
+**What would refute it:** to divide only those cells, and that the loss grows again from other places.
+
+**What this does not say.** 1202, 1205 and 207 are not wrong: no sequence that separates them is known. They are not decided. These 6 networks were used to choose the method, so 3 of 6 is not a rate for new ones.

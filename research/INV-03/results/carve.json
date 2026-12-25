@@ -1,0 +1,590 @@
+{
+ "points": [
+  {
+   "seed": 200,
+   "level": 0,
+   "passes": 2,
+   "left": 0.9983653997087039,
+   "real_states_in": 1.0,
+   "growth": 0.7902995863295291,
+   "half": [
+    0.16307145151586458,
+    0.16307145151586458
+   ],
+   "cells": 3036
+  },
+  {
+   "seed": 200,
+   "level": 1,
+   "passes": 2,
+   "left": 0.9983518296393795,
+   "real_states_in": 1.0,
+   "growth": 0.7902995863295291,
+   "half": [
+    0.16307145151586458,
+    0.16307145151586458
+   ],
+   "cells": 3036
+  },
+  {
+   "seed": 200,
+   "level": 2,
+   "passes": 2,
+   "left": 0.9199418243996359,
+   "real_states_in": 1.0,
+   "growth": 1.0495627007833244,
+   "half": [
+    0.4166945648099999,
+    0.4166945648099999
+   ],
+   "cells": 11467
+  },
+  {
+   "seed": 200,
+   "level": 3,
+   "passes": 2,
+   "left": 0.9199286123283722,
+   "real_states_in": 1.0,
+   "growth": 1.0495627007833244,
+   "half": [
+    0.4166945648099999,
+    0.4166945648099999
+   ],
+   "cells": 11467
+  },
+  {
+   "seed": 1201,
+   "level": 0,
+   "passes": 4,
+   "left": 0.6917620393158505,
+   "real_states_in": 1.0,
+   "growth": 1.326373813814933,
+   "half": [
+    0.5504309730750957,
+    0.6279564622406022
+   ],
+   "cells": 3022
+  },
+  {
+   "seed": 1201,
+   "level": 1,
+   "passes": 3,
+   "left": 0.691638474429703,
+   "real_states_in": 1.0,
+   "growth": 1.326373813814933,
+   "half": [
+    0.5504309730750957,
+    0.6279564622406022
+   ],
+   "cells": 3022
+  },
+  {
+   "seed": 1201,
+   "level": 2,
+   "passes": 3,
+   "left": 0.7850924586924896,
+   "real_states_in": 1.0,
+   "growth": 1.2278859065825325,
+   "half": [
+    0.494034572948523,
+    0.494034572948523
+   ],
+   "cells": 11449
+  },
+  {
+   "seed": 1201,
+   "level": 3,
+   "passes": 3,
+   "left": 0.7850886404782138,
+   "real_states_in": 1.0,
+   "growth": 1.2278859065825325,
+   "half": [
+    0.494034572948523,
+    0.494034572948523
+   ],
+   "cells": 11449
+  },
+  {
+   "seed": 202,
+   "level": 0,
+   "passes": 3,
+   "left": 0.6321723285179213,
+   "real_states_in": 1.0,
+   "growth": 0.9243531101582262,
+   "half": [
+    0.46507959273547445,
+    0.6172874594489024
+   ],
+   "cells": 3062
+  },
+  {
+   "seed": 202,
+   "level": 1,
+   "passes": 3,
+   "left": 0.6321743616942562,
+   "real_states_in": 1.0,
+   "growth": 0.9243531101582262,
+   "half": [
+    0.46507959273547445,
+    0.6172874594489024
+   ],
+   "cells": 3062
+  },
+  {
+   "seed": 202,
+   "level": 2,
+   "passes": 3,
+   "left": 0.6659739632897325,
+   "real_states_in": 1.0,
+   "growth": 0.9207982379642158,
+   "half": [
+    0.46580950792510933,
+    0.5468198571294763
+   ],
+   "cells": 11789
+  },
+  {
+   "seed": 202,
+   "level": 3,
+   "passes": 3,
+   "left": 0.665977004664188,
+   "real_states_in": 1.0,
+   "growth": 0.9207982379642158,
+   "half": [
+    0.46580950792510933,
+    0.5468198571294763
+   ],
+   "cells": 11789
+  },
+  {
+   "seed": 1202,
+   "level": 0,
+   "passes": 5,
+   "left": 0.3071800957218864,
+   "real_states_in": 1.0,
+   "growth": 1.7159625193723735,
+   "half": [
+    0.8984650791916521,
+    1.15983673859286
+   ],
+   "cells": 3019
+  },
+  {
+   "seed": 1202,
+   "level": 1,
+   "passes": 5,
+   "left": 0.307517335682604,
+   "real_states_in": 1.0,
+   "growth": 1.7159625193723735,
+   "half": [
+    0.8984650791916521,
+    1.15983673859286
+   ],
+   "cells": 3019
+  },
+  {
+   "seed": 1202,
+   "level": 2,
+   "passes": 5,
+   "left": 0.3784972041004536,
+   "real_states_in": 1.0,
+   "growth": 1.6773387734961376,
+   "half": [
+    0.7383684815054244,
+    1.0492604737182347
+   ],
+   "cells": 11449
+  },
+  {
+   "seed": 1202,
+   "level": 3,
+   "passes": 5,
+   "left": 0.3785370524915447,
+   "real_states_in": 1.0,
+   "growth": 1.6773387734961376,
+   "half": [
+    0.7383684815054244,
+    1.0492604737182347
+   ],
+   "cells": 11449
+  },
+  {
+   "seed": 1205,
+   "level": 0,
+   "passes": 5,
+   "left": 0.41509141297154206,
+   "real_states_in": 1.0,
+   "growth": 1.4640346968232838,
+   "half": [
+    1.1475095451763746,
+    0.6375053028757635
+   ],
+   "cells": 3022
+  },
+  {
+   "seed": 1205,
+   "level": 1,
+   "passes": 6,
+   "left": 0.41536881795866765,
+   "real_states_in": 1.0,
+   "growth": 1.4640346968232838,
+   "half": [
+    1.1475095451763746,
+    0.6375053028757635
+   ],
+   "cells": 3022
+  },
+  {
+   "seed": 1205,
+   "level": 2,
+   "passes": 5,
+   "left": 0.5433200175721626,
+   "real_states_in": 1.0,
+   "growth": 1.3220289525758804,
+   "half": [
+    0.8910840927805863,
+    0.6930654054960115
+   ],
+   "cells": 11465
+  },
+  {
+   "seed": 1205,
+   "level": 3,
+   "passes": 5,
+   "left": 0.5433926605580995,
+   "real_states_in": 1.0,
+   "growth": 1.3220289525758804,
+   "half": [
+    0.8910840927805863,
+    0.6930654054960115
+   ],
+   "cells": 11465
+  },
+  {
+   "seed": 207,
+   "level": 0,
+   "passes": 6,
+   "left": 0.4081905272799641,
+   "real_states_in": 1.0,
+   "growth": 1.378910210207096,
+   "half": [
+    0.85991861428868,
+    1.496895365613628
+   ],
+   "cells": 3062
+  },
+  {
+   "seed": 207,
+   "level": 1,
+   "passes": 6,
+   "left": 0.40861069712274456,
+   "real_states_in": 1.0,
+   "growth": 1.378910210207096,
+   "half": [
+    0.85991861428868,
+    1.496895365613628
+   ],
+   "cells": 3062
+  },
+  {
+   "seed": 207,
+   "level": 2,
+   "passes": 6,
+   "left": 0.3559315227068798,
+   "real_states_in": 1.0,
+   "growth": 1.3912151681884006,
+   "half": [
+    0.8135816480825222,
+    1.687428603430417
+   ],
+   "cells": 11789
+  },
+  {
+   "seed": 207,
+   "level": 3,
+   "passes": 5,
+   "left": 0.35599464143761017,
+   "real_states_in": 1.0,
+   "growth": 1.3912151681884006,
+   "half": [
+    0.8135816480825222,
+    1.687428603430417
+   ],
+   "cells": 11789
+  }
+ ],
+ "proofs": [
+  {
+   "task": "variance 0.6",
+   "seed": 200,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 2,
+   "left_by_points": 0.9983653997087039,
+   "left": 0.9971979314630682,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 29.32321054700003,
+   "left_in_a_step": 94771,
+   "future": 0.8923659370113117
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 200,
+   "held": false,
+   "level": 0,
+   "wrong": true,
+   "distance": 6.619700989984275,
+   "passes": 3,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 5.008640092000064
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1201,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 6,
+   "left_by_points": 0.6917620393158505,
+   "left": 0.6569173877243961,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 27.461986283999977,
+   "left_in_a_step": 66753,
+   "future": 2.5460240087608064
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1201,
+   "held": false,
+   "level": 0,
+   "wrong": true,
+   "distance": 2.251891117686018,
+   "passes": 3,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 6.33172691499999
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 202,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 3,
+   "left_by_points": 0.6321723285179213,
+   "left": 0.6022807295068583,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 25.21507743699999,
+   "left_in_a_step": 54687,
+   "future": 2.0212340395338355
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 202,
+   "held": false,
+   "level": 0,
+   "wrong": true,
+   "distance": 2.989785311155477,
+   "passes": 3,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 8.097034699999995
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1202,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 11,
+   "left_by_points": 0.3071800957218864,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 117.07838243900005
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1205,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 12,
+   "left_by_points": 0.41509141297154206,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 98.31435040100007
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 207,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 8,
+   "left_by_points": 0.4081905272799641,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 156.5285231800001
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1202,
+   "held": false,
+   "level": 1,
+   "wrong": false,
+   "passes": null,
+   "left_by_points": 0.307517335682604,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 305.51922756
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1202,
+   "held": false,
+   "level": 1,
+   "wrong": true,
+   "distance": 2.1056812264629974,
+   "passes": 2,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 6.584415163000131
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1205,
+   "held": false,
+   "level": 1,
+   "wrong": false,
+   "passes": null,
+   "left_by_points": 0.41536881795866765,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 303.95986461999996
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1205,
+   "held": false,
+   "level": 1,
+   "wrong": true,
+   "distance": 5.208752408328657,
+   "passes": 3,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 6.637030520999815
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 207,
+   "held": false,
+   "level": 1,
+   "wrong": false,
+   "passes": null,
+   "left_by_points": 0.40861069712274456,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 310.72649624099995
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 207,
+   "held": false,
+   "level": 1,
+   "wrong": true,
+   "distance": 1.260110282071736,
+   "passes": 3,
+   "left_by_points": 0.0,
+   "left": 0.0,
+   "start": null,
+   "proved": false,
+   "real_states_in": 0.0,
+   "seconds": 9.428079288999925
+  }
+ ],
+ "again": [
+  {
+   "task": "variance 0.6",
+   "seed": 200,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 2,
+   "left_by_points": 0.9983653997087039,
+   "left": 0.9971979314630682,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 32.177703159999965,
+   "left_in_a_step": 0,
+   "future": 0.9983997298826804
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 1201,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 6,
+   "left_by_points": 0.6917620393158505,
+   "left": 0.6569173877243961,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 27.480343120999805,
+   "left_in_a_step": 0,
+   "future": 0.9994330164329489
+  },
+  {
+   "task": "variance 0.6",
+   "seed": 202,
+   "held": false,
+   "level": 0,
+   "wrong": false,
+   "passes": 3,
+   "left_by_points": 0.6321723285179213,
+   "left": 0.6022807295068583,
+   "start": 1,
+   "proved": true,
+   "real_states_in": 1.0,
+   "seconds": 25.127084745000047,
+   "left_in_a_step": 0,
+   "future": 0.9995780609450033
+  }
+ ]
+}

@@ -889,3 +889,15 @@ def test_the_state_that_rules_out_one_shape():
         h = case.net[1](h, np.array([x]))
         z, most = out[:, :2], max(most, abs(float(case.net[2](h)[0] - out[0, 2])))
     assert most > C.U.EPS and abs(most / C.U.EPS - row["largest"]) < 1e-6
+
+
+def test_dead_cells_are_counted_as_by_hand():
+    """Section 16: the count that decides if a cell can go to one that is not there."""
+    pytest.importorskip("numba")
+    import carve as C
+    rng, n = np.random.default_rng(5), 9
+    dead, total = (rng.random((n,) * 4) < .01).astype(np.uint8), np.zeros((n + 1,) * 4, np.int32)
+    C.gone(dead, total)
+    for _ in range(500):
+        g = np.sort(rng.integers(0, n, (4, 2)), 1)
+        assert C.lost(g.ravel().astype(np.uint8), total) == dead[tuple(slice(a, b + 1) for a, b in g)].sum()

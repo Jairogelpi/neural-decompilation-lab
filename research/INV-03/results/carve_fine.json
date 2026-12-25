@@ -1,0 +1,16 @@
+[
+ {
+  "task": "variance 0.6",
+  "seed": 1205,
+  "held": false,
+  "level": 0,
+  "wrong": false,
+  "passes": 19,
+  "left_by_points": 0.5429894055958351,
+  "left": 0.0,
+  "start": null,
+  "proved": false,
+  "real_states_in": 0.0,
+  "seconds": 373.2129513169998
+ }
+]
