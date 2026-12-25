@@ -82,13 +82,14 @@ def proof_jobs():
 
 
 def again():
-    """One network once more: its region closed with bound 0.108, but a run can have an error of 1.12e-12 and ETA was 1e-12. ETA is now 2e-12, changed after seeing that."""
+    """One network once more: its region closed with bound 0.108, but a run can have an error of 1.12e-12 and ETA was 1e-12. It was run with 2e-12, changed after seeing that."""
     return [r for r in proof_jobs() if (r["task"], r["seed"], r["config"]) == ("sturdy memory 4", 15, FINE)]
 
 
 def prove(row):
     """The proof, and then real runs against it: none can pass the error proved."""
-    K.LIMIT = 700. if row["task"].endswith("2") else 500.           # so that all of them fit in one hour of the machine
+    K.LIMIT = row.get("limit") or (700. if row["task"].endswith("2") else 500.)      # so that all of them fit in one hour of the machine
+    K.CONTROL = row.get("limit") or K.CONTROL
     out = K.run(row) | dict(attack=row["attack"], runs=None, contradiction=False)
     if out["bound"] is not None:
         out["runs"] = M.runs({k: np.array(v, float) for k, v in row["net"].items()}, row["program"], np.random.default_rng([row["seed"], 976]))

@@ -268,3 +268,43 @@ It is still development: one law, chosen by us, and the verifier was written loo
 **Changes after the design.** A first run was lost: one control did not end and the hour finished with nothing saved. After it we corrected how the work is shared among processes and a grid that left out the start of one network (memory 4, seed 14), and added the small cells for the three networks with 4 numbers and attack below 0.01. The proofs of memory 2, seed 17, gave the same numbers in both runs.
 
 **Outside the design: memory 4, seed 15, once more.** [Result](results/sturdy_again.json). We raised the error of a run that the proof allows, ETA in [cells.py](cells.py), from 1e-12 to 2e-12, **after seeing that this network failed only for that**. Section 13 says that only the size of the cells and the time can change, so this does not count there: the result of the design is still 1 of 9. With it the network is **proved**, ε = 0.1076: the region was built and verified again with the larger error, which adds 3e-12 to the bound. The largest error in the real runs is 0.0019. The proof is as valid as the other one; what the change takes away is its value as a prediction. The new value can not make the controls pass: none of them was stopped only by ETA. The next design has to fix it before starting.
+
+## 15. The same with new networks, and everything fixed before (design)
+
+**Status:** written on 2026-12-25, before training any of these networks. Not run.
+
+**Question.** In section 14 one network of 9 was proved, but the cells, the time and ETA (section 14, at the end) were adjusted while looking at those same networks. How often does the method work when nothing can be adjusted?
+
+**What is the same.** The law, the inputs, the size of the networks, the training, the attack, the limit to pass (0.05), the reading of the program and the limit of the proof (0.15).
+
+**What is fixed now** ([fresh.py](fresh.py)):
+
+| | |
+|---|---|
+| Networks | 16 new ones: 2 and 4 numbers of memory, seeds 20 to 27 |
+| Cells | One size for each memory: the smallest of section 14. **One try for each network.** Then, small cells also for the networks with 4 numbers that did not have them |
+| Time, with 4 cores | 700 s with 2 numbers, 1,000 s with 4, 500 s for the wrong programs with 4 |
+| Error of a run (ETA) | 1e-11 for all. The largest seen was 1.2e-12. A larger value makes the proof say more, not less, and costs about 3e-11 in the bound |
+| What must not be accepted | The 3 wrong programs in **every** network that passes with its table right, also with 4 numbers, and every network that the attack takes above 0.15 |
+
+Nothing of this changes after the first network is trained. If a job is lost because the machine fails, it is run again as it was. If there is an error in our code, we correct it, say so, and run everything of that step again.
+
+**Criteria**, over the networks that pass the attack:
+
+| Outcome | What must happen |
+|---|---|
+| **Success** | At least half of them are proved |
+| **Half** | Fewer than half, but at least two |
+| **Failure** | None or one. The proof of section 14 would be a rare case |
+| **Not decided** | Fewer than 4 networks pass the attack |
+| **Invalid** | Something that must not be accepted is accepted, or a real run passes its bound. It goes before all the others |
+
+We also say how many are proved of the 16 trained. A wrong program stopped by the time counts as *undecided* and not as rejected.
+
+**A second question: is it the room?** Section 14 could not say it, because only the networks with the smallest attack had small cells. If the room decides, the networks proved have a smaller attack than the others. We compare each network proved with each one that passes and is not proved: a smaller attack in 80 % of the pairs or more supports it, and 60 % or less goes against it. With so few networks it is only a sign.
+
+**What we expect** (written before): *Half*. Of the three networks with 4 numbers that had small cells, one closed below 0.15, one just above and one ran out of time; with 2 numbers, one of two was proved.
+
+**What it will not say.** If the method works for other laws. And for a network not proved, if the cells are too large or if it has a failure that the attack did not find.
+
+**How it is run.** Five runs of at most one hour, one machine at a time: `tests fresh_train`; `fresh fresh_small`; `fresh_wrong`; `fresh_a`; `fresh_b`. Then `fresh_table` applies the criteria.

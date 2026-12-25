@@ -663,6 +663,22 @@ def test_the_two_bounds_of_one_step_hold_the_real_step():
                 assert (sx <= c + 1e-9).all() and (c <= sy + 1e-9).all() and (fx[:, 0] <= out + 1e-9).all() and (out <= fy[:, 0] + 1e-9).all()
 
 
+def test_the_repetition_proves_each_network_once_and_is_judged_by_what_was_fixed():
+    import fresh
+    old = [r | dict(net=None) for r in fresh.read("sturdy")]
+    nets = {(r["task"], r["seed"]): {} for r in old}
+    parts = {p: fresh.proof_jobs(p, old, nets) for p in fresh.LIMITS}
+    right = [(r["task"], r["seed"]) for part in parts.values() for r in part if r["case"] == "right"]
+    passing = [(r["task"], r["seed"]) for r in old if r["passes"]]
+    assert sorted(right) == sorted(passing) and len(parts["fresh_wrong"]) == 21 and all(r["limit"] == fresh.LIMITS[p] for p, part in parts.items() for r in part)
+    assert all(r["program"] != next(o for o in old if (o["task"], o["seed"]) == (r["task"], r["seed"]))["program"] for r in parts["fresh_wrong"])
+    proof = lambda k, case="right", proved=True, contradiction=False: dict(task=k[0], seed=k[1], case=case, proved=proved, contradiction=contradiction, why="")
+    says = lambda n, *more: fresh.verdict(old, [proof(k, proved=i < n) for i, k in enumerate(passing)] + list(more))["says"]
+    assert [says(n) for n in (0, 1, 2, 4, 5)] == ["FAILURE", "FAILURE", "HALF", "HALF", "SUCCESS"]
+    assert says(9, proof(passing[0], "change missing")) == says(9, proof(passing[0], contradiction=True)) == "INVALID"
+    assert fresh.verdict(old, [])["missing"] == sorted(passing)
+
+
 def test_a_region_is_proved_only_if_it_is_whole():
     import cells
     K, p, program, g = a_region("two modes", cells.HAND)

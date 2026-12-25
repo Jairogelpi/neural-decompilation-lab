@@ -15,7 +15,7 @@ import hybrid as Y
 import modes as M
 import whole as U
 
-ETA, TERMS = 2e-12, [(), (0,), (1,), (0, 0), (0, 1), (1, 1)]
+ETA, TERMS = 1e-11, [(), (0,), (1,), (0, 0), (0, 1), (1, 1)]
 WORK = None
 
 
