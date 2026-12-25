@@ -1,6 +1,6 @@
 # INV-03 · One program, two ways of writing it: to read it and to prove it
 
-**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). Not an evaluation: that one is in section 8, where the method was frozen on 2026-12-25 before running it. Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
+**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). **Evaluated once on the 56 held networks on 2026-12-25: it works, 32 proved against 19 of the old chain** (section 9). The method was frozen before (section 8). Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
 
 ## 1. The problem
 
@@ -222,7 +222,7 @@ Rest and growth are already calculated in each proof, or nearly. The effect is s
 
 ## 8. The evaluation of section 4, ready to run (2026-12-25)
 
-**Status:** prepared, **not run**. The method, the networks and the criteria of section 4 do not change. What changes is the machine: Modal is stopped by its spend limit, and this runs on one machine of 8 cores that lasts one hour at most ([vm.sh](../INV-02/vm.sh)).
+**Status:** run on 2026-12-25; the results are in section 9. What follows was written before. The method, the networks and the criteria of section 4 do not change. What changes is the machine: Modal is stopped by its spend limit, and this runs on one machine of 8 cores that lasts one hour at most ([vm.sh](../INV-02/vm.sh)).
 
 | | Before | Now |
 |---|---|---|
@@ -279,3 +279,56 @@ Development, 63 networks, one attempt each. In brackets, the attempts made:
 **The machine changes, to end sooner:** one of 32 cores (c2d-highcpu-32) and eight proofs at a time, in place of one of 8 cores and two. Each proof still has 4 cores and 1,440 s. A core of this machine can be somewhat faster or slower than the ones of before; it was not measured.
 
 **Section 7:** the prediction is candidate 1, the size of the rest, that each job saves. It is chosen **without having measured candidate 2 nor the rivals in development**, that section 7 asked for. So it is not the test that was designed there, and whatever comes out is only a clue.
+
+## 9. Result on the 56 held networks (2026-12-25)
+
+Run once, with the method frozen in section 8, on one machine of 32 cores, in some 85 minutes with its attack. Data: [sharp_held.json](results/sharp_held.json) and [sharp_held_audit.json](results/sharp_held_audit.json).
+
+**Verdict by the criteria of section 4: it works.**
+
+| Criterion | Needed | Result |
+|---|---|---|
+| Networks more than the old chain | 9 | **13** (32 against 19: 14 won, 1 lost) |
+| Exact sign test | p < 0.05 | **p = 0.0005** |
+| Wrong programs accepted | 0 | **0 of 55** (one more was too near the network to count as wrong) |
+| Proofs broken by the attack | 0 | **0 of 32**; largest error in runs 0.055, with a limit of 0.15 |
+
+Also, straight to the verifier: 32 changed programs, of which 28 were wrong and 4 still near the network. **None of the 28 was accepted**, and 26 reached the verifier. The nearest was at 0.152 of its network.
+
+| Law, 14 networks each | Old chain | **Both parts new** | New proof only | New program only |
+|---|---|---|---|---|
+| *running product* | 11 | **13** | 13 | 8 |
+| *twice smoothed* | 6 | **10** | 10 | 6 |
+| *variance 0.6* | 1 | **5** | 4 | 3 |
+| *damped swing* | 1 | **4** | 4 | 2 |
+| **All** | **19** | **32** | **31** | **19** |
+
+- **The gain is of the new proof.** Alone it proves 31. The more exact program alone proves 19, as many as the old chain.
+- **It is lower than in development**: 57% against 75%. Part of the advantage there came from building the method with those networks.
+- The network that was lost, *twice smoothed* 1209, ended without time and with 1.6% of the work done. The new proof with the old program does prove it.
+
+### Why the other 24 are not proved
+
+| Reason | Networks |
+|---|---|
+| No box found: the search ends before the verifier | 20 (10 of *damped swing*, 7 of *variance*, 2 of *twice smoothed*, 1 of *running product*) |
+| No time left | 3 |
+| A counterexample of the induction, that blames the box and not the program | 1 |
+
+More cores could help 3 at most.
+
+### The rest: a clue, not a test
+
+By section 8 this is not the test designed in section 7: neither candidate 2 nor the rivals were measured.
+
+- Inside each law, the rest puts 77% of 138 pairs in the right order (p = 0.0025, 10,000 shuffles).
+- In *damped swing* it separates without overlap: the 4 proved have 0.11 or less, and the 10 not proved 2.02 or more. The two of *twice smoothed* without a box are also above 2.
+- In *variance 0.6* the two groups are mixed, so something else decides there.
+
+**Open question.** Those networks answer well, but their memory is far from any polynomial of degree 2 of the state of the program. Either they calculate in another way, or the map is too simple. This run does not tell them apart.
+
+### What this does not say
+
+- Networks with 2 numbers of memory, laws of 2 variables that we chose, programs that are polynomials of degree 2, and the inputs of the domain of the proofs. Nothing about larger networks nor about spare memory.
+- A network without a proof is not a wrong program.
+- The 56 are now used: they cannot evaluate a later version of the method.
