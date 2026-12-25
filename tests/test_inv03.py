@@ -901,3 +901,27 @@ def test_dead_cells_are_counted_as_by_hand():
     for _ in range(500):
         g = np.sort(rng.integers(0, n, (4, 2)), 1)
         assert C.lost(g.ravel().astype(np.uint8), total) == dead[tuple(slice(a, b + 1) for a, b in g)].sum()
+
+
+def test_no_real_step_goes_to_a_cell_without_mark():
+    """Section 17: a cell is marked with all that its points can do in one step, for any input."""
+    pytest.importorskip("numba")
+    import reach as C
+    net = next(n for n in C.B.nets() if n[1]["seed"] == 202)
+    case, rng = C.Z.Case(C.V.net(net[1]), C.Z.program(net), np.random.default_rng(3)), np.random.default_rng(4)
+    c, _ = C.reach(case, C.B.region(case.law, 1), 1, 64, seconds=0.)
+    step, checked = 2 * c.half / 64, 0
+    for p, q in c.place[rng.integers(len(c.place), size=12)]:
+        i, seen, again = rng.integers(26, 38, 2), np.zeros((c.nz, c.nz, 64, 64), np.uint8), np.zeros((c.nz, c.nz), np.uint8)
+        a, b = np.zeros((17, 5)), np.zeros((17, 5))
+        a[0], b[0] = [*(c.low + np.array([p, q]) * c.wide), -1, *(i * step - c.half)], [*(c.low + np.array([p + 1, q + 1]) * c.wide), 1, *((i + 1) * step - c.half)]
+        if C.spread(a, b, np.zeros(17, np.int64), seen, c.on, again, c.low, c.wide, c.half, step, 14, 4000, *c.fixed):
+            continue
+        low, high = np.array([*(c.low + np.array([p, q]) * c.wide), -1, *(i * step - c.half)]), np.array([*(c.low + np.array([p + 1, q + 1]) * c.wide), 1, *((i + 1) * step - c.half)])
+        s = low + (high - low) * rng.random((5000, 5))
+        z, h, out = case.go(s[:, :2], s[:, 2:3], C.U.table_of(s[:, :2], case.terms) @ case.E + s[:, 3:] @ np.linalg.inv(c.Q))
+        c.dead = (seen == 0).view(np.uint8)
+        assert c.has(z, h).all() and abs(out).max() <= C.U.EPS
+        assert seen.any() and seen.mean() < .01                               # it does not mark everything
+        checked += 1
+    assert checked >= 4

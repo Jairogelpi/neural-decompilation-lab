@@ -631,3 +631,33 @@ Data: [carve.json](results/carve.json) and [carve_fine.json](results/carve_fine.
 **What would refute it:** to divide only those cells, and that the loss grows again from other places.
 
 **What this does not say.** 1202, 1205 and 207 are not wrong: no sequence that separates them is known. They are not decided. These 6 networks were used to choose the method, so 3 of 6 is not a rate for new ones.
+
+## 17. Smaller cells, but only where the network can go
+
+**Design, written on 2026-12-26 before trying it on 1202, 1205 or 207** ([reach.py](reach.py)).
+
+**The hypothesis of section 16 pointed to the wrong place.** It said to divide the cells where the loss is smallest. But a lost cell only matters if the network can get to it from its start. *Deduction:* with the same cells and the same steps, taking away loses the start exactly when some way goes from the start to a bad cell. If there is no such way, the cells that can be reached are a relation by themselves. So the cells to divide are those that can be reached, and the others can be forgotten.
+
+**How.** It begins at the real start and marks every cell where one step can go, for every input, with the same bounds. Each marked cell is looked at once. A region is divided only if it would add new cells. If nothing more is added, no output can go out of the limit and no rest leaves the grid, the program is proved for every length.
+
+To search from the start is a known way of checking systems, and we do not claim it as new. It is not the growth of sections 13 and 14: that one had to fill a whole shape each time, and this one adds only cells.
+
+**Looked at before writing this,** only in the three networks already proved and with the coarse cells, on the laptop:
+
+| Network | Cells reached | Left by taking away | Largest error of a future: reached, left |
+|---|---|---|---|
+| 200 | 1.5 % | 99.7 % | 0.39, 0.998 |
+| 1201 | 2.7 % | 65.7 % | 0.78, 0.999 |
+| 202 | 1.6 % | 60.2 % | 0.66, 0.9996 |
+
+The three are proved again, all the real states are in the cells reached, and none of 200,000 points leaves them. Their 3 wrong programs were rejected.
+
+**What will be run.** The 6 networks, from coarse to fine until each is proved: 80 cells of z a side with 64 of the rest, 160 with 128, 320 with 128, and 320 with 256. At most 600 seconds for each try and one hour of the machine of 32 cores. Then a wrong program for each network, with the cells of its proof or the finest tried.
+
+**It works** if it proves at least 2 of 1202, 1205 and 207. With 1 of them it is only a step. With one wrong program accepted, one point that leaves or one real state outside, it is thrown away.
+
+**Prediction:** the coarse cells prove none of the three, by the deduction above. With the finer ones 1202 and 1205 are proved, and 207 is the one in doubt.
+
+**What would say that the idea is wrong:** that the search ends with the finest cells, in time, and still finds a bad cell in the three. An "out of time" says nothing.
+
+These networks were used to choose the method: it will say if it can be done, not how often.

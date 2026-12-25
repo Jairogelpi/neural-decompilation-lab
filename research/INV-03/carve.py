@@ -315,19 +315,24 @@ class Carve:
         return int((~self.has(z2, h2)).sum()), max(float(abs(out).max()), C.worst(self.case, z[some], h[some], rng)[0]) / U.EPS
 
 
+def other(p, law, rng, grid):
+    """A wrong program that has a region, and its distance to the network as a part of the limit. None if none is found."""
+    for _ in range(50):
+        new = V.changed(law, "random coefficient", rng)
+        far = float(V.distance(p, new, rng)) / U.EPS
+        if far > 1 and S.for_proof(new, rng)[1] is not None and B.region(S.for_proof(new, rng)[0], grid) is not None:
+            return new, far
+    return None, far
+
+
 def job(net, level, wrong=False, seconds=np.inf, say=False):
     (held, row, start, r), t0 = net, time.perf_counter()
     grid, nr, times = LEVELS[level]
     p, rng, law = V.net(row), V.key(row, 977), Z.program(net)
     out = dict(task=row["task"], seed=row["seed"], held=held, level=level, wrong=wrong)
     if wrong:                                                                 # with its own region and map: the region of another program proves nothing of this one
-        for _ in range(50):
-            new = V.changed(law, "random coefficient", rng)
-            out["distance"] = float(V.distance(p, new, rng)) / U.EPS
-            if out["distance"] > 1 and S.for_proof(new, rng)[1] is not None and B.region(S.for_proof(new, rng)[0], grid) is not None:
-                law = new
-                break
-        else:
+        law, out["distance"] = other(p, law, rng, grid)
+        if law is None:
             return out | dict(proved=False, why="no wrong program with a region")
     case = Z.Case(p, law, rng)
     c = Carve(case, B.region(case.law, grid), nr, times)
