@@ -1,6 +1,6 @@
 # INV-03 · One program, two ways of writing it: to read it and to prove it
 
-**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). Not an evaluation: that one is prepared in section 8 and **has not been run**. Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
+**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). Not an evaluation: that one is in section 8, where the method was frozen on 2026-12-25 before running it. Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
 
 ## 1. The problem
 
@@ -254,3 +254,28 @@ The question of section 7 has to choose its candidate with the development netwo
 | **All** | **6 to 8** |
 
 *Damped swing* is what we know least: it has the largest regions and only 11 of its 64 jobs ended the first time. If many of its proofs use all their time, it can be more.
+
+### Step 1, done, and the decision of step 2 (2026-12-25, written before running any of the 56)
+
+Development, 63 networks, one attempt each. In brackets, the attempts made:
+
+| Law | Old chain | **Both parts new** | New proof only | New program only | Wrong accepted |
+|---|---|---|---|---|---|
+| *running product* | 15 (16) | **16 (16)** | 16 (16) | 9 (16) | 0 |
+| *twice smoothed* | 4 (16) | **14 (16)** | 14 (16) | 11 (14) | 0 |
+| *variance 0.6* | 4 (15) | **9 (15)** | 7 (15) | 5 (15) | 0 |
+| *damped swing* | 1 (16) | **8 (16)** | 9 (16) | 0 (3) | 0 |
+| **All** | **24 (63)** | **47 (63)** | 46 (63) | not finished | **0** |
+
+- 23 networks won and none lost. These are the networks used to build the method, so **this is not the evaluation**.
+- **Almost all of the gain is of the new proof.** The more exact program adds one network net (3 won, 2 lost).
+- Attack: 12 proofs tried, none broken; largest error in runs 0.037. **The other 35 could not be attacked**: they come from the first run, that saved only its log.
+- Wrong programs in the whole chain: 62, and one more that was too near the network to count as wrong. Straight to the verifier: 12, none accepted. 9 were rejected by the verifier with a counterexample, and 3 before it.
+- 15 jobs were **not run**, all of "new program only" (2 of *twice smoothed*, 13 of *damped swing*). They do not affect the decision.
+- In the 15 networks of *damped swing* run today, the rest separates: below 0.1, 8 proved of 9; above 1.7, 0 of 6. In the other laws this is not seen.
+
+**Decision: nothing changes. The method is frozen as it is, with both parts new, and the criteria are those of section 4.** The new proof alone would be simpler, but the criteria were written for both parts, and 47 against 46 is no reason to change.
+
+**The machine changes, to end sooner:** one of 32 cores (c2d-highcpu-32) and eight proofs at a time, in place of one of 8 cores and two. Each proof still has 4 cores and 1,440 s. A core of this machine can be somewhat faster or slower than the ones of before; it was not measured.
+
+**Section 7:** the prediction is candidate 1, the size of the rest, that each job saves. It is chosen **without having measured candidate 2 nor the rivals in development**, that section 7 asked for. So it is not the test that was designed there, and whatever comes out is only a clue.

@@ -475,6 +475,9 @@ def test_the_same_program_in_other_coordinates():
 
 def test_the_evaluation_of_sharp_goes_on_where_it_stopped_and_is_judged_as_written(tmp_path, monkeypatch):
     import sharp as S
+    for f in ("extremes_train.json", "extremes_programs.json", "extremes_proofs.json", "sharp_dev_log.txt"):    # and nothing of what is saved as it goes on
+        (tmp_path / f).write_bytes((S.RESULTS / f).read_bytes())
+    monkeypatch.setattr(S, "RESULTS", tmp_path)
     dev, held = S.jobs("sharp_dev"), S.jobs("sharp_held")
     assert (len(dev), len(held)) == (75, 224) and [j[3] for j in held[:56]] == ["both"] * 56
     assert all(j[0]["seed"] % 1000 >= S.HOLD for j in held) and all(j[0]["seed"] % 1000 < S.HOLD for j in dev)
@@ -489,10 +492,7 @@ def test_the_evaluation_of_sharp_goes_on_where_it_stopped_and_is_judged_as_writt
     assert [verdict(before + n) for n in (0, 3, 4, 8, 9)] == ["it does not", "it does not", "not decided", "not decided", "it works"]
     assert verdict(before + 9, left=1) == "not finished"
     assert verdict(before + 9, directs=[dict(wrong=True, proved=True, why="")]) == verdict(before + 9, broken=1.1) == "it does not"
-    for f in ("extremes_train.json", "extremes_programs.json"):
-        (tmp_path / f).write_bytes((S.RESULTS / f).read_bytes())
     (tmp_path / "sharp_held.json").write_text(json.dumps([dict(task=j[0]["task"], seed=j[0]["seed"], way=j[3]) for j in held[:60]]), encoding="utf8")
-    monkeypatch.setattr(S, "RESULTS", tmp_path)
     assert len(S.jobs("sharp_held")) == 164
 
 

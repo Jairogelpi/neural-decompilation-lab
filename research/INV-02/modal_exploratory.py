@@ -262,9 +262,14 @@ def main(what: str):
         import sharp
         part = what.removesuffix("_audit")
         proved, rows = sharp.finished(part), sharp.saved(part)
-        audits = run([("sharp", "audit", j) for j in proved])
-        directs = [json.loads(r) for r in solve_4.starmap([("sharp", "direct", j) for j in proved])]
-        write(new / "results" / f"{what}.json", dict(audits=audits, direct=directs, summary=sharp.summary(rows, audits, directs, len(rows) + len(sharp.jobs(part)))))
+        path = new / "results" / f"{what}.json"
+        out = json.loads(path.read_text(encoding="utf8")) if path.exists() else dict(audits=[], direct=[])
+        for name, where, f in (("audits", solve, "audit"), ("direct", solve_4, "direct")):
+            done = {(r["task"], r["seed"]) for r in out[name]}
+            for r in where.starmap([("sharp", f, j) for j in proved if (j[0]["task"], j[0]["seed"]) not in done], order_outputs=False):
+                out[name].append(json.loads(r))                       # saved one by one, as above
+                write(path, out)
+        write(path, out | dict(summary=sharp.summary(rows, out["audits"], out["direct"], len(rows) + len(sharp.jobs(part)))))
     elif what == "sharp_pilot":
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
