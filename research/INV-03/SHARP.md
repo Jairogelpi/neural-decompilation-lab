@@ -1,6 +1,6 @@
 # INV-03 · One program, two ways of writing it: to read it and to prove it
 
-**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). Not an evaluation. Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
+**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). Not an evaluation: that one is prepared in section 8 and **has not been run**. Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
 
 ## 1. The problem
 
@@ -219,3 +219,38 @@ p: the labels "proved" are shuffled 100,000 times inside each law, and we count 
 ### Cost
 
 Rest and growth are already calculated in each proof, or nearly. The effect is some 4 million steps of the network, all of them in blocks. The distance is 1,500 runs of 1,000 steps for each network, on one core. We have not measured its time; we expect it to be small beside the proofs, and it will be measured in development first.
+
+## 8. The evaluation of section 4, ready to run (2026-12-25)
+
+**Status:** prepared, **not run**. The method, the networks and the criteria of section 4 do not change. What changes is the machine: Modal is stopped by its spend limit, and this runs on one machine of 8 cores that lasts one hour at most ([vm.sh](../INV-02/vm.sh)).
+
+| | Before | Now |
+|---|---|---|
+| Cores and time for each proof | 16 and 360 s | **4 and 1,440 s**: the same work. Two proofs at a time |
+| If it is cut | Everything is lost | Each result is saved as it ends, and the next run goes on from there. A job that is cut is run again, and does not count as a failure |
+| Order | By network | First what decides (both parts new, and the wrong programs), then the two versions that say which part does the work |
+| Wrong programs | They go through the whole chain, and none reached the verifier | Also **straight to the verifier**, with the map and the box of each finished proof. We say how many reached it |
+| Verdict | By hand | Calculated ([sharp.py](sharp.py), `summary`), with a test of each border |
+
+The end of `certify`, that decides, is now a function apart, `decide`, so that the wrong programs use the same one. With the box of a saved proof (*running product* 1204) it gives the same answer with the same 255,209 regions.
+
+**Order**
+
+1. `tests sharp_dev`, until none is left: the 75 jobs of section 6 that were not run, almost all of *damped swing*. Then `sharp_dev_audit`.
+2. **Look at them and decide, in writing here, if anything changes. After that the method is frozen.** If it changes, the development is run again before going on.
+3. `sharp_held`, until none is left: 56 networks, 224 jobs. Then `sharp_held_audit`, that gives the verdict. **Between the parts of this step nothing is changed**, whatever is seen.
+
+The question of section 7 has to choose its candidate with the development networks. If we want to ask it, that choice goes in step 2, before step 3. It needs no change in the proofs: its measures come from the networks and the programs that are saved.
+
+**Something that the comparison does not say.** The old chain ran on another machine, with two attempts of 360 s with 16 cores for each network. The new one has one attempt with the same work as one of those. That goes against the new chain and not for it.
+
+**Cost.** In the log of the first run the time is explained by two things: some 1.7 s for each turn of the box, on one core, and some 250 seconds of one core for each million regions. With that:
+
+| Step | Machines of one hour, about |
+|---|---|
+| Development and its attack | 2 or 3 |
+| The 56 networks | 3 or 4 |
+| Their attack, wrong programs and verdict | 1 |
+| **All** | **6 to 8** |
+
+*Damped swing* is what we know least: it has the largest regions and only 11 of its 64 jobs ended the first time. If many of its proofs use all their time, it can be more.

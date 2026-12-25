@@ -1,4 +1,5 @@
 """INV-03: the networks built by hand do what they say, and the check tells an easy true program from a false one."""
+import json
 import sys
 from pathlib import Path
 
@@ -470,6 +471,39 @@ def test_the_same_program_in_other_coordinates():
         other = S.rewritten(law, np.array([[.6, -.8], [.8, .5]]))
         assert np.allclose(H.run_alone(other, x)[1], y, atol=1e-9) and np.allclose(H.run_alone(S.scaled(law), x)[1], y, atol=1e-9)
     assert S.region(law) is not None or S.for_proof(law, np.random.default_rng(78))[1] is not None
+
+
+def test_the_evaluation_of_sharp_goes_on_where_it_stopped_and_is_judged_as_written(tmp_path, monkeypatch):
+    import sharp as S
+    dev, held = S.jobs("sharp_dev"), S.jobs("sharp_held")
+    assert (len(dev), len(held)) == (75, 224) and [j[3] for j in held[:56]] == ["both"] * 56
+    assert all(j[0]["seed"] % 1000 >= S.HOLD for j in held) and all(j[0]["seed"] % 1000 < S.HOLD for j in dev)
+    old = {(r["task"], r["seed"]) for r in json.loads((S.RESULTS / "extremes_proofs.json").read_text(encoding="utf8")) if r["proved"]}
+    names = sorted({(j[0]["task"], j[0]["seed"]) for j in held}, key=lambda k: k not in old)
+    before = len(old & set(names))
+
+    def verdict(proved, left=0, directs=(), broken=0.):
+        rows = [dict(task=t, seed=s, way="both", proved=i < proved) for i, (t, s) in enumerate(names)]
+        audits = [dict(conditions=[broken], left_the_cells=0, runs_error=0.)] * proved
+        return S.summary(rows, audits, directs, len(rows) + left)["verdict"]
+    assert [verdict(before + n) for n in (0, 3, 4, 8, 9)] == ["it does not", "it does not", "not decided", "not decided", "it works"]
+    assert verdict(before + 9, left=1) == "not finished"
+    assert verdict(before + 9, directs=[dict(wrong=True, proved=True, why="")]) == verdict(before + 9, broken=1.1) == "it does not"
+    for f in ("extremes_train.json", "extremes_programs.json"):
+        (tmp_path / f).write_bytes((S.RESULTS / f).read_bytes())
+    (tmp_path / "sharp_held.json").write_text(json.dumps([dict(task=j[0]["task"], seed=j[0]["seed"], way=j[3]) for j in held[:60]]), encoding="utf8")
+    monkeypatch.setattr(S, "RESULTS", tmp_path)
+    assert len(S.jobs("sharp_held")) == 164
+
+
+def test_a_wrong_program_goes_straight_to_the_verifier(monkeypatch):
+    import sharp as S
+    monkeypatch.setattr(S.U.Question, "solve", S.V.SOLVE)
+    monkeypatch.setattr(S.V, "CORES", S.V.CORES)
+    proof = next(r for r in json.loads((S.RESULTS / "sharp_pilot.json").read_text(encoding="utf8")) if r["proved"])
+    row = next(r for r in S.nets() if (r["task"], r["seed"]) == (proof["task"], proof["seed"]))
+    out = S.direct((row, proof))
+    assert out["wrong"] and out["proved"] is False and out["why"].endswith("counterexample")
 
 
 def test_the_slopes_of_the_whole_run_and_that_a_term_of_the_coordinates_goes_away():

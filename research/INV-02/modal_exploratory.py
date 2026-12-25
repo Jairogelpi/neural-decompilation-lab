@@ -247,12 +247,30 @@ def main(what: str):
         sys.path.insert(0, str(new))
         import sharp
         write(new / "results" / "sharp_look.json", run([("sharp", "look", j) for j in sharp.starts(sharp.nets())]))
-    elif what in ("sharp_pilot", "sharp_dev", "sharp_held"):
+    elif what in ("sharp_dev", "sharp_held"):
         new = HERE.parent / "INV-03"
         sys.path.insert(0, str(new))
         import sharp
-        nets = sharp.nets(what == "sharp_held")[::8 if what == "sharp_pilot" else 1]
-        rows = big([("sharp", "prove", (*s, w)) for s in sharp.starts(nets) for w in (("both",) if what == "sharp_pilot" else ("both", "new program", "new proof", "wrong"))])
+        rows = sharp.saved(what)
+        for r in solve_4.starmap([("sharp", "on_4_cores", j) for j in sharp.jobs(what)], order_outputs=False):
+            rows.append(json.loads(r))                                # saved one by one: run it again and it goes on from there
+            write(new / "results" / f"{what}.json", rows)
+        print("left:", len(sharp.jobs(what)))
+    elif what in ("sharp_dev_audit", "sharp_held_audit"):
+        new = HERE.parent / "INV-03"
+        sys.path.insert(0, str(new))
+        import sharp
+        part = what.removesuffix("_audit")
+        proved, rows = sharp.finished(part), sharp.saved(part)
+        audits = run([("sharp", "audit", j) for j in proved])
+        directs = [json.loads(r) for r in solve_4.starmap([("sharp", "direct", j) for j in proved])]
+        write(new / "results" / f"{what}.json", dict(audits=audits, direct=directs, summary=sharp.summary(rows, audits, directs, len(rows) + len(sharp.jobs(part)))))
+    elif what == "sharp_pilot":
+        new = HERE.parent / "INV-03"
+        sys.path.insert(0, str(new))
+        import sharp
+        nets = sharp.nets()[::8]
+        rows = big([("sharp", "prove", (*s, "both")) for s in sharp.starts(nets)])
         write(new / "results" / f"{what}.json", rows)
         of = {(r["task"], r["seed"]): r for r in nets}
         audits = run([("sharp", "audit", (of[r["task"], r["seed"]], r)) for r in rows if r["proved"] and r["way"] == "both"])

@@ -1,6 +1,7 @@
 """INV-03, development (SHARP.md): a program as exact as the network allows, short coordinates to read it and others to prove it.
 Usage: modal run research/INV-02/modal_exploratory.py --what sharp_look, then sharp_dev"""
 import json
+import re
 import time
 from math import comb
 from pathlib import Path
@@ -230,10 +231,27 @@ class Box:
         return out[:, :-1], float(out[:, -1].max())
 
 
-def certify(p, law, rng, degree=2, k=2, limit=V.LIMIT):
+def decide(p, law, cells, E, M, size, degree, k, limit):
+    """The verifier: the first steps from the start, and one round from every pair of the box."""
+    d, n, terms, regions, t0 = law.shape[1] - 1, len(p["u"]), U.monomials(law.shape[1] - 1, degree), 0, time.perf_counter()
+    begin = (p["u"] - U.table_of(np.zeros((1, d)), terms) @ E)[0] @ M / size
+    if abs(begin).max() > 1:
+        return dict(proved=False, why="the start is outside the box")
+    for t in range(1, k + 1):
+        low, high = np.concatenate([np.zeros(d), np.full(t, -1.), begin])[None], np.concatenate([np.zeros(d), np.full(t, 1.), begin])[None]
+        s = U.Question(p, law, terms, E, t, M, size).solve(low, high, 60)
+        regions += s["regions"]
+        if s["status"] != "certified":
+            return dict(proved=False, why=f"start, step {t}: {s['status']}", regions=regions)
+    wide = np.ones((len(cells[0]), k + n))
+    s = U.Question(p, law, terms, E, k, M, size).solve(np.hstack([cells[0], -wide]), np.hstack([cells[1], wide]), limit - (time.perf_counter() - t0))
+    return dict(proved=s["status"] == "certified", why="" if s["status"] == "certified" else "induction: " + s["status"], regions=regions + s["regions"], done=s.get("done"), at=s.get("at"))
+
+
+def certify(p, law, rng, degree=2, k=2, limit=None):
     """The proof of whole.py with another way of choosing the coordinates and the box. The bounds and the search that decide are the same."""
     from scipy.optimize import minimize
-    t0, d, n = time.perf_counter(), law.shape[1] - 1, len(p["u"])
+    t0, d, n, limit = time.perf_counter(), law.shape[1] - 1, len(p["u"]), limit or V.LIMIT
     law, cells = for_proof(law, rng)
     out = dict(law=law.tolist(), degree=degree, k=k, proved=False)
     if cells is None:
@@ -259,7 +277,7 @@ def certify(p, law, rng, degree=2, k=2, limit=V.LIMIT):
     def choose(options, tries):
         got = [minimize(box.worst, a, (v, side), method="Nelder-Mead", options=dict(maxiter=tries, xatol=1e-4, fatol=1e-4, initial_simplex=np.vstack([a, a + .25 * np.eye(4)]))) for a in options]
         return min(got, key=lambda r: r.fun).x
-    a, rounds, regions, best = choose(first, 150), 0, 0, (np.inf, None)
+    a, rounds, best = choose(first, 150), 0, (np.inf, None)
     while time.perf_counter() - t0 < limit - 5:
         found, top = box.attack(a, cells, rng)
         rounds += 1
@@ -275,18 +293,7 @@ def certify(p, law, rng, degree=2, k=2, limit=V.LIMIT):
         a = best[1]
         M, size = box.shape(a)
         out |= dict(M=M.tolist(), box=size.tolist(), at_points=best[0], rounds=rounds)
-        begin = (p["u"] - U.table_of(np.zeros((1, d)), terms) @ E)[0] @ M / size
-        if abs(begin).max() > 1:
-            return out | dict(why="the start is outside the box")
-        for t in range(1, k + 1):
-            low, high = np.concatenate([np.zeros(d), np.full(t, -1.), begin])[None], np.concatenate([np.zeros(d), np.full(t, 1.), begin])[None]
-            s = U.Question(p, law, terms, E, t, M, size).solve(low, high, 60)
-            regions += s["regions"]
-            if s["status"] != "certified":
-                return out | dict(why=f"start, step {t}: {s['status']}", regions=regions)
-        wide = np.ones((len(cells[0]), k + n))
-        s = U.Question(p, law, terms, E, k, M, size).solve(np.hstack([cells[0], -wide]), np.hstack([cells[1], wide]), limit - (time.perf_counter() - t0))
-        return out | dict(proved=s["status"] == "certified", why="" if s["status"] == "certified" else "induction: " + s["status"], regions=regions + s["regions"], done=s.get("done"), at=s.get("at"))
+        return out | decide(p, law, cells, E, M, size, degree, k, limit - (time.perf_counter() - t0))
     return out | dict(why="time over", at_points=best[0], rounds=rounds)
 
 
@@ -318,10 +325,57 @@ def audit(job):
     return V.audit(job)
 
 
-def summary(rows, audits):
+# ---- the runs on a machine of 8 cores (SHARP.md, section 8)
+
+WAYS = ("both", "wrong", "new proof", "new program")                  # what decides goes first
+LOG = re.compile(r"^(.+?)\s+(\d+) (both|new program|new proof|wrong)\s+proved ")
+
+
+def on_4_cores(job):
+    """The same work for each proof as with 16 cores and 360 seconds."""
+    V.CORES, V.LIMIT = 4, 1440.
+    return prove(job)
+
+
+def saved(what):
+    path = RESULTS / f"{what}.json"
+    return json.loads(path.read_text(encoding="utf8")) if path.exists() else []
+
+
+def jobs(what):
+    """What is left to do: nothing that is saved is done again, nor what the log of the first run of the development has."""
+    done = {(r["task"], r["seed"], r["way"]) for r in saved(what)}
+    if what == "sharp_dev":
+        lines = (RESULTS / "sharp_dev_log.txt").read_text(encoding="utf8").splitlines()
+        done |= {(m[1].strip(), int(m[2]), m[3]) for m in map(LOG.match, lines) if m}
+    return [(*s, w) for w in WAYS for s in starts(nets(what == "sharp_held")) if (s[0]["task"], s[0]["seed"], w) not in done]
+
+
+def finished(what):
+    """The networks proved with both parts new, to attack them."""
+    of = {(r["task"], r["seed"]): r for r in nets(what == "sharp_held")}
+    return [(of[r["task"], r["seed"]], r) for r in saved(what) if r["proved"] and r["way"] == "both"]
+
+
+def direct(job):
+    """A wrong program straight to the verifier, with the map and the box of the finished proof: no search can stop it before."""
+    V.CORES, (row, r) = 4, job
+    t0, p, rng = time.perf_counter(), V.net(row), V.key(row, 943)
+    law = V.changed(r["law"], "random coefficient", rng)
+    out = dict(task=row["task"], seed=row["seed"], law=law.tolist(), distance=V.distance(p, law, rng))
+    out["wrong"], cells = out["distance"] > U.EPS, region(law)
+    if not out["wrong"] or cells is None:
+        out |= dict(proved=False if out["wrong"] else None, why="the program is not known to stay in a region" if out["wrong"] else "it is still near the network")
+    else:
+        out |= decide(p, law, cells, *(np.array(r[a]) for a in ("E", "M", "box")), r["degree"], r["k"], 480.)
+    print(f"{row['task']:15s} {row['seed']} wrong, direct: proved {out['proved']} {time.perf_counter() - t0:.0f} s | {out['why']}", flush=True)
+    return out
+
+
+def summary(rows, audits, directs=(), expected=0):
     """Against the old chain, with its two attempts, on the same networks."""
     old = {(r["task"], r["seed"]) for r in json.loads((RESULTS / "extremes_proofs.json").read_text(encoding="utf8")) if r["proved"]}
-    names = {(r["task"], r["seed"]) for r in rows}
+    names = {(r["task"], r["seed"]) for r in rows if r["way"] == "both"}
     ways = {w: {(r["task"], r["seed"]) for r in rows if r["way"] == w and r["proved"]} for w in ("both", "new program", "new proof")}
     new, before = ways["both"], old & names
     won, lost = len(new - before), len(before - new)
@@ -330,6 +384,10 @@ def summary(rows, audits):
                wrong=sum(bool(r.get("wrong")) for r in rows), wrong_accepted=sum(bool(r.get("wrong") and r["proved"]) for r in rows),
                broken=sum(max(a["conditions"]) > 1 + 1e-6 or a["left_the_cells"] > 0 or a["runs_error"] > U.EPS for a in audits), audits=len(audits),
                by_law={t: [sum(k[0] == t for k in s) for s in (names, before, new)] for t in sorted({k[0] for k in names})})
+    reached = [r for r in directs if r["wrong"] and r["why"].startswith(("start, step", "induction")) or r["proved"]]
+    out |= dict(direct=sum(r["wrong"] for r in directs), direct_reached_the_verifier=len(reached), direct_accepted=sum(bool(r["proved"]) for r in directs), left=expected - len(rows))
+    false = out["wrong_accepted"] + out["broken"] + out["direct_accepted"]
+    out["verdict"] = ("it does not" if false else "not finished" if out["left"] or len(audits) < len(new) else "it works" if won - lost >= 9 and out["p"] < .05 else "it does not" if won - lost <= 3 else "not decided")
     print(out)
     return out
 
