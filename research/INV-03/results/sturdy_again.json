@@ -1,0 +1,35 @@
+[
+ {
+  "task": "sturdy memory 4",
+  "seed": 15,
+  "case": "right",
+  "config": {
+   "sizes": [
+    0.07,
+    0.03,
+    0.035
+   ],
+   "pieces": 0.035,
+   "loose": [
+    0.3,
+    0.002
+   ],
+   "deep": 8
+  },
+  "proved": true,
+  "bound": 0.10762222342913137,
+  "eta": 2e-12,
+  "closed": true,
+  "why": "",
+  "rounds": 27,
+  "regions": 47823793,
+  "cells": 66949,
+  "error": 0.10771526182851042,
+  "run_error": 1.124286350951445e-12,
+  "held": 1.0,
+  "seconds": 235.22124068099998,
+  "attack": 0.004040435173388202,
+  "runs": 0.0019286834182750123,
+  "contradiction": false
+ }
+]

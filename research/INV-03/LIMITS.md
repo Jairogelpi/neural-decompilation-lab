@@ -194,6 +194,8 @@ That the memory has 2 numbers and the law 2 variables does not prove that nothin
 
 ## 10. Product C: what the saved data already say
 
+**Answered on 2026-12-24** ([HYBRID.md](HYBRID.md), section 8): what seemed to stay fades slowly. It is 3 % of the memory after 50 steps and 0 after 200, in 1,000 sequences. So *Product C* is not a case of claim 17, and the text below is what we knew before.
+
 The review asks if what stays in the memory of *Product C* changes its later answers. It had been measured, in 4,000 sequences, throwing the memory away and starting again from the state of the program ([SHADOW.md](SHADOW.md), section 2; [numbers](results/shadow_look.json)):
 
 | Steps after the change | 0 | 1 | 4 | 8 | 16 |
@@ -277,7 +279,7 @@ What we deduce, for programs:
 
 - **What a network keeps robustly for every length is a choice among separate values. What takes any value has to fade.** So the natural form of a program that is right for every length is *a finite part, that says in which mode it is, and equations that fade inside each mode*. Our grammar has only the second part.
 - **It does not bring back the sentence that we withdrew** ("only laws that fade, or that keep separate values, can be decompiled"). An exact program of an exact sum is still right for every length by induction. What the theorem closes is the way with rounding, when the errors of the two runs are bounded apart. It is the problem of section 8, now with a theorem. It is about the worst error, and real rounding is not chosen by an enemy.
-- **It suggests where to look for a law that keeps something:** not a sum, but a law with modes (for example, one that changes what it does after a large input, and remembers it). The proof would be: the regions of the modes do not mix, and claim 13 or 19 inside each one.
+- **It suggests where to look for a law that keeps something:** not a sum, but a law with modes (for example, one that changes what it does after a large input, and remembers it). The proof would be claim 20 of [HYBRID.md](HYBRID.md), one box for each mode. (An earlier version asked that the regions of the modes do not mix. It is not needed.)
 - **For *Product C*** it only gives a question: is what stays one of several separate values, or something that fades very slowly? The theorem does not decide it, because it speaks of what the output needs, and here the output hardly uses it.
 
 **What exists about modes** (a third search the same day: seven questions in four indexes, the citations of six works, and the rest of the earlier lists, by titles):
@@ -286,7 +288,7 @@ What we deduce, for programs:
 |---|---|---|
 | [From redundancy to minimality](https://arxiv.org/abs/2610.01369) (2026) | **Reduces trained recurrent networks with ReLU to fewer pieces**, keeping the points that stay still. It includes networks that remember bits. The reduced network is trained again and tested, without a proof that it equals the first | P |
 | [Rethinking state tracking](https://arxiv.org/abs/2605.07755) (2026) | Affine recurrent networks that keep a state cannot correct the errors along it, and the length at which they fail can be predicted. **It is our claim 15, seen in training** | A |
-| [Perturbations at every length](https://arxiv.org/abs/2611.21952) (2026) | A bound for every length in Mamba cells, **without asking for a minimum speed of forgetting**: a change of the speed also changes what enters. It suggests that δ and λ should not be bounded apart, as claim 13 does | A |
+| [Perturbations at every length](https://arxiv.org/abs/2611.21952) (2026) | A bound for every length in Mamba cells, **without asking for a minimum speed of forgetting**: a change of the speed also changes what enters. It suggests that δ and λ should not be bounded apart, as claim 13 does. The verifier (claim 9) already looks at them together ([HYBRID.md](HYBRID.md), section 2) | A |
 | [Neural abstractions](https://arxiv.org/abs/2301.11683) (2023) | Reads a ReLU network without recurrence as a system with modes, proved near to known equations | Only what the search engine says |
 | [Dainarx](https://arxiv.org/abs/2507.16426) (2025), and [a sound method for linear equations](https://doi.org/10.1007/978-3-030-25540-4_16) (2019) | Find systems with modes **from data**, with guarantees about the data and not about a network | Only what the search engine says |
 

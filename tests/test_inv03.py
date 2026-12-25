@@ -534,3 +534,146 @@ def test_the_bars_of_the_checker_hold_the_values_in_fractions():
                         point = np.clip(low[i] + (high[i] - low[i]) * rng.random(q), low[i], high[i])
                         for value, c, r in zip(cert.exact(point, 2, start), f.c[i], bar[i]):
                             assert abs(value - Fraction(float(c))) <= Fraction(float(r))
+
+
+def test_the_network_with_two_modes_built_by_hand_is_its_law():
+    import hidden as H
+    import hybrid as Y
+    x = Y.inputs(500, 200, np.random.default_rng(81))
+    net = H.system(Y.by_hand())
+    assert abs(H.play(net, H.begin(net, 500), x)[1] - Y.truth(x)[1:].T).max() < 1e-9
+
+
+def test_modes_are_found_only_where_there_are_modes():
+    import hybrid as Y
+    for row in Y.controls():
+        out = Y.run(row)
+        assert out["modes"] == row["right"], out
+        if row["right"]:
+            assert out["far_1000"] <= .1 and out["variables"] == [1] * row["right"], out
+        if row["right"] == 2:
+            assert out["right_table"] and out["agree"] == 1, out
+
+
+def test_unused_memory_never_matters_and_used_memory_does():
+    import kept as Q
+    import trained as T
+    rng = np.random.default_rng(82)
+    p = T.start(4, 32, rng)
+    none = np.zeros(34, bool)
+    assert [Q.never_matters(q, none, none).shape[1] for _, q in Q.controls(p, rng)] == [1, 1, 1, 0]
+
+
+def test_a_network_that_loses_its_mode_is_told_from_one_that_keeps_it():
+    import hybrid as Y
+    import hybrid_why as Q
+    keeps, loses = Y.by_hand(), Y.by_hand()
+    loses["V"][:, 0] *= .45                                           # the mode comes back at 0.45, too small to survive an input near 0 or below
+    for p, lost in ((keeps, False), (loses, True)):
+        rows = Q.run(dict(task="by hand", seed=0, good=True, net=p))["rows"]
+        assert all((a["lost"][50] > .9) == lost and (a["lost"][1000] > 0) == lost for a in rows if a["mode"] == 1), rows
+        assert all(a["lost"][1000] == 0 for a in rows if a["mode"] == 0), rows
+
+
+def test_the_bounds_along_a_way_between_modes_hold_the_values():
+    import hybrid as Y
+    import modes as M
+    import trained as T
+    rng, program = np.random.default_rng(83), next(r["program"] for r in M.jobs() if r["case"] == "right" and r["task"].startswith("by hand"))
+    p = T.start(3, 16, rng)
+    maps = [(rng.normal(size=(3, 3)) * .3, np.eye(3) + .2 * rng.normal(size=(3, 3)), rng.uniform(.05, .5, 3)) for _ in range(2)]
+    for q in (0, 1):
+        for laws, end in M.paths(program, q, 2):
+            low, high = M.limits(np.array([[-1.5, 1.5]]), laws, 3)
+            low, high = np.repeat(low, 40, 0), np.repeat(high, 40, 0)
+            a, b = np.sort(rng.random((2, *low.shape)), 0)
+            low, high = low + (high - low) * a, low + (high - low) * b
+            bound = M.Way(p, laws, 2, maps[q], maps[end]).bound(low, high)[0]
+            for _ in range(50):
+                v = low + (high - low) * rng.integers(0, 2, low.shape) if rng.random() < .5 else low + (high - low) * rng.random(low.shape)
+                assert (abs(M.values(p, laws, 2, maps[q], maps[end], v)) <= bound + 1e-9).all()
+
+
+def test_the_verifier_with_modes_proves_the_right_program_and_no_wrong_one():
+    import modes as M
+    row = next(r for r in M.jobs() if r["task"].startswith("by hand"))
+    p = {a: np.array(b, float) for a, b in row["net"].items()}
+    got = M.certify(p, row["program"], 1, 1, np.random.default_rng(84), 120)
+    assert got["proved"], got
+    for case in M.WRONG:
+        got = M.certify(p, M.changed(row["program"], case), 1, 1, np.random.default_rng(84), 30, False)
+        assert not got["proved"] and "counterexample" in got["why"], (case, got)
+
+
+def test_the_attack_finds_more_than_chance_and_stays_in_the_allowed_inputs():
+    import hidden as H
+    import hybrid as Y
+    import modes_attack as A
+    import trained as T
+    x, e, first = A.evolve(H.system(T.start(2, 16, np.random.default_rng(89))), np.random.default_rng(90), 500, 15, 12)
+    assert x.shape == (500, 12) and e.max() > first
+    assert ((abs(x) <= .7) | ((abs(x) >= .9) & (abs(x) <= 1))).all()
+    assert A.evolve(H.system(Y.by_hand()), np.random.default_rng(91), 500, 5)[1].max() < 1e-9
+
+
+def test_the_attack_in_fractions_gives_the_same_error_and_only_allowed_inputs():
+    import hidden as H
+    import hybrid as Y
+    import modes_attack as A
+    import trained as T
+    rng = np.random.default_rng(85)
+    x = A.allowed(rng.uniform(-1.1, 1.1, (5, 12)))
+    assert ((abs(x) <= .7) | ((abs(x) >= .9) & (abs(x) <= 1))).all()
+    assert A.exact(Y.by_hand(), x[0]) < 1e-9
+    p = T.start(3, 16, rng)
+    assert abs(A.exact(p, x[1]) - A.errors(H.system(p), x[1:2]).max()) < 1e-9
+
+
+def a_region(name, config):
+    import cells as K
+    import modes as M
+    row = next(r for r in M.jobs() if r["task"].endswith(name) and r["seed"] in (0, 1) and r["case"] == "right")
+    p = {a: np.array(b, float) for a, b in row["net"].items()}
+    return K, p, row["program"], K.Region(p, row["program"], np.random.default_rng(86), **config)
+
+
+def test_the_two_bounds_of_one_step_hold_the_real_step():
+    import hidden as H
+    import cells
+    K, p, program, g = a_region("memory 4", cells.CONFIGS[0])
+    rng, net = np.random.default_rng(87), H.system(p)
+    for a in g.E:
+        for law in program["modes"][a]:
+            lo = np.column_stack([rng.uniform(-2, 2, 300), rng.uniform(-1, 1, 300), rng.uniform(-.3, .3, (300, 3)), rng.uniform(law["low"], law["high"], 300)])
+            hi = lo + rng.uniform(0, .2, lo.shape)
+            hi[:, -1] = np.minimum(hi[:, -1], law["high"])
+            x, y, gap = g.quick(a, lo, hi, law)[:3]
+            state, far = g.step(a, lo, hi, law)
+            (sx, sy), (fx, fy) = g.ends(state), g.ends(far)
+            for _ in range(30):
+                v = lo + (hi - lo) * (rng.integers(0, 2, lo.shape) if rng.random() < .5 else rng.random(lo.shape))
+                E = lambda b, s: K.U.table_of(s[:, :2], K.TERMS) @ g.E[b]
+                h = np.column_stack([v[:, 1], E(a, v) + v[:, 2:5]]) @ g.back
+                new = H.features(v[:, :1], (v[:, 5] - (law["low"] + law["high"]) / 2) / ((law["high"] - law["low"]) / 2)) @ np.array(law["law"])
+                h = net[1](h, v[:, 5])
+                c = np.column_stack([new[:, 0], h @ g.T])
+                c[:, 2:] -= E(law["to"], c)
+                out = net[2](h) - new[:, 1]
+                assert (x <= c + 1e-9).all() and (c <= y + 1e-9).all() and (abs(out) <= gap + 1e-9).all()
+                assert (sx <= c + 1e-9).all() and (c <= sy + 1e-9).all() and (fx[:, 0] <= out + 1e-9).all() and (out <= fy[:, 0] + 1e-9).all()
+
+
+def test_a_region_is_proved_only_if_it_is_whole():
+    import cells
+    K, p, program, g = a_region("two modes", cells.HAND)
+    assert g.close(60)["closed"]
+    assert g.verify() < .01 and g.run_error() < K.ETA
+    assert g.holds(*K.sequences(p, program, np.random.default_rng(88), 300)).all()
+    keys, low, high = g.keys, g.low, g.high
+    for i in (0, len(keys) // 2):                                     # without one cell, or with one a little narrower, it is not a proof
+        g.keys, g.low, g.high = np.delete(keys, i), np.delete(low, i, 0), np.delete(high, i, 0)
+        assert g.verify() is None
+    g.keys, g.low, g.high = keys, low, high.copy()
+    assert a_region("two modes", cells.HAND)[3].close(0)["why"] == "time over"
+    g.high[:, -1] -= .3 * (high - low)[:, -1]
+    assert g.verify() is None
