@@ -1121,3 +1121,11 @@ def test_a_small_program_is_proved_and_what_is_claimed_of_a_changed_one_is_true(
     assert said["sound"] and all(claimed > .15 for seen, claimed in said["changed"] if seen > .15)
     forever = (lambda h, x: h + .1 * E.curve("tanh", x)), np.zeros(1), np.ones(1), 0.      # it never forgets
     assert lens.extract(*forever, sizes=((1, 1),), forces=(1e-3,)) is None
+
+
+def test_what_has_to_be_remembered_does_not_depend_on_the_coordinates_or_on_useless_memory():
+    from past_future import hankel
+    law = lambda h, x: np.stack([.5 * h[0] + .4 * x[0], h[0] * x[0]])
+    curved = lambda h, x: np.vstack([np.arcsinh(law(np.stack([np.sinh(h[0]), h[1]]), x)[:1]), law(np.stack([np.sinh(h[0]), h[1]]), x)[1:], .9 * h[2:] + x])   # the same in a curved memory, with a number that nobody reads
+    a, b = hankel(law, np.zeros(2), np.array([0, 1.]), True), hankel(curved, np.zeros(3), np.array([0, 1., 0]), True)
+    assert np.allclose(a, b, atol=2e-5) and a[0] > .1 and a[1] < 1e-4

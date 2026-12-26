@@ -1,6 +1,6 @@
 # What do all neural networks have in common? (INV-03)
 
-Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development first, then one evaluation written before its networks exist. Branch `inv-03-wide-night`.
+Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, one evaluation of the certificate (**not passed**, section 7) and one of the measure (**passed**, section 9). Branch `inv-03-wide-night`.
 
 ## 1. The answer in one page
 
@@ -8,7 +8,7 @@ Asked by the owner on 2026-12-26: find what absolutely all kinds of network shar
 |---|---|---|
 | **How they are made** | Every network is code of three operations: weighted sums, products, and curves of one number (tanh, sigmoid, SiLU, and softmax with a division) | Fact, by looking at them. It says how to write *one* proof for all, and nothing about what the network learned |
 | **What they are** | Machines with a memory: (memory, input) → memory, and an answer. Attention over a window is one too: its memory is the window | Fact |
-| **What they have to remember** | The part of the past that changes later answers. Its size depends on the *task* and not on the network | Known theorem: two smooth machines with the same answers, both without superfluous memory, have the same number of variables and differ only by a change of coordinates (Sussmann 1977; Hermann and Krener 1977, Theorem 4.1 and section IV) |
+| **What they have to remember** | The part of the past that changes later answers. Measured in 27 of 27 networks of a test written before (section 9). Its size depends on the *task* and not on the network | Known theorem: two smooth machines with the same answers, both without superfluous memory, have the same number of variables and differ only by a change of coordinates (Sussmann 1977; Hermann and Krener 1977, Theorem 4.1 and section IV) |
 | **What is only theirs** | Weights, number of units, coordinates, and memory that never reaches an answer | This is what makes them look different, and what no method can recover from the answers |
 
 The physics of it: a system with many particles is described by few numbers, because all but a few directions are forgotten before anybody can see them. A network has many units, and here one or two directions of its memory matter.
@@ -142,6 +142,18 @@ Asked by the owner after section 6. Only the first is a wall.
 After the result, a measure that does not look at the memory at all was tried on the same 70 networks ([past_future.py](../research/INV-03/past_future.py)): how each of the last 8 inputs moves each of the next 8 answers; the singular values of that table, averaged over real sequences. It depends only on the answers, so two machines with the same answers give exactly the same. It is the Hankel map of system theory (Fliess; Gray and Scherpen 1998). With the same criterion as A it agrees in **53 of 55**, relu included. It was chosen after seeing those networks, so it proves nothing.
 
 **Test.** The 48 networks of `nest_eval` (12 other laws, four kinds), never looked at with it. Same criterion as A: error at most 0.05, no odd output, first value of the law at least 0.02; the first value within 15 %, the second within 10 % of the first. **Asked:** at least 85 %. **Prediction:** 95 %.
+
+### Result: passed
+
+Commit eb1860b. **27 of 27** networks agree (asked 85 %, predicted 95 %); 21 of the 48 do not count by the rule: 9 learned worse than 0.05, 4 have a law without memory that matters, and 8 an odd output. Values: `results/nest_eval_past_future.jsonl`. First two values, law first, then relu, tanh, GRU, LSTM:
+
+| Law | The law | relu | tanh | GRU | LSTM |
+|---|---|---|---|---|---|
+| 0 | .293 .162 | .310 .165 | .280 .153 | .284 .158 | .291 .156 |
+| 4 | .618 .000 | .617 .003 | .612 .003 | .614 .003 | .610 .003 |
+| 8 | .283 .032 | .283 .033 | .279 .034 | .278 .034 | .276 .034 |
+
+*What it is worth.* That equal answers give equal values is a deduction, true of any machine. What was measured is that networks with ordinary errors, up to 0.05, are already near enough for the number of variables to be read. It does not say how to extract them, and for networks whose law nobody knows it only tells how many numbers have to be remembered. The kinds of `kinds.py` are not in this test: for them there is only the exploratory 53 of 55.
 
 ## 10. Attention over all the past is a few averages. Exploratory
 
