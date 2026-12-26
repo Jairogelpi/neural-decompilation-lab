@@ -19,7 +19,7 @@ def halved():
     import reach as R
     Z, V = R.Z, R.V
     net={x[1]["seed"]:x for x in R.B.nets()}[int(sys.argv[1])]
-    case=Z.Case(V.net(net[1]),Z.program(net),V.key(net[1],977)); cells=R.B.region(case.law,1)
+    case=Z.Case(V.net(net[1]),Z.program(net),V.key(net[1],977)); cells=R.A.Carve(case,case.cells,64,1.)
     for parts,nr in ((1,64),(2,128)):
         c,o=R.reach(case,cells,parts,nr,seconds=420.)
         live=c.dead==0; per=live.reshape(c.nz,c.nz,-1).sum(2); on=c.on
@@ -50,7 +50,7 @@ def boxes():
     def boxed(place,seen,on,again,wrong,*how):
         n=orig(place,seen,on,again,wrong,*how); fill(np.argwhere(again),seen,again); return n
     R.expand=boxed
-    c,o=R.reach(case,R.B.region(case.law,1),int(sys.argv[3]),int(sys.argv[4]),seconds=1200.)
+    c,o=R.reach(case,R.A.Carve(case,case.cells,64,1.),int(sys.argv[3]),int(sys.argv[4]),seconds=1200.)
     o|=dict(seed=sys.argv[1],kind=sys.argv[2])
     if o["why"] is None:
         live=c.dead==0; o["real_in"]=float(c.has(case.z,case.h).mean()); o["left"],o["future"]=c.attack(rng); o["per_z"]=float(live.sum()/ (live.any((2,3))).sum())

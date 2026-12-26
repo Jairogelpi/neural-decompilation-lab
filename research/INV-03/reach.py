@@ -2,6 +2,7 @@
 
 Same states, axes and bounds as carve.py, from the other side: it begins at the real start and adds every cell where a step can go. If no more are added and no output can go out of the limit, the cells are a relation that is kept and has the start: the program is proved for every length.
 With the same cells and the same steps it proves the same as taking away. What changes is the price: a cell where the network cannot go costs nothing, so the cells can be much smaller."""
+import copy
 import json
 import time
 
@@ -107,9 +108,10 @@ def expand(place, seen, on, again, wrong, low, wide, half, step, deep, cap, W, b
     return done
 
 
-def reach(case, cells, parts, nr, seconds=np.inf, deep=14, cap=2 ** 15, say=False):
-    """The Carve object with the cells reached in place of those left, and what happened: why is None only if nothing more can be reached and nothing is bad."""
-    t0, c = time.perf_counter(), A.Carve(case, cells, 64, 1.)
+def reach(case, base, parts, nr, seconds=np.inf, deep=14, cap=2 ** 15, say=False, times=1.):
+    """A Carve object, as base, with the cells reached in place of those left, and what happened: why is None only if nothing more can be reached and nothing is bad."""
+    t0, c = time.perf_counter(), copy.copy(base)
+    c.half = base.half * times
     c.wide, c.nz, c.nr, c.on = c.wide / parts, c.nz * parts, nr, np.kron(c.on, np.ones((parts, parts), bool))
     step, grid = 2 * c.half / nr, (c.nz, c.nz, nr, nr)
     seen, again, order = np.zeros(grid, np.uint8), np.zeros(grid[:2], np.uint8), np.random.default_rng(0)
@@ -124,7 +126,7 @@ def reach(case, cells, parts, nr, seconds=np.inf, deep=14, cap=2 ** 15, say=Fals
         for i in range(0, len(place), 1024):                                  # by parts, to look at the clock
             wrong = np.zeros(len(place[i:i + 1024]), np.int64)
             done += expand(place[i:i + 1024], seen, c.on, again, wrong, *how)
-            bad = int(wrong.max())
+            bad = int(wrong[wrong > 0].min()) if wrong.any() else 0            # an output that goes out says more than a small grid
             if bad or time.perf_counter() - t0 > seconds:
                 bad = bad or 4
                 break
@@ -137,6 +139,24 @@ def reach(case, cells, parts, nr, seconds=np.inf, deep=14, cap=2 ** 15, say=Fals
     return c, dict(parts=parts, rest=nr, rounds=rounds, cells=done, part=done / int(c.on.sum()) / nr ** 2, why=why, seconds=time.perf_counter() - t0)
 
 
+def undecided():
+    """The networks neither proved nor refuted in section 12, without the 6 of section 17."""
+    left = {(r["held"], r["task"], r["seed"]) for r in json.loads((S.RESULTS / "refute.json").read_text(encoding="utf8")) if not r["proved"] and not r["refuted"]}
+    left -= {(False, "variance 0.6", n[1]["seed"]) for n in B.nets()}
+    return [n for n in B.X.all_jobs() if (n[0], n[1]["task"], n[1]["seed"]) in left]
+
+
+def aims(c, case, law, task):
+    """What the question of the project asks of a proved program, beside the proof: is it the rule of the task, how short, and does it say what the memory holds?"""
+    live, x, true = np.argwhere(c.dead == 0), B.X.starts(4000, 60, np.random.default_rng(8)), V.true_law(task)
+    z = np.unique(live[:, 0] * c.nz + live[:, 1])
+    m = c.nr // 2                                                             # a rest of zero is the corner of four cells
+    zero = (c.dead[:, :, m - 1:m + 1, m - 1:m + 1] == 0).any((2, 3)).ravel()[z]
+    rest = (abs(-c.half + (live[:, 2:] + .5) * 2 * c.half / c.nr) + c.half / c.nr) @ abs(np.linalg.inv(c.Q))
+    return dict(program=A.C.S.H.words(law), terms=int((law != 0).sum()), true_terms=int((true != 0).sum()), from_true_rule=float(abs(S.H.run_alone(law, x)[1] - S.H.run_alone(true, x)[1]).max()) / U.EPS,
+                states=len(z), memory_can_be_replaced=float(zero.mean()), rest_of_memory=float((rest.max(0) / np.ptp(case.h, 0)).max()))
+
+
 def job(net, level, wrong=False, seconds=np.inf, say=False):
     """As `carve.job`, with the same wrong programs."""
     (held, row, start, r), p, rng, law = net, V.net(net[1]), V.key(net[1], 977), Z.program(net)
@@ -146,23 +166,35 @@ def job(net, level, wrong=False, seconds=np.inf, say=False):
         if law is None:
             return out | dict(proved=False, why="no wrong program with a region")
     case = Z.Case(p, law, rng)
-    c, new = reach(case, B.region(case.law, 1), *LEVELS[level], seconds, say=say)
+    parts, nr = LEVELS[level]
+    if ((int(case.place.max()) + 1) * parts * nr) ** 2 > 14e9:                # bytes, and it needs them twice
+        return out | dict(proved=False, why="too many cells")
+    base = A.Carve(case, case.cells, 64, 1.)
+    edge = (abs(np.linalg.inv(base.Q) @ np.ravel(p["r"])) * base.half).max() / U.EPS
+    for times in max(1., 1 / edge) * 2. ** np.arange(6):                      # the grid goes at least until the output is at the limit; if a rest goes out of it, a larger one
+        c, new = reach(case, base, parts, nr, seconds, say=say, times=times)
+        if say:
+            print(f"   grid x{times:g}: {new['why']}, {new['cells']} cells, {new['seconds']:.0f} s", flush=True)
+        if new["why"] != "a rest can go out of the grid":
+            break
+    out["grid"] = float(times)
     out |= new | dict(proved=new["why"] is None)
     if out["proved"]:                                                         # every real state has to be in it, and no point may leave it
         out["real_states_in"] = float(c.has(case.z, case.h).mean())
         out["left_in_a_step"], out["future"] = c.attack(rng)
-    print(f"{out['seed']:5d} level {level} {'wrong, distance %.1f' % out['distance'] if wrong else 'right'} | proved {out['proved']} ({out['why']}) | {out['cells']} cells, {out['part']:.4f} of all, {out['rounds']} rounds | "
+        out |= {} if wrong else aims(c, case, law, row["task"])
+    print(f"{out['task'][:8]} {out['seed']:5d} level {level} {'wrong, distance %.1f' % out['distance'] if wrong else 'right'} | proved {out['proved']} ({out['why']}) | {out['cells']} cells, {out['part']:.4f} of all, {out['rounds']} rounds | "
           f"real states in it {out.get('real_states_in', 0):.4f}, {out.get('left_in_a_step')} leave, future {out.get('future', 0):.4f} | {out['seconds']:.0f} s", flush=True)
     return out
 
 
-def main(seconds=2400., each=600.):
+def main(name="reach", nets=B.nets, seconds=2400., each=600.):
     """Each network from the coarse cells to the fine ones until it is proved, and its wrong program with the cells of the proof, or the finest tried."""
-    t0, out, path = time.perf_counter(), [], S.RESULTS / "reach.json"
-    nets = {n[1]["seed"]: n for n in B.nets()}
+    t0, out, path = time.perf_counter(), [], S.RESULTS / f"{name}.json"
+    nets = {(n[0], n[1]["task"], n[1]["seed"]): n for n in nets()}
     tried = {}
     for level in range(len(LEVELS)):
-        for seed, net in nets.items():
+        for seed, net in nets.items():                                        # seed: held, task and number
             if tried.get(seed, (0, False))[1] or time.perf_counter() - t0 > seconds:
                 continue
             out.append(job(net, level, seconds=min(each, seconds - time.perf_counter() + t0), say=True))

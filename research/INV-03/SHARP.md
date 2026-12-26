@@ -729,3 +729,27 @@ Data: [reach.json](results/reach.json). About 6 minutes of calculation in a mach
 | **4** | New networks, method frozen, wrong programs near the limit. Three answers: proved, refuted, not decided | How often it works. The only part that can be called an evaluation | To be designed after 1 and 2 |
 
 **What we would stop:** looking for operations inside one calculation (INV-01.07 shows that they have no single answer), other shapes of the rest, a function V(h, z), and finer grids everywhere.
+
+## 19. The 20 networks still not decided (step 1 of the plan)
+
+**Design, written on 2026-12-26 before the run.** All are networks already used, 16 of them held, so this is **exploratory**: it says if the method serves for other laws, not how often it works.
+
+**The question of the project** is if what a network has learned can be extracted automatically and turned into a program that is independent, readable and verified. So each network is measured by the four aims, and not only by its proof:
+
+| Aim | What is reported |
+|---|---|
+| **Extracted automatically** | The program was read from the network without knowing the law. How far it is from the true rule, both alone, as a part of the limit |
+| **Readable** | The program in words and its number of terms, beside those of the true rule |
+| **Independent** | The program runs without the network: both distances are measured so |
+| **Causal** | In which part of the states the memory of the network can be **replaced** by the one that the program predicts, E(z), with a proof that the output stays within ε for ever. And how large the rest can be, as a part of the memory. This is about the state between steps, and not about what happens inside a step |
+| **Verified** | Proved for every length, refuted, or not decided |
+
+**One change in the method, made after trying three of them on the laptop.** In the most exact networks our grid of rests was tiny, up to 70 times too small, because it was made from their error. A single cell of the program already went out of it. Section 16 said that the grid goes until the output is at the limit, and there it did not. Now it does, and if a rest goes out of it and no output does, it is made twice as large. In the 6 of section 17 nothing changes.
+
+**Seen before writing this,** with the coarse cells: *running product* 1213 and *twice smoothed* 1209 are proved. *Damped swing* 201 did not end in the time of the laptop.
+
+**Run:** as section 17: from coarse to fine, 600 seconds at most for each try, one hour of the machine, and a wrong program for each.
+
+**Criteria.** *It serves for other laws:* at least 6 of the 11 that are not *variance*. *It works in the whole:* at least 14 of the 20. Thrown away with one wrong program accepted, one point that leaves or one real state outside.
+
+**Prediction:** 16 of 20: 8 of 9 of *variance*, the 6 of *twice smoothed*, *running product* and one of *damped swing*. The other three of *damped swing* reach 0.88 to 1.00 of the limit with real sequences, so they have almost no room, and theory says that such a case may stay without an answer.

@@ -909,7 +909,7 @@ def test_no_real_step_goes_to_a_cell_without_mark():
     import reach as C
     net = next(n for n in C.B.nets() if n[1]["seed"] == 202)
     case, rng = C.Z.Case(C.V.net(net[1]), C.Z.program(net), np.random.default_rng(3)), np.random.default_rng(4)
-    c, _ = C.reach(case, C.B.region(case.law, 1), 1, 64, seconds=0.)
+    c, _ = C.reach(case, C.A.Carve(case, case.cells, 64, 1.), 1, 64, seconds=0.)
     step, checked = 2 * c.half / 64, 0
     for p, q in c.place[rng.integers(len(c.place), size=12)]:
         i, seen, again = rng.integers(26, 38, 2), np.zeros((c.nz, c.nz, 64, 64), np.uint8), np.zeros((c.nz, c.nz), np.uint8)
