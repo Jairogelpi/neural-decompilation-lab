@@ -76,7 +76,7 @@ There is nothing in the certificate about any kind of network: it receives the s
 - **Not every network.** No method can decide every pair (UNIVERSAL.md, section 1). Here "not known" is an answer.
 - **relu is not analytic**: this proof does not cover it. The measure of section 2 does. For relu the nests of UNIVERSAL.md remain.
 - The network has to forget what is not in z. If it does not, nothing closes.
-- The cost grows exponentially with the number of variables of the *program* plus the inputs in the lens, not with the size of the network. Many variables that matter at once are out of reach.
+- The cost grows exponentially with the number of variables of the *program* plus the inputs in the lens, and with the cube of the memory of the network. Many variables that matter at once are out of reach.
 - These networks are small (memory of 4 to 6, one number as input) and the laws are ours. **Nothing here says that a language model can be written as a program of two variables.** If many directions matter, the measure will say so, and the method will not help.
 - Real attention over a window forgets after the window. Attention over all the past is not of a fixed memory and was not tried.
 - Numbers of 64 bits with a small margin, not exact arithmetic, and the certificate is not itself checked in Lean.
@@ -101,3 +101,52 @@ B. "Verified program": the certificate closes at 0.15 at most, for all inputs in
 | B, verified programs | at least 12 of 60, and at least 1 in each of the six kinds | 18 (attention 4, tanh 3, state space 3, differential equation 3, LSTM 3, GRU 2) |
 
 Said now: in development the certificate closes about one network of four in tanh, GRU and LSTM, less than the nests with their tables do in the same networks. What this asks is if **one** certificate works in kinds it was not made for, and gives short programs.
+
+### Result: not passed
+
+Seed 1585834711, commit 5e85ead. The method was not touched. Networks: `results/common_eval.json`, `results/common_eval_kinds.json`; what was found: `results/common_eval_proofs.jsonl`.
+
+| | Asked | Predicted | Found |
+|---|---|---|---|
+| Sound | no failure | none | **None.** 18 proofs: no real sequence out of the proved distance, and everything claimed about the 54 changed programs is true |
+| A, agreement | 80 % | 93 % | **Failed by little:** 43 of 55, 78 % |
+| B, verified programs | 12 of 60 | 18 | **18** (tanh 5, LSTM 4, attention 4, state space 3, GRU 2) |
+| B, one in each kind | 6 of 6 | yes | **Failed:** 0 of 10 differential equations |
+
+All the 18 use one number of memory. Distances from .0105 to .147; from 3,543 to 1,425,170 runs; from 21 to 177 seconds in one thread. The shortest is attention on law 6 (a next = 0.14 a + 0.86 x; output = -0.39 a² + 0.61 a):
+
+`start a = -0.02; answer = -0.0002249 + 0.5242*x - 0.08595*a - 0.288*x^2 + 0.09516*a*x - 0.008045*a^2; next a = -0.8524*x + 0.1349*a`, at 0.0105 of the network for every input and every length. It is the law, with another sign and size of a.
+
+But most are not so short: 13 of the 18 have more than 30 terms.
+
+11 of the 60 stopped without a result (memory of the computer, or time) and count as not proved. As their measure is printed at the end, it was calculated afterwards with the same frozen function; without them A is 38 of 49, also 78 %.
+
+*Why the differential equations fail.* The samples promise distances of .02 to .07, but the bound of the first step needs more nodes than fit in the computer: each input goes through four nested curves. In development 2 of 5 closed. The prediction of 3 was wrong.
+
+*Why A fails.* Almost all the disagreements are in laws with squares. There the networks keep x and x² in a curved memory, and the measure of section 2 only stands straight changes of coordinates. Section 2 said "up to the curvature", and the curvature matters.
+
+## 8. Which of the limits are walls
+
+Asked by the owner after section 6. Only the first is a wall.
+
+| Limit | State | Who has moved it |
+|---|---|---|
+| To decide every network | Theorem. Three answers, or networks trained so that a proof exists | |
+| Many variables at once | Open here. In control, big systems are proved in pieces and the pieces are joined | [1507.05014](https://arxiv.org/abs/1507.05014), [1608.01590](https://arxiv.org/abs/1608.01590) (abstracts) |
+| Attention over all the past; networks that do not forget | Section 10 | [2009.14794](https://arxiv.org/abs/2009.14794), [2006.16236](https://arxiv.org/abs/2006.16236), [2302.13214](https://arxiv.org/abs/2302.13214) (abstracts) |
+| relu | Not tried: a smooth curve near it, and the difference added to the miss | |
+| Whole language models | Nobody. Small transformers have been turned into programs without a proved distance, and proofs of accuracy exist for one-layer models | [RASP](https://proceedings.mlr.press/v306/huang26b.html), [compact proofs](https://proceedings.neurips.cc/paper_files/paper/2024/hash/90e73f3cf1a6c84c723a2e8b7fb2b2c1-Abstract-Conference.html), [sparse circuits](https://proceedings.mlr.press/v306/gao26w.html) (abstracts and parts) |
+
+## 9. The measure without the memory. Design, written before measuring
+
+After the result, a measure that does not look at the memory at all was tried on the same 70 networks ([past_future.py](../research/INV-03/past_future.py)): how each of the last 8 inputs moves each of the next 8 answers; the singular values of that table, averaged over real sequences. It depends only on the answers, so two machines with the same answers give exactly the same. It is the Hankel map of system theory (Fliess; Gray and Scherpen 1998). With the same criterion as A it agrees in **53 of 55**, relu included. It was chosen after seeing those networks, so it proves nothing.
+
+**Test.** The 48 networks of `nest_eval` (12 other laws, four kinds), never looked at with it. Same criterion as A: error at most 0.05, no odd output, first value of the law at least 0.02; the first value within 15 %, the second within 10 % of the first. **Asked:** at least 85 %. **Prediction:** 95 %.
+
+## 10. Attention over all the past is a few averages. Exploratory
+
+Softmax attention sees the past only through averages of e^(key · query). If keys and queries are bounded, that is nearly a polynomial of the key, so the whole past, of any length, comes to the answer through a few averages of powers of the key, with and without the value. The program keeps those averages and the number of inputs. An average of small errors is small, so here nothing has to be forgotten. With |value| ≤ 1, if d bounds the distance of the polynomial and m is the smallest weight, the distance of the answer is at most 2d / (m - d), **for every length**.
+
+One head, key and query of one number, random and not trained, 4,000 inputs ([moments.py](../research/INV-03/moments.py)): query up to 1, 6 averages: seen 1e-6, proved 3e-4. Up to 3, 9 averages: seen 2e-6, proved .013. Up to 8, 14 averages: seen 1e-5, **no bound**.
+
+The approximation is known (Performers; Alman and Song, who also show that with large entries it cannot be fast, under a usual hypothesis). To use it as a proof of an extracted program was not found, after one search. What would refute its use: that trained networks have queries too large, or keys of many numbers, because the averages needed grow with both.
