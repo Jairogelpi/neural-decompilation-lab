@@ -13,7 +13,7 @@ import numpy as np
 
 import hidden as Hd
 
-EPS, ROUND = .15, 1e-12
+EPS, ROUND, SHORT = .15, 1e-12, 2. ** 30
 BACK = {"lag": 1, "two back": 2}                                       # y = q x(t) x(t - back)
 RESULTS = Path(__file__).parent / "results"
 
@@ -103,6 +103,15 @@ def rest(h, G, rho, used, T, j, a, A, C, bad):
     return out * (1 + ROUND) + bad * size.max()
 
 
+@nb.njit(cache=True)
+def digits(number, n, T):
+    out = np.zeros(T, nb.int64)
+    for t in range(T - 1, -1, -1):
+        out[t] = number % n
+        number //= n
+    return out
+
+
 @nb.njit(cache=True, parallel=True)
 def images(net, grid, a, A, B, C, bad, r, j, k, n, back, q, apart):
     """For each combination of cells of the j + k inputs: the rest at the end and the bound of each output."""
@@ -110,10 +119,7 @@ def images(net, grid, a, A, B, C, bad, r, j, k, n, back, q, apart):
     N, T, m = n ** (j + k), j + k, W.shape[1]
     far, most = np.zeros((N, m)), np.zeros((N, T))
     for job in nb.prange(N):
-        cell, left = np.zeros(T, nb.int64), job
-        for t in range(T - 1, -1, -1):
-            cell[t] = left % n
-            left //= n
+        cell = digits(job, n, T)
         old, new = 0, 0
         for t in range(j):
             old, new = old * n + cell[t], new * n + cell[k + t]
@@ -132,10 +138,7 @@ def begin(net, grid, a, A, C, bad, j, n, back, q, apart):
     N, m = n ** j, W.shape[1]
     far, most = np.zeros((N, m)), np.zeros((N, j))
     for job in nb.prange(N):
-        cell, left = np.zeros(j, nb.int64), job
-        for t in range(j - 1, -1, -1):
-            cell[t] = left % n
-            left //= n
+        cell = digits(job, n, j)
         h, G, rho, used = block(W, X, b, V, c0, r0, d0, u.copy(), np.zeros((m, j)), np.zeros(m), j, grid[cell], np.full(j, 1. / n), 0, back, q, apart, most[job])
         far[job] = rest(h, G, rho, used, j, j, a[job], A[job], C, bad)
     return far, most
@@ -164,9 +167,10 @@ def propose(net, grid, j, n, straight, rng, runs=300, axes="pca"):
     a, A = S[:, 0], S[:, 1:].transpose(0, 2, 1).copy() * straight
     d = h - a[:, None] - np.einsum("cia,cra->cri", A, F[:, :, 1:])
     middle = (d.max(1) + d.min(1)) / 2
-    a, d = a + middle, d - middle[:, None]
+    d = d - middle[:, None]
     B = np.eye(len(u)) if axes == "eye" else np.linalg.eigh(np.einsum("cri,crk->ik", d, d))[1].copy()
-    C = np.linalg.inv(B)
+    a, A, B = (np.round(v * SHORT) / SHORT for v in (a + middle, A, B))  # short numbers: other code reads the same certificate
+    C = np.round(np.linalg.inv(B) * SHORT) / SHORT
     return a, A, B, C, np.abs(d @ C.T).max(1)
 
 
@@ -178,7 +182,8 @@ def prove(net, j, k, n, back, q=1., straight=True, apart=False, axes="pca", roun
     bad = abs(C).sum(1).max() * gap / (1 - gap)
     arrive = np.arange(n ** (j + k)) % n ** j
     f0, m0 = begin(net, grid, a, A, C, bad, j, n, back, q, apart)
-    r = np.maximum(np.maximum(r, f0) * 1.05, 1e-6)
+    up = lambda r: np.ceil(r * SHORT) / SHORT
+    r = up(np.maximum(np.maximum(r, f0) * 1.05, 1e-6))
     for turn in range(rounds):
         far, most = images(net, grid, a, A, B, C, bad, r, j, k, n, back, q, apart)
         new = np.zeros_like(r)
@@ -186,9 +191,9 @@ def prove(net, j, k, n, back, q=1., straight=True, apart=False, axes="pca", roun
         grows, out = float((new / r).max()), float(max(most[:, j:].max(), m0.max())) / EPS
         say(f"  turn {turn}: new rest over rest {grows:.4f}, output {out:.3f} of the limit, largest rest {r.max():.4f}")
         closed = bool((new <= r).all() and (f0 <= r).all())
-        if closed or not grows < 1e3:
+        if closed or not grows < 1e3 or out > 100:
             break
-        r = np.where(new > r, new * 1.03, r)
+        r = up(np.where(new > r, new * 1.03, r))
     return dict(j=j, k=k, n=n, q=q, straight=straight, apart=apart, axes=axes, closed=closed, turns=turn + 1, output=out, proved=closed and out <= 1, rest=float(r.max()), grows=grows, combinations=len(far)), (grid, a, A, B, r, most, m0)
 
 
@@ -252,21 +257,28 @@ def lipschitz(net, rng, longest=8, tries=4000):
     return dict(one_step_above=above, real_worst=real)
 
 
-def run(task="lag", seed=0, j=2, k=2, n=16, **more):
-    t0, net, back = time.perf_counter(), network(task, seed), BACK[task]
+def run(task="lag", seed=0, j=2, k=2, n=16, back=None, **more):
+    t0, net, back = time.perf_counter(), network(task, seed), back or BACK[task]
     out, found = prove(net, j, k, n, back, **more)
     if out["closed"]:
         out["inside"] = inside(net, found, j, k, n, np.random.default_rng(7))
+    out["answer"] = "proved" if out["proved"] else "not known"
     if out["output"] > 1:
-        out["refuted"] = refute(net, found, j, k, n, back, out["q"])
-    return dict(task=task, seed=seed) | out | dict(seconds=round(time.perf_counter() - t0, 1)), found
+        found_out = refute(net, found, j, k, n, back, out["q"])
+        out["answer"] = "refuted" if found_out and found_out["broken"] else "not known"
+        out["largest_error_found"] = found_out
+    return dict(task=task, seed=seed, back=back) | out | dict(seconds=round(time.perf_counter() - t0, 1)), found
 
 
 if __name__ == "__main__":
     for arg in sys.argv[1:]:
         job = json.loads(arg)
+        keep = job.pop("keep", None)
         if job.pop("lipschitz", False):
             print(json.dumps(lipschitz(network(job["task"], job["seed"]), np.random.default_rng(0))), flush=True)
             continue
-        out, _ = run(**job)
+        out, (_, a, A, B, r, *_) = run(**job)
         print(json.dumps(out), flush=True)
+        if keep and out["proved"]:                                     # whole numbers, in units of 2^-30
+            whole = lambda v: np.round(v * SHORT).astype(np.int64).tolist()
+            (RESULTS / keep).write_text(json.dumps(dict(result=out, unit="2^-30", a=whole(a), A=whole(A), B=whole(B), r=whole(r))), encoding="utf8")

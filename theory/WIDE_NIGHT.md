@@ -67,3 +67,42 @@ It is a loose bound, and not an impossibility: nothing found says that these net
 | Controls, same verifier | y = -x(t)·x(t-1); y = 1.2·x(t)·x(t-1), near the limit. To be rejected it needs a sequence from the real start with an error above 0.15, calculated again with exact fractions. Not closing is "unknown" and not a rejection |
 | Limit | 30 minutes of the machine for each choice of k; one machine of 16 cores that deletes itself |
 | Seeds | 0 for the samples that choose the straight functions and the axes. They only propose; the verifier checks |
+
+### Result of test 1 (2026-12-26): it closes with k = 2
+
+16 cells for each input, 65,536 combinations, 6 seconds of a machine of 16 cores.
+
+| | Rests come back | Bound of the output, as a part of the limit | Answer |
+|---|---|---|---|
+| **y = x(t)·x(t-1), the program** | Yes, in turn 9 | **0.46** | **Proved**, provisional: 64-bit arithmetic with a margin |
+| The same with 32 cells | Yes | 0.25 | Proved |
+| Baseline (i), without the straight function, 16 cells | **No** | | Not known. With 32 cells it closes, at 0.98 |
+| Baseline (ii), network and program bounded apart | Yes | 1.87 | Not known |
+| Axes of the network and not of the data | No | | Not known |
+| Only the last input as coordinate (j = 1) | No | | Not known |
+| 4 or 8 cells for each input | No | | Not known |
+
+| Wrong program | Answer | Sequence from the real start | Error (limit 0.15) |
+|---|---|---|---|
+| -x(t)·x(t-1) | Refuted | 0.5, 1, -1, -0.625 | 1.998 |
+| 1.2·x(t)·x(t-1) | Refuted | 0.125, -1, 1, 1 | 0.213 |
+| 1.15·x(t)·x(t-1) | Refuted | 0.125, -1, 1, 1 | 0.163 |
+| 0.8·x(t)·x(t-1) | Refuted | 0.5, 1, -1, -0.375 | 0.198 |
+| x(t)·x(t-2) | Refuted | -1, 1, -1, -1 | 1.994 |
+
+The errors are calculated with exact fractions. 1.1·x(t)·x(t-1) gives "not known" (largest error found 0.113): it is in fact near enough, so that is the right answer for 16 cells.
+
+200,000 real sequences stay in their sets, the nearest at 0.89 of a side. **Prediction:** right in the three (closes with k = 2 and 16 cells, under 0.6, and the baselines).
+
+**Idea D** (one number for all states): the product of norms of one step is 13.7, so its bound grows with k and proves nothing. At real states a change is 0.65 of what it was after 3 steps, so D is refuted only in this form. **Idea B** was not run apart; j = 1 and 4 cells are the nearest cases, and they fail.
+
+## Test 2. Other code, without rounding
+
+Test 1 rests on one program with 64-bit numbers. Before calling it a proof, the certificate (a, A, B and r, in whole multiples of 2⁻³⁰) is read by other code, [window_check.py](../research/INV-03/window_check.py). It shares no code with the first one and uses **only whole numbers**: every weight of the network is a whole number times a power of 2, and so is every number of the proof. So there is no rounding to argue about.
+
+| | Written before the run |
+|---|---|
+| Prediction | It accepts, with an output bound within 0.01 of that of test 1 |
+| It passes | All the combinations and the start accepted, **and** the three checks of the checker are rejected: the program 1.2·x(t)·x(t-1), a certificate with one rest made 1 % of its size, and a network with one weight changed by 0.5 |
+| It fails | Any combination not accepted. Then test 1 is thrown away until the cause is known |
+| Limit | One hour of the machine |
