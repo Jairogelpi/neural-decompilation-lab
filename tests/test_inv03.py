@@ -1080,3 +1080,44 @@ def test_a_network_that_is_a_formula_gives_the_formula():
     got = nest.prove((W, X, np.zeros(4), V, np.zeros(2), out, 0., np.zeros(2), 0), seconds=20)
     assert got["proved"] and got["pieces"] == 1 and got["seen"] <= .15
     assert "+0.6 x0" in got["formula"] and "-0.3 x1" in got["formula"]
+
+
+def test_every_operation_of_enough_is_never_farther_than_it_says():
+    """The three kinds of network of kinds.py with random weights: values, slopes and second slopes at random points."""
+    import enough as E
+    import kinds as K
+    rng, M, m0 = np.random.default_rng(0), [12, 12, 12], {"state space": 5, "attention": 4, "ode": 4}
+    for kind in K.NAMES:
+        p = {q: rng.normal(size=s) * (s[1] + 1) ** -.5 for q, s in K.SHAPES[kind].items()}
+        m, step = m0[kind], K.step_of(kind, p)
+        C, B, u = .1 * rng.normal(size=(m, 4, 3)), rng.normal(size=(m, m)) * .5, rng.uniform(-1, 1, (3, 200))
+        v = [E.Near.variable(M, j) for j in range(3)]
+        still = E.Jet(E.Near.constant(np.zeros((m, m, m)), M))
+        F = step(E.Jet(E.poly(C, v[:2]), E.Jet(E.Near.constant(B, M), still)), E.Jet(v[2]))
+        H = np.einsum("rab,ap,bp->rp", C, E.cheb(u[0], 4), E.cheb(u[1], 3))
+        say = lambda N: np.einsum("rabc,ap,bp,cp->rp", E.table(N.V.reshape([-1] + M)), *[E.cheb(u[j], M[j]) for j in range(3)])
+        slope = lambda H: np.stack([step(H + 1e-30j * B[:, i:i + 1], u[2:]).imag / 1e-30 for i in range(m)], 1)
+        second = np.stack([(slope(H + 1e-4 * B[:, i:i + 1]) - slope(H - 1e-4 * B[:, i:i + 1])) / 2e-4 for i in range(m)], 2)
+        for real, N in ((step(H, u[2:]), F.f), (slope(H), F.d.f), (second, F.d.d.f)):
+            assert (abs(real.reshape(-1, 200) - say(N)).max(1) <= N.e.sum(-1).ravel() + 1e-6).all(), kind
+        # with a rest: what is left after the slopes
+        r, y = np.array([.02, .2]), rng.normal(size=(m, 200))
+        y /= np.linalg.norm(y, axis=0)
+        T = step(E.Tube(E.Jet(E.poly(C, v[:2]), E.Jet(E.Near.constant(B, M), still)), np.zeros((m, 2)), r), E.Tube(E.Jet(v[2]), np.zeros((1, 2)), r))
+        for k in range(2):
+            d = r[k] * y
+            told = step(H, u[2:]) + np.einsum("rip,ip->rp", slope(H), d) + np.einsum("rijp,ip,jp->rp", second, d, d) / 2
+            assert (abs(step(H + B @ d, u[2:]) - told).max(1) <= T.left[:, k] + 1e-6).all(), kind
+
+
+def test_a_small_program_is_proved_and_what_is_claimed_of_a_changed_one_is_true():
+    import enough as E
+    import lens
+    W, X = np.array([[.3, .1, 0], [.1, -.2, .1], [0, .1, .1]]), np.array([[.8], [.3], [-.4]])
+    net = (lambda h, x: E.curve("tanh", W @ h + X @ x + np.array([[.1], [0], [-.1]]))), np.zeros(3), np.array([1., .5, .2]), .1
+    p = lens.extract(*net, sizes=((1, 1), (1, 2)), forces=(1e-3,))
+    assert p is not None and p["proof"] <= .15
+    said = lens.attacked(*net, p)
+    assert said["sound"] and all(claimed > .15 for seen, claimed in said["changed"] if seen > .15)
+    forever = (lambda h, x: h + .1 * E.curve("tanh", x)), np.zeros(1), np.ones(1), 0.      # it never forgets
+    assert lens.extract(*forever, sizes=((1, 1),), forces=(1e-3,)) is None

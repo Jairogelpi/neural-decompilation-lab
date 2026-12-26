@@ -51,6 +51,8 @@ For any kind of network ([UNIVERSAL.md](UNIVERSAL.md)):
 | `nest_holds` | [Nest](Theory/Nest.lean) | If n inputs take a set into itself, and the network is in it in its first n moments, it is in it for ever |
 | `ladder` | [Nest](Theory/Nest.lean) | What n inputs do from a proved nest is true of the network at every later moment: a smaller nest, or an output near the table |
 
+What all kinds of network have in common, and one certificate for all the smooth ones: [COMMON.md](COMMON.md).
+
 ## Refuted
 
 | Conjecture | How |
