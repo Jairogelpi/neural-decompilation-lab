@@ -57,6 +57,32 @@ end Table
 
 section Search
 
+/-- The tube, as `tube.py` uses it: `T` says which memories go with which past. It is entered after `j`, …, `j + k - 1` inputs, and kept every `k`. Then every past of `j` inputs or more is in it. -/
+theorem tube_holds {S X : Type*} {step : S → X → S} {s₀ : S} {T : List X → Set S} {j k : ℕ} (hk : 0 < k)
+    (enter : ∀ xs : List X, j ≤ xs.length → xs.length < j + k → run step s₀ xs ∈ T xs)
+    (kept : ∀ xs : List X, ∀ s ∈ T xs, ∀ v : List X, v.length = k → run step s v ∈ T (xs ++ v)) :
+    ∀ xs : List X, j ≤ xs.length → run step s₀ xs ∈ T xs := by
+  suffices h : ∀ n, ∀ xs : List X, xs.length = n → j ≤ n → run step s₀ xs ∈ T xs from fun xs hx => h _ xs rfl hx
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro xs hx hj
+    by_cases h : n < j + k
+    · exact enter xs (by omega) (by omega)
+    · have before := ih (n - k) (by omega) (xs.take (n - k)) (by rw [List.length_take]; omega) (by omega)
+      have next := kept _ _ before (xs.drop (n - k)) (by rw [List.length_drop]; omega)
+      rwa [List.take_append_drop, show run step (run step s₀ (xs.take (n - k))) (xs.drop (n - k)) = run step s₀ xs by
+        simp only [run, ← List.foldl_append, List.take_append_drop]] at next
+
+/-- Network, table, program: a tube near a table, and a table near a program, give a program near the network, for every length. Only the first distance needs the network. -/
+theorem links {S X Y : Type*} [PseudoMetricSpace Y] {step : S → X → S} {out : S → Y} {s₀ : S} {T : List X → Set S} {j k : ℕ} {a b : ℝ} {tab : List X → Y} {prog : List X → Y} (hk : 0 < k)
+    (enter : ∀ xs : List X, j ≤ xs.length → xs.length < j + k → run step s₀ xs ∈ T xs)
+    (kept : ∀ xs : List X, ∀ s ∈ T xs, ∀ v : List X, v.length = k → run step s v ∈ T (xs ++ v))
+    (first : ∀ xs : List X, ∀ s ∈ T xs, dist (out s) (tab (last j xs)) ≤ a)
+    (second : ∀ xs : List X, j ≤ xs.length → dist (tab (last j xs)) (prog xs) ≤ b) :
+    ∀ xs : List X, j ≤ xs.length → dist (out (run step s₀ xs)) (prog xs) ≤ a + b := fun xs hx =>
+  (dist_triangle _ _ _).trans (add_le_add (first xs _ (tube_holds hk enter kept xs hx)) (second xs hx))
+
 /-- **The search over everything.** `proves p m`: the check of program `p` with cells of level `m` says yes. If a yes is always right,
 and every program with room gets a yes at some level, the search over all the pairs ends when there is a program with room, and what it gives is right. -/
 theorem search_finds {proves : ℕ → ℕ → Prop} {right room : ℕ → Prop} [∀ p m, Decidable (proves p m)]
@@ -120,3 +146,5 @@ end Certificates
 #print axioms Certificates.search_finds
 #print axioms Certificates.few_sequences_kill
 #print axioms Certificates.no_search_from_answers
+#print axioms Certificates.tube_holds
+#print axioms Certificates.links
