@@ -12,7 +12,7 @@ Protocol: [wide-night](../.claude/skills/wide-night/SKILL.md). Started on 2026-1
 | Program | The known law, given by us: *lag* y = x(t)·x(t-1), *two back* y = x(t)·x(t-2), with zeros before the start. **So a success is about the verification and not about finding the program** |
 | Domain | Every input in [-1, 1], every length, from the real start of the network |
 | Limit | Output of the network and of the program at most 0.15 apart |
-| Failed families so far | **0 of 3** |
+| Failed families | **0 of 3**. Finished on 2026-12-26 with a success in *lag* seed 0 |
 
 ## Literature, read before writing code
 
@@ -119,3 +119,58 @@ Test 1 rests on one program with 64-bit numbers. Before calling it a proof, the 
 **As it was written, test 2 is not passed.** The cause: that weight goes into unit 0, and unit 0 is off in all the set of the proof (its value is -0.28 at most, and -0.32 with the weight changed). So the network with the change does exactly the same there, and to accept it is right. 24 of the 64 units were never on in 50,000 sequences. The mistake was to choose a weight without looking whether it does anything.
 
 **Second run, written before it.** The same, with the change also in the unit most used (6, on 99.99 % of the time). *Prediction:* unit 0 accepted with the same numbers, unit 6 rejected. *If unit 6 is accepted, the checker does not read the network as it should, and both tests are thrown away.*
+
+**Result of the second run (2026-12-26): as predicted.** Unit 0 changed: accepted, with the same numbers. Unit 6 changed: rejected, a rest goes to 12.5 times its place. The certificate as it is: accepted again, 0.45966. The other two checks: rejected again. Data: [window_lag_0.json](../research/INV-03/results/window_lag_0.json), [window_lag_0_check.json](../research/INV-03/results/window_lag_0_check.json).
+
+## End of the session: the stopping rule applies
+
+*Lag* seed 0 is proved and false programs are refuted by the same verifier. *Two back* is not started, as the protocol says.
+
+### What is proved
+
+For every sequence of inputs in [-1, 1], of any length, from the real start, the output of this network with 16 numbers of memory and 64 units is at less than 0.46 × 0.15 = 0.069 of x(t)·x(t-1).
+
+| Part | What it rests on |
+|---|---|
+| All the inputs of the block, all the memories of each set, the start | 65,536 + 256 combinations, read by two programs without shared code. The second one uses whole numbers only |
+| From one block to every length | Lean, `near_after_steps` in [Window.lean](Theory/Window.lean) |
+| The bound of a ReLU and that of a product of two inputs | Lean, `relu_band` and `product_in_cell` |
+| That the code of the checker does what this page says | **Reading and tests only.** It is not proved in Lean, and nobody else has reviewed it |
+| That the network is this one | The 64-bit weights of the file, with exact arithmetic. A computer that runs the network rounds, and that is not covered |
+
+### The four aims
+
+| Aim | State |
+|---|---|
+| **Extracted automatically** | **Not shown by this session:** we gave the program. *Fact from before:* [hidden.py](../research/INV-03/hidden.py) found this same program in this same network from its answers (`a next = x, output = a·x`, in `hidden_dev.json`). *Deduction:* so for this network there is a chain from the search to the proof. But that was a rehearsal, and the language of the search (degree 2) contained the law by design |
+| **Causal** | *Deduction from the proof:* at any moment the memory can be replaced by the function a + A e of the last two inputs, or by any other of its set, and the output stays within 0.15 for ever. Only between steps, not inside a step |
+| **Independent** | The program is a product and one number kept. It runs without the network |
+| **Verified** | Yes, in one network, with the table above |
+
+### What was learned
+
+- **Principle.** The size of the memory was not the obstacle. A set has to be written in the coordinates in which the system forgets. Here they are the last inputs. With the axes of the network it does not close, with the same cells.
+- **What did the work** (fact, by taking parts away): the straight function in each cell (without it, 16 cells do not close and 32 leave 2 % of room), and the same symbol for the input in the network and in the program (without it, 1.87 of the limit instead of 0.46).
+- **Not expected.** The set does not depend on the program. It says what the network keeps of its past, and only at the end is a program compared with it. *Hypothesis:* one certificate serves for every program of the same window, and a program could be read from the certificate itself.
+- **Link.** It is the finite window of a filter with fading memory, with the tail bounded for all the memories of a set. It also agrees with what Xie and Alanwar say of intervals: the kind of set has to match the recurrence.
+
+### What it does not say
+
+- **How often it works.** One network, the easiest law, chosen because it closed at real pairs. Nothing here is an evaluation.
+- **That it serves for laws that forget slowly.** The work is cells^(j + k): 16⁴ here. *Average* halves its past at each step, and would need a long window. There the coordinates should be the variables of the program. This is the first place where we expect it to break.
+- **Novelty.** We looked for one session, some works only by their abstract. Reachable sets with zonotopes, windows and induction are known. What we did not find is the proof of a program with real numbers for a trained recurrent network and every length; "not found" is not "new".
+
+### The next smallest test (not started, not approved)
+
+*Two back* seed 0, with j = 2 and k = 4 as the owner asked (16⁶ = 16.8 million combinations with the same cells, 256 times more: some 5 to 10 minutes of the same machine for each turn, estimated from *lag* with 32 cells), or j = 3 and k = 2 or 3. **It would refute the idea as a method** if *two back*, which also forgets everything after a few inputs, does not close with any of them.
+
+### Costs and commands
+
+One machine of 16 cores for less than one hour, about one dollar by the list price (estimated, not read from the bill), and deleted.
+
+```
+cd research/INV-03
+python window.py '{"keep": "window_lag_0.json"}' '{"q": 1.2}' '{"q": -1.0}' '{"straight": false}' '{"apart": true}'
+python window_check.py results/window_lag_0.json        # Linux: it uses fork
+cd ../../theory && lake build
+```

@@ -1,0 +1,47 @@
+{
+ "as it is": {
+  "accepted": true,
+  "rest": 0.9999908352411241,
+  "output": 0.45965718385568555,
+  "output_before_any_input": 3.0758057149748486e-07,
+  "start": 256,
+  "block": 65536,
+  "seconds": 57
+ },
+ "program times 1.2": {
+  "accepted": false,
+  "rest": 0.9999908352411241,
+  "output": 1.7929905171890186,
+  "output_before_any_input": 3.0758057149748486e-07,
+  "start": 256,
+  "block": 65536,
+  "seconds": 57
+ },
+ "one rest 1 % of its size": {
+  "accepted": false,
+  "rest": 99.98601438114659,
+  "output": 0.45965718385568555,
+  "output_before_any_input": 3.0758057149748486e-07,
+  "start": 256,
+  "block": 65536,
+  "seconds": 57
+ },
+ "a weight of a unit never on + 0.5": {
+  "accepted": true,
+  "rest": 0.9999908352411241,
+  "output": 0.45965718385568555,
+  "output_before_any_input": 3.0758057149748486e-07,
+  "start": 256,
+  "block": 65536,
+  "seconds": 57
+ },
+ "a weight of the unit most used + 0.5": {
+  "accepted": false,
+  "rest": 12.465453210617405,
+  "output": 0.46983943182630505,
+  "output_before_any_input": 3.0758057149748486e-07,
+  "start": 256,
+  "block": 65536,
+  "seconds": 57
+ }
+}

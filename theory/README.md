@@ -30,6 +30,14 @@ They assume nothing of the network or of the program: only a pair of states, a s
 | `cells_prove` | If the program is still right when each step is moved by θ + η, cells of size η with bounds that go θ too far prove it |
 | `cells_prove_forgetting` | If one step brings states nearer, how small the cells must be |
 
+In [Window.lean](Theory/Window.lean), for the wide networks ([WIDE_NIGHT.md](WIDE_NIGHT.md)):
+
+| Name | What it says |
+|---|---|
+| `begin_then_rounds`, `near_after_steps` | If the first j inputs enter a relation that comes back every k steps, and the outputs are near after each step, the program is right for every length |
+| `relu_band` | A ReLU is a line of any slope between 0 and 1, plus something between 0 and its value at one end |
+| `product_in_cell` | The product of two inputs in their cells is a straight function, but for (half width)² |
+
 These are known facts of simulation relations and invariant sets, written for our case. They are not new.
 
 ## Refuted
@@ -50,7 +58,11 @@ These are known facts of simulation relations and invariant sets, written for ou
 
 - Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17. In 20 more, of four laws, it proves 17; the 3 left are of *damped swing* and have almost no room. Section 19. With the inputs in ±0.9 the 3 are proved too: the program was the rule, and the network failed in a corner. Section 20
 
+- Can a network with 16 numbers of memory be proved, with all the inputs? **One, yes:** *lag* seed 0, with the last two inputs as coordinates. How often, and for laws that forget slowly, is open. [WIDE_NIGHT.md](WIDE_NIGHT.md)
+
 ## Literature read for this
+
+The literature on bounds of recurrent networks is in [WIDE_NIGHT.md](WIDE_NIGHT.md).
 
 | Work | What it gives | What it does not |
 |---|---|---|
