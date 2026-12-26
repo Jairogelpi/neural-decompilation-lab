@@ -928,6 +928,7 @@ def test_no_real_step_goes_to_a_cell_without_mark():
 
 
 def test_window_bounds_hold_every_real_sequence_of_their_cell():
+    pytest.importorskip("numba")
     import window as D
     rng, n, j, k = np.random.default_rng(3), 4, 2, 2
     net = D.network("lag", 0)
@@ -944,6 +945,7 @@ def test_window_bounds_hold_every_real_sequence_of_their_cell():
 
 
 def test_the_checker_with_whole_numbers_holds_the_points_of_the_sets_and_sees_a_small_change():
+    pytest.importorskip("numba")
     import window as D
     import window_check as K
     path = Path(D.RESULTS) / "window_lag_0.json"
