@@ -1,6 +1,6 @@
 # INV-03 · One program, two ways of writing it: to read it and to prove it
 
-**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). **Evaluated once on the 56 held networks on 2026-12-25: it works, 32 proved against 19 of the old chain** (section 9). The method was frozen before (section 8). Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them.
+**Status:** 2026-12-24. Development, with networks already used in [EXTREMES.md](EXTREMES.md). **Evaluated once on the 56 held networks on 2026-12-25: it works, 32 proved against 19 of the old chain** (section 9). The method was frozen before (section 8). Sections 1 to 5 were written after looking at how near the new programs are (section 3) and before any proof with them. **The 6 networks of *variance 0.6* that had been left in development are proved too** (section 17).
 
 ## 1. The problem
 
@@ -671,3 +671,61 @@ Data: [reach_limit.json](results/reach_limit.json). 200, 1201 and 202 were prove
 **Two of the 6 rejections are weak too:** the wrong programs of 1205 and 207 were stopped by the same limit. They have to be repeated.
 
 **Changed for the next run:** the limit is now 2^15 regions, more than the 14 divisions in a row allow, so it cannot stop anything. Nothing else changes: same networks, cells, times, criterion and prediction.
+
+### Result of section 17 (2026-12-26): the 6 networks proved, and it works by the criterion
+
+Data: [reach.json](results/reach.json). About 6 minutes of calculation in a machine of 32 cores.
+
+| Network | Any proof before section 16 | Cells of z a side, of the rest | Cells reached | Part of all | Largest error of a future | Time |
+|---|---|---|---|---|---|---|
+| 200 | yes | 80, 64 | 185,330 | 1.5 % | 0.39 | 18 s, with the compiling |
+| 1201 | no, first in section 16 | 80, 64 | 333,230 | 2.7 % | 0.78 | 4 s |
+| 202 | yes | 80, 64 | 200,524 | 1.6 % | 0.66 | 4 s |
+| 1202 | **no** | 160, 128 | 1,752,948 | 0.9 % | 0.91 | 20 s |
+| 1205 | **no** | 320, 128 | 5,043,101 | 0.6 % | 0.61 | 73 s |
+| 207 | **no** | 320, 128 | 7,647,457 | 0.95 % | 0.83 | 109 s |
+
+**Controls.** In the 6, all the real states are in the cells reached, and none of 200,000 points leaves them. The 6 wrong programs were rejected with the cells of the proof, all because an output can go out of the limit and none for a limit of ours.
+
+**By what was written before.** It asked for 2 of 1202, 1205 and 207: **the 3 are proved**. The prediction was right for the coarse cells and for 1202 and 1205; 207, the one in doubt, came out too. The finest cells were not needed.
+
+**What it shows.** In these networks neither the program, nor the bounds, nor the idea of a relation was the obstacle. It was to ask for a shape, or for cells where the network never goes. 207 is the network in which no single shape can exist (section 15).
+
+**What "proved" means here.** For every sequence of inputs between -1 and 1, of any length, the output of the program is at less than 0.15 of that of the network. The bounds cover the rounding of the computer with a margin and not with a proof of each operation, and no other code has checked these proofs yet.
+
+**What it does not show.**
+- How often it works. These 6 networks were used to choose the method, and all are of one law. That needs new networks and the method frozen.
+- That it goes on with more memory. The cells are of 4 dimensions, 2 of the program and 2 of the network. With more numbers of memory their count grows very fast.
+- Much of wrong programs that are nearly right: there was one for each network, at 1.3 to 6.6 times the limit.
+
+## 18. What a proof costs, and what to do next (2026-12-26)
+
+**Status:** theory, three looks on the laptop at networks already used, and a plan. Not an evaluation. Nothing of the plan is approved. Data: [thin.json](results/thin.json), code: [thin.py](thin.py). The theorems are in [theory](../../theory/README.md).
+
+**The question.** The cells of section 17 have 4 dimensions. With 16 numbers of memory a grid of that kind would have 18, and that is impossible. Does the cost follow the *memory* of the network, or *what it has to remember*?
+
+**Hypothesis:** what it has to remember. The states that can be reached are a thin layer around the memory that the program predicts, E(z), and a grid only has to cover the layer.
+
+| Look | Prediction, written before | Result |
+|---|---|---|
+| Network 202, cells half as large in the 4 dimensions | 4 to 6 times more cells if the 2 variables decide, 16 if all the memory does | **4.9 times** (200,524 to 978,823), an effective dimension of 2.3 |
+| 202, 1201 and a wrong program, with **one box** of rests for each cell of z in place of any set of cells | 202 closes, 1201 in doubt, the wrong one rejected | **Both are proved**, the wrong one rejected. No point of 200,000 leaves |
+| 16 networks with 16 numbers of memory, already trained: does a box grow in one step? | None written | It grows 3 to 5 times in 14 of 16. In 8 steps it is below 0.1 in 14 of 16, and 0.57 and 0.64 in *slow variance* |
+
+**What follows**
+1. *Fact.* The proof of a network can be a table: a small box for each of some 3,000 states of the program. A box in 16 dimensions is 32 numbers, not a grid.
+2. *Fact.* In *lag*, *two back* and *gate* the memory is not a function of the variables: it also has to hold **the output**, that uses the variable before the step. So what has to be counted is the variables **and the output**, and E needs the last input too, as in [SHADOW.md](SHADOW.md).
+3. *Deduction.* With 16 numbers a box that is made again at each step will hardly close, except in the easiest law. The step to look at has to be longer, about 4, or the set has to keep the relations between directions.
+
+**Against it.** The first look is one network at two sizes. With much smaller cells the layer itself can show more dimensions. The growth was calculated at points and with a search of coordinates of some seconds, so better ones may exist.
+
+### Plan
+
+| | What | What it decides | Cost |
+|---|---|---|---|
+| **1** | The method of section 17, not touched, in the 20 networks still not decided: 9 of *variance*, 6 of *twice smoothed*, 4 of *damped swing*, 1 of *running product* | If "not decided" goes away also in other laws. Those near the limit (three of *damped swing* reach 0.13 to 0.1498) should stay | Minutes of one machine |
+| **2** | One box for each state, over several steps, in the networks with 16 numbers of memory that we already have: first *average*, then *lag* and *two back*, *pair* and *variance*, and *centred lag* | **The hypothesis.** With the same memory and 1, 2 and 3 variables, the cost has to follow the variables. If the easiest law does not close, or the cost is the same in all, it is refuted | New code; then one or two hours |
+| **3** | A small checker of the table of boxes, with error bars ([CHECKER.md](CHECKER.md)) | If the note about rounding can go away | On the laptop |
+| **4** | New networks, method frozen, wrong programs near the limit. Three answers: proved, refuted, not decided | How often it works. The only part that can be called an evaluation | To be designed after 1 and 2 |
+
+**What we would stop:** looking for operations inside one calculation (INV-01.07 shows that they have no single answer), other shapes of the rest, a function V(h, z), and finer grids everywhere.

@@ -2,7 +2,20 @@
 
 What is known without running anything, or with a counterexample. Check the proofs: `cd theory`, `lake exe cache get`, `lake build`.
 
-## Theorems (Lean, [Certificates.lean](Theory/Certificates.lean))
+## The theory in one page
+
+It joins what the three investigations found. Each part says what it is.
+
+| Question | Answer | What it rests on |
+|---|---|---|
+| **What can be recovered?** | What the futures tell apart: a state, up to a change of names. Not the operations | Known (Myhill-Nerode). It explains the negative results of INV-01: with all the inputs at once and one output, there is nothing else to tell apart |
+| **What are the weights for?** | To prove, not to find | Our data: the search does as well without them (INV-02; 21 against 20 of 30 in [HIDDEN_EVAL](../research/INV-03/HIDDEN_EVAL.md)). Samples cannot speak of every length |
+| **When is there a proof?** | Exactly when the program is right | Lean, `exists_invariant_iff` |
+| **When can it be found?** | When the program is right **with room**. Then cells small enough find it. If it is wrong, a sequence shows it. Only the border is left | Lean, `cells_prove`. The idea is known (see the literature) |
+| **How small?** | κ(θ + η) / (1 - l) at most the room, ε - e | Lean, `cells_prove_forgetting`, if one step brings states nearer. **Our networks do not meet this in one step**, so it is a guide and not a promise for them |
+| **What does it cost?** | It follows what has to be remembered (variables and output), and not the size of the memory | **Hypothesis**, with one measure for it: 4.9 times more cells when they are half as large, and not 16. SHARP.md, section 18 |
+
+## Theorems (Lean, [Certificates.lean](Theory/Certificates.lean) and [Cells.lean](Theory/Cells.lean))
 
 They assume nothing of the network or of the program: only a pair of states, a step and an error of the output.
 
@@ -13,6 +26,9 @@ They assume nothing of the network or of the program: only a pair of states, a s
 | `rounds_safe` | In a proof by rounds of k steps, no state of the relation has a future out of the limit. One such future refutes the relation, whatever its shape |
 | `mixed_state` | One shape for all the states holds every state of the program with every rest |
 | `worst_least` | The largest error of any future is the smallest V that never grows |
+| `cells_sound` | The cells reached from the start are a proof if their outputs are near |
+| `cells_prove` | If the program is still right when each step is moved by θ + η, cells of size η with bounds that go θ too far prove it |
+| `cells_prove_forgetting` | If one step brings states nearer, how small the cells must be |
 
 These are known facts of simulation relations and invariant sets, written for our case. They are not new.
 
@@ -26,8 +42,13 @@ These are known facts of simulation relations and invariant sets, written for ou
 
 ## Open
 
-- Does the largest relation, found by taking away from everything allowed, reach where growing does not? In 1 of 4 networks, yes. In the other 3 everything went away with the grids tried, and it is not known if a finer one is enough. SHARP.md, section 16
 - What can be recovered of the network when two programs are equally near?
+- Does the cost of a proof follow the variables and not the memory? SHARP.md, section 18, says what would refute it.
+- Is there a lower limit of the same kind: do so many pasts that have to be told apart need as many cells?
+
+## Answered by experiment
+
+- Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17
 
 ## Literature read for this
 
@@ -39,5 +60,10 @@ These are known facts of simulation relations and invariant sets, written for ou
 | Zhu and others 2019, [Inductive synthesis](https://doi.org/10.1145/3314221.3314638) | Searches a program and its invariant together | The program replaces a controller that keeps a safety condition |
 | Jacoby and others 2020, [Invariant inference for RNNs](https://arxiv.org/abs/2004.02462) | Invariants for recurrent networks | Properties, not a program |
 | Marzouk, de la Higuera 2020, [Distance between FSM and RNN](https://arxiv.org/abs/2004.00478) | Equality of a ReLU language network and a probabilistic automaton is undecidable in general | It is for their networks, of unlimited size: it says nothing of ours, but "not decided" may be unavoidable in general |
+| Collins 2005, [Reachable sets](https://doi.org/10.1016/j.tcs.2005.05.001) | What can be calculated from outside is what small pushes can reach (chain reachable), and no more | General maps. No network, no program |
+| Asarin and Bouajjani 2001, [Perturbed machines](https://doi.org/10.1109/lics.2001.932503); Ratschan 2013, [Quasi-decidable](https://doi.org/10.1007/s10703-013-0196-2) | **Systems with room can be decided.** `cells_prove` is this idea for our pair | The same |
+| Dellnitz and Hohmann 1997, [Subdivision](https://doi.org/10.1007/s002110050240); Dellnitz and others 2016, [Delay equations](https://arxiv.org/abs/1508.07182) | The work depends on the dimension of the set and not on that of the space. **The hypothesis of cost comes from here** | Attractors found with points, without a proof. Four works on neural networks cite the first one; none is about proving a program, by their titles |
+
+Burciaga already uses one box for each state of the program, for finite states. Ours is that for states that are numbers.
 
 Abstracts and the parts needed were read, not every proof.
