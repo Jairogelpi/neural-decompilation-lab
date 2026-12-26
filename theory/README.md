@@ -40,12 +40,24 @@ In [Window.lean](Theory/Window.lean), for the wide networks ([WIDE_NIGHT.md](WID
 
 These are known facts of simulation relations and invariant sets, written for our case. They are not new.
 
+For any kind of network ([UNIVERSAL.md](UNIVERSAL.md)):
+
+| Name | File | What it says |
+|---|---|---|
+| `table_of_a_network_that_forgets` | [Universal](Theory/Universal.lean) | A network whose answers forget is a finite table, for every length |
+| `tube_holds`, `links` | [Universal](Theory/Universal.lean) | Network near table and table near program: network near program |
+| `every_network_to_a_length` | [Lengths](Theory/Lengths.lean) | Any network with continuous steps, up to a chosen length, is a finite table. Compactness, not new |
+| `a_program_or_few_sequences` | [Sizes](Theory/Sizes.lean) | One program of a closed form is right for every sequence, or finitely many sequences kill them all |
+| `nest_holds` | [Nest](Theory/Nest.lean) | If n inputs take a set into itself, and the network is in it in its first n moments, it is in it for ever |
+| `ladder` | [Nest](Theory/Nest.lean) | What n inputs do from a proved nest is true of the network at every later moment: a smaller nest, or an output near the table |
+
 ## Refuted
 
 | Conjecture | How |
 |---|---|
 | Another shape of the rest (ellipse, polygon, zones) is enough in *variance 0.6* | SHARP.md, section 14 |
 | In 1202 and 1205 no single shape can exist | We predicted it, and no state was found that shows it. SHARP.md, section 15 |
+| The relu networks whose nests do not close are unstable | All are stable over 600 inputs. UNIVERSAL.md, section 3 |
 | In 207 a single shape exists, with that region and that E | A state and 12 inputs. SHARP.md, section 15 |
 
 ## Open
@@ -59,6 +71,8 @@ These are known facts of simulation relations and invariant sets, written for ou
 - Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17. In 20 more, of four laws, it proves 17; the 3 left are of *damped swing* and have almost no room. Section 19. With the inputs in ±0.9 the 3 are proved too: the program was the rule, and the network failed in a corner. Section 20
 
 - Can a network with 16 numbers of memory be proved, with all the inputs? **One, yes:** *lag* seed 0, with the last two inputs as coordinates. How often, and for laws that forget slowly, is open. [WIDE_NIGHT.md](WIDE_NIGHT.md)
+
+- Does the proof by links give programs for new networks of four kinds? **Not enough:** 18 of 48, asked 24, and 2 of 12 with real series, asked 4. [UNIVERSAL.md](UNIVERSAL.md), section 5
 
 ## Literature read for this
 

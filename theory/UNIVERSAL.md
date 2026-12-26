@@ -23,7 +23,7 @@ So the widest honest answer has three outputs: **proved**, **refuted**, **not kn
 
 ## 2. What others have done
 
-Five searches on 2026-12-26 (OpenAlex, arXiv, Exa, Semantic Scholar with limits). "Not found" is not "new".
+Seven searches on 2026-12-26, the last two for the nests, by abstracts and highlights only (OpenAlex, arXiv, Exa, Semantic Scholar with limits). "Not found" is not "new".
 
 | Part | Nearest work | What is missing there |
 |---|---|---|
@@ -32,6 +32,9 @@ Five searches on 2026-12-26 (OpenAlex, arXiv, Exa, Semantic Scholar with limits)
 | The past inputs as the state | Le Corronc, Girard, Gössler 2013 ([doi](https://doi.org/10.1109/cdc.2013.6760375)); Zamani and others ([1602.01358](https://arxiv.org/abs/1602.01358)) | Constant centres, a finite number of modes, no network |
 | A proved band first and a polynomial inside it later | Kvasnica, Löfberg, Fikar 2011; RLIBM-32 | Functions without memory |
 | To cut only where the units are in doubt | α,β-CROWN and what follows ([2404.07956](https://arxiv.org/abs/2404.07956)); Lin and Hong 2026 ([2606.12490](https://arxiv.org/abs/2606.12490)) | Fixed length, or a property and not a program |
+| Sets that keep the products of the inputs | Kochdumper, Schilling, Althoff, Bak 2022 ([2207.02715](https://arxiv.org/abs/2207.02715)), polynomial zonotopes | **The sets of `curved.py` are this idea.** There, for controllers and a chosen time |
+| A set that comes back into itself after some steps | k-induction in networks ([2105.11931](https://arxiv.org/abs/2105.11931)); K-step sets, Zhao, Girard, Olaru 2024 ([doi](https://doi.org/10.1016/j.ejcon.2024.101040)); boxes with other axes ([2309.09043](https://arxiv.org/abs/2309.09043)); Bacci and others 2021 ([doi](https://doi.org/10.24963/ijcai.2021/297)) | **The first nest is this idea.** They prove safety; the set does not follow the past inputs, and no program comes out |
+| A formula of the last inputs from a trained network | Inaoka and others 2019, NARX by Taylor series ([doi](https://doi.org/10.1002/tee.22920)); NN-Poly 2022 ([doi](https://doi.org/10.3389/frobt.2022.968305)). That one exists when the memory fades: Boyd and Chua 1985; Grigoryeva and Ortega 2019 ([JMLR](https://www.jmlr.org/papers/volume20/19-150/19-150.pdf)) | From the abstracts, no proved distance for a given trained network and every length |
 
 **The hole found:** for an ordinary trained network with real numbers in the inputs and in the memory, to find the program without being told the law *and* to prove it for every length. The parts are known. What may be ours is the way to join them, and the measurement.
 
@@ -120,7 +123,7 @@ Seed 787581533. The method was not touched.
 | | Asked | Predicted | Found |
 |---|---|---|---|
 | Sound | none broken | none | No false program accepted. No real sequence out of a proved distance |
-| A, verified programs | 24 of 48, 4 in each kind | 34 | **18 of the 46 that ended** (relu 4, tanh 6, GRU 4, LSTM 4): 17 short programs and 1 table. The machine closed before the last two, both of law 11. With them it could not reach 24 |
+| A, verified programs | 24 of 48, 4 in each kind | 34 | **18 of 48** (relu 4, tanh 6, GRU 4, LSTM 4): 17 short programs and 1 table. The machine closed before the last two, both of law 11; run later, both are "not known" |
 | B, verified programs | 4 of 12 | 6 | **2 of 12** (sunspots tanh, inflation LSTM; both tables) |
 
 All the rest are "not known": the method does not say anything false, but it says too little. Our prediction was almost two times too high: the easy laws of the development had made us trust it.
@@ -151,4 +154,16 @@ x0 is the last input, x1 the one before.
 | Programs of one single piece | at least 5 | 8 |
 
 Not asked, and said now: real series are not in it, because there the nests close only tanh. The arithmetic is of 64 bits with a margin for rounding, not a second checker with whole numbers.
+
+### Result: passed, by little
+
+Seed 589842576, commit 2328489. The method was not touched. Networks: `results/nest_eval.json`; what was proved: `results/nest_eval_proofs.jsonl`.
+
+| | Asked | Predicted | Found |
+|---|---|---|---|
+| Sound | none broken | none | No false program accepted, no real sequence out of a proved distance, no real memory out of its nest |
+| Verified programs | 18 of 48, 2 in each kind | 22 | **20** (relu 6, tanh 5, LSTM 5, GRU 4) |
+| Programs of one single piece | 5 | 8 | **11** |
+
+The other 28 are "not known", and tanh went much worse than predicted (5, not 9). Not every proved program can be read: four have more than 10,000 pieces, one of them 300,351. In most of the failures the guess was from millions to 1e10 pieces: cutting into pieces does not reach them, and more time would not help.
 

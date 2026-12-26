@@ -12,6 +12,7 @@ For a new session that has only this repository. Written on 2026-12-26, branch `
 | How it is proved | From the real start, mark every cell (program, rest of the memory) where a step can go. If nothing is added and no output can go out of the limit, it is proved | [reach.py](research/INV-03/reach.py), [fast.py](research/INV-03/fast.py) |
 | Theory | What can be recovered, when a proof exists, how small the cells have to be | [theory/README.md](theory/README.md), Lean in `theory/` |
 | Networks with 16 numbers of memory | **One proved, for every length with inputs in ±1:** *lag* seed 0, with the last two inputs as coordinates, two steps at once. A second program with whole numbers only accepts it. The other 54: no proof tried this way | [WIDE_NIGHT.md](theory/WIDE_NIGHT.md), [window.py](research/INV-03/window.py), [window_check.py](research/INV-03/window_check.py) |
+| Any kind of network (relu, tanh, GRU, LSTM), with random laws that nobody tells to the method | **Nests:** a thin set around the real memories, proved for every length, and then the program written as pieces of degree 2 that run without the network. The first method (links) failed its evaluation; the second evaluation, of the nests, is in section 6 | [UNIVERSAL.md](theory/UNIVERSAL.md), [nest.py](research/INV-03/nest.py), [curved.py](research/INV-03/curved.py) |
 
 The form of the program (two variables, degree 2) is given by us. Causal means between steps, not inside a step. The arithmetic of the proofs is of 64 bits, without error bars, except in *lag* seed 0.
 
@@ -24,6 +25,8 @@ The form of the program (two variables, degree 2) is given by us. Causal means b
 
 ## Already tried: do not repeat without a new reason
 
+- Any memory inside its natural limits as the start of a table, and those limits as a cap of the rests (UNIVERSAL.md, section 4).
+- To cut the set to the nest after every step: it forgets where it comes from. Only when it is some times wider (UNIVERSAL.md, section 3).
 - Restart the network from the program some steps before (SHADOW.md, section 9), and measure the rest by its futures with one list for all states (section 10).
 - One shape of the rest for all the states: box, ellipse, polygon, zones (SHARP.md, sections 13 to 15).
 - Different axes for each state of the program: no better than the same for all (section 20).
