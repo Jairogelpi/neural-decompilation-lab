@@ -106,3 +106,16 @@ Test 1 rests on one program with 64-bit numbers. Before calling it a proof, the 
 | It passes | All the combinations and the start accepted, **and** the three checks of the checker are rejected: the program 1.2·x(t)·x(t-1), a certificate with one rest made 1 % of its size, and a network with one weight changed by 0.5 |
 | It fails | Any combination not accepted. Then test 1 is thrown away until the cause is known |
 | Limit | One hour of the machine |
+
+### Result of test 2, first run (2026-12-26): the proof is accepted, and one of our three checks was badly chosen
+
+| | Rests, as a part of the ones allowed | Output, as a part of the limit | Accepted |
+|---|---|---|---|
+| **The certificate as it is** | 0.99999 | **0.45966** | **Yes**: 65,536 combinations and 256 starts, in 57 s |
+| Program 1.2·x(t)·x(t-1) | 0.99999 | 1.793 | No |
+| One rest made 1 % of its size | 100 | 0.460 | No |
+| Weight (0, 0) of the network + 0.5 | 0.99999 | 0.45966 | **Yes, and we had written that it had to be rejected** |
+
+**As it was written, test 2 is not passed.** The cause: that weight goes into unit 0, and unit 0 is off in all the set of the proof (its value is -0.28 at most, and -0.32 with the weight changed). So the network with the change does exactly the same there, and to accept it is right. 24 of the 64 units were never on in 50,000 sequences. The mistake was to choose a weight without looking whether it does anything.
+
+**Second run, written before it.** The same, with the change also in the unit most used (6, on 99.99 % of the time). *Prediction:* unit 0 accepted with the same numbers, unit 6 rejected. *If unit 6 is accepted, the checker does not read the network as it should, and both tests are thrown away.*

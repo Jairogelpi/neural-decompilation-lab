@@ -107,13 +107,9 @@ class Check:
         v, D = add(h, (-self.a[to], UNIT)), add(G, (-less, UNIT))
         largest = Fraction(int(abs(v[0]).max()), 1 << v[1]) + Fraction(int(total(D[0]).max()), 1 << D[1])
         more = largest * Fraction(self.lost, 1 << 60)
-        one, all_ = dot((self.C, 40), v), dot((self.C, 40), D)
-        one, all_ = abs(one[0]), total(all_[0]) if one[1] == all_[1] else None
-        if all_ is None:
-            p, q = dot((self.C, 40), v), dot((self.C, 40), D)
-            one, all_, s = (abs(p[0]) * (1 << max(0, q[1] - p[1]))), total(q[0]) * (1 << max(0, p[1] - q[1])), max(p[1], q[1])
-        else:
-            s = 40 + v[1]
+        (p, sp), (q, sq) = dot((self.C, 40), v), dot((self.C, 40), D)
+        s = max(sp, sq)
+        one, all_ = abs(p) * (1 << (s - sp)), total(q) * (1 << (s - sq))
         return max((Fraction(int(f + g), 1 << s) + more) * Fraction(1 << UNIT, int(size)) for f, g, size in zip(one, all_, self.size[to]))
 
     def block(self, cells):
@@ -162,14 +158,14 @@ if __name__ == "__main__":
     c = certificate["result"]
     net = next(r["net"] for r in json.loads((path.parent / SOURCE[c["task"]]).read_text(encoding="utf8")) if (r["task"], r["seed"]) == (c["task"], c["seed"]))
     out = {}
-    for name in ("as it is", "program times 1.2", "one rest 1 % of its size", "one weight + 0.5"):
+    for name in ("as it is", "program times 1.2", "one rest 1 % of its size", "a weight of a unit never on + 0.5", "a weight of the unit most used + 0.5"):
         t0, some, other = time.perf_counter(), copy.deepcopy(certificate), copy.deepcopy(net)
         if name == "program times 1.2":
             some["result"]["q"] = 1.2
         if name == "one rest 1 % of its size":
             some["r"][100][0] //= 100
-        if name == "one weight + 0.5":
-            other["W"][0][0] += .5
+        if name.startswith("a weight"):                                  # in lag 0. The first changes nothing that can be reached, and has to be accepted
+            other["W"][0][0 if "never" in name else 6] += .5
         out[name] = read(some, other) | dict(seconds=round(time.perf_counter() - t0))
         print(name, json.dumps(out[name]), flush=True)
     path.with_name(path.stem + "_check.json").write_text(json.dumps(out, indent=1), encoding="utf8")

@@ -941,3 +941,26 @@ def test_window_bounds_hold_every_real_sequence_of_their_cell():
     far = abs(y - x[:, j:] * x[:, j - 1:-1])
     assert (far <= most[np.ravel_multi_index(cells.T, (n,) * 4)][:, j:]).all()
     assert abs(float(D.exact(net, x[0], 1, 1.)) - abs(D.play(net, net[-1][None], x[:1])[1] - np.r_[0, x[0, 1:] * x[0, :-1]]).max()) < 1e-12
+
+
+def test_the_checker_with_whole_numbers_holds_the_points_of_the_sets_and_sees_a_small_change():
+    import window as D
+    import window_check as K
+    path = Path(D.RESULTS) / "window_lag_0.json"
+    certificate = json.loads(path.read_text(encoding="utf8"))
+    net = next(r["net"] for r in json.loads((path.parent / "hidden_train.json").read_text(encoding="utf8")) if (r["task"], r["seed"]) == ("lag", 0))
+    check, rng, u = K.Check(certificate, net), np.random.default_rng(4), 2. ** -30
+    n = check.n
+    for cells in [(0, 0, 0, 0), (15, 0, 15, 0), (3, 9, 8, 7)]:
+        rest, out = check.block(cells)
+        assert rest <= 1 and out <= K.Fraction(3, 20)
+        old, to = cells[0] * n + cells[1], cells[2] * n + cells[3]
+        e, s = (rng.choice([-1., 1., .2], (3000, q)) for q in (4, 16))
+        a, A, B, r = (np.array(v, float) * u for v in (check.a, check.A, check.B, check.size))
+        h = a[old] + e[:, :2] @ A[old].T + (r[old] * s) @ B.T
+        x = (2 * np.array(cells) + 1 + e) / n - 1
+        h, y = D.play(D.network("lag", 0), h, x[:, 2:])
+        assert abs(y - x[:, 2:] * x[:, 1:-1]).max() <= out
+        assert (abs((h - a[to] - e[:, 2:] @ A[to].T) @ np.linalg.inv(B).T) / r[to]).max() <= rest
+    certificate["r"][50][3] //= 100
+    assert max(K.Check(certificate, net).block((i, 0, 3, 2))[0] for i in range(0, 16, 5)) > 1
