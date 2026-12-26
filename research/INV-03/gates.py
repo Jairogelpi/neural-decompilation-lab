@@ -154,6 +154,25 @@ def symbols(net):
     return len(net[2]) * (1 if net[8] < 2 else 2)
 
 
+def limits(net):
+    """The largest size that each number of the memory can ever have, for every input in [-1, 1] and every length, from the weights only. A relu has none."""
+    W, X, b, V, c0, _, _, u, kind = full(net)
+    n, first = len(u), np.abs(u)
+    if kind == 0:
+        return np.full(n, np.inf)
+    if kind == 1:
+        return np.maximum(first, np.abs(V).sum(1) + np.abs(c0)) * (1 + 1e-9)
+    if kind == 2:                                                        # the new memory is between the old one and a tanh
+        return np.maximum(first, 1.) * (1 + 1e-9)
+    n //= 2                                                              # c' = forget c + in new, with forget under 1 because h, the input and what it gets from c are bounded
+    if np.abs(W[:, n:]).max() > 0:
+        return np.full(2 * n, np.inf)
+    h = np.maximum(first[:n], 1.)
+    s = lambda v: 1 / (1 + np.exp(-v))
+    keep, enter = (s(np.abs(W[i:i + n, :n]) @ h + np.abs(X[i:i + n]) + b[i:i + n]) for i in (0, n))
+    return np.concatenate([h, np.maximum(first[n:], enter / (1 - keep))]) * (1 + 1e-9)
+
+
 def check(kind, rng, n=3, points=2000):
     """Random networks and boxes: real points must be inside the set of a step, with the symbols they came from."""
     m = 2 * n if kind == 3 else n
@@ -175,3 +194,17 @@ if __name__ == "__main__":
         got = np.array([check(kind, rng) for _ in range(60)])
         print(KINDS[kind], "largest point outside (must be under 0):", got[:, 0].max(), "| how much of the set real points fill:", np.median(got[:, 1]).round(2))
         assert got[:, 0].max() <= 0
+    for kind in (1, 2, 3):                                                # pushes to one side, that take the memory to its ends
+        n = 3
+        m, rows = (6, 12) if kind == 3 else (3, 3 if kind == 1 else 9)
+        for _ in range(60):
+            W = rng.normal(size=(rows, m)) * 2
+            W[:, 3:] = 0
+            net = (W, rng.normal(size=rows), rng.normal(size=rows), np.eye(m, rows), np.zeros(m), np.zeros(m), 0., rng.normal(size=m), kind)
+            h, most = np.tile(net[7], (200, 1)), np.abs(net[7])
+            push = rng.uniform(-2, 2, 200).clip(-1, 1)
+            for _ in range(300):
+                h = play1(net, h, np.where(rng.random(200) < .9, push, rng.uniform(-1, 1, 200)))
+                most = np.maximum(most, np.abs(h).max(0))
+            assert (most <= limits(net)).all()
+    print("the limits of the memory hold")

@@ -998,3 +998,85 @@ def test_random_laws_are_the_same_for_the_same_seed_and_always_0_is_wrong():
     assert rules == [rule for kind, rule, _ in sealed.jobs(5, 10, 3)[::4]] and [bool(r["odd"]) for r in rules] == [False] * 10 + [True] * 3
     x = np.random.default_rng(0).uniform(-1.5, 1.5, (4000, 20)).clip(-1, 1)
     assert min(abs(sealed.follow(rule, x)).max() for rule in rules) > .3
+
+
+def test_sets_with_products_hold_every_real_memory():
+    """All kinds, pieces of every size: the memory after some inputs is never out of its set, and the degree 2 part is evaluated right."""
+    import curved
+    from gates import play1
+    rng = np.random.default_rng(5)
+    for run in range(160):
+        kind, m = run % 4, 4
+        units = {0: 7, 1: 7, 2: 3 * m, 3: 2 * m}[kind]
+        size = rng.choice([.3, 1, 3])
+        V = rng.normal(size=(m, units)) / 3
+        net = (size * rng.normal(size=(units, m)), size * rng.normal(size=units), rng.normal(size=units), V, rng.normal(size=m) / 5, rng.normal(size=m), .1, np.zeros(m), kind)
+        n, k = 1 + run % 3, 3
+        mid, half = rng.uniform(-.5, .5, n), rng.uniform(0, .5, n) * rng.choice([.01, .3, 1])
+        h0, G0, act = rng.normal(size=m) / 2, rng.normal(size=(m, k)) * rng.choice([.001, .1, .5]), rng.integers(1, n + k + 1)
+        S, no = n + k, np.zeros((m, 10))
+        h, G, rho, y, Y, slack, _ = curved.follow(net, h0, np.hstack([np.zeros((m, n)), G0]), S, mid, half, act, n, (np.zeros(m), no, no, np.eye(m), np.full(m, np.inf)), np.inf)
+        S, first = n + k, n + k + act * (act + 1) // 2
+        e = rng.uniform(-1.5, 1.5, (300, S)).clip(-1, 1)
+        real = h0 + e[:, n:] @ G0.T
+        for t in range(n):
+            real = play1(net, real, mid[t] + half[t] * e[:, t])
+        for i in range(m):
+            far = np.array([abs(real[q, i] - h[i] - curved.value(G[i], S, act, e[q])) for q in range(300)]).max()
+            assert far <= np.abs(G[i, first:]).sum() + rho[i]
+        far = max(abs(real[q] @ net[5] + net[6] - y - curved.value(Y, S, act, e[q])) for q in range(300))
+        assert far <= np.abs(Y[first:]).sum() + slack
+
+
+def test_a_nest_is_proved_with_its_table_and_a_nest_that_is_left_is_not():
+    """A small tanh network that forgets is proved, and the table is near it on real sequences; one that remembers for ever, and a nest smaller than the real memories, are not."""
+    import nest
+    W, X, V = np.array([[.5, .2], [-.3, .4], [.6, -.1]]), np.array([1., -.7, .4]), np.array([[.5, .3, -.2], [-.2, .4, .5]])
+    net = (W, X, np.array([.1, 0, -.2]), V, np.zeros(2), np.array([1., .7]), 0., np.zeros(2), 1)
+    got = nest.prove(net, seconds=30)
+    assert got["proved"] and got["seen"] <= .15 and got["nest_seen"] <= 1          # `seen` is the written program alone, without the network
+    assert got["distance"] <= .15 and got["wrong_accepted"] == [False, False]
+    keeps = (np.array([[3.], [0.]]), np.array([.5, 1.]), np.zeros(2), np.array([[1., 0.]]), np.zeros(1), np.ones(1), 0., np.zeros(1), 1)
+    assert not nest.prove(keeps, seconds=30)["proved"]
+    box, blank = nest.make(net)
+    small = box[:4] + (box[4] / 3,)
+    nests = nest.stack(small, small, small, loose=np.inf)
+    assert not all(nest.cover(net, nests, blank, n, .15, False, start, 4, 20000)[1] for n, start in ((3, False), (1, True), (2, True)))
+
+
+def test_no_real_run_from_a_piece_of_a_nest_is_out_of_what_is_proved_of_it():
+    """All kinds, with a known part of any shape, held or not in a wider nest: how far the memories go in the last box, and the output, against the real network."""
+    import nest
+    from curved import FAR, value
+    from gates import play1
+    rng, K, m = np.random.default_rng(6), nest.K, 4
+    for run in range(120):
+        kind = run % 4
+        units = {0: 7, 1: 7, 2: 3 * m, 3: 2 * m}[kind]
+        net = (rng.normal(size=(units, m)), rng.normal(size=units), rng.normal(size=units), rng.normal(size=(m, units)) / 3, rng.normal(size=m) / 5, rng.normal(size=m), .1, np.zeros(m), kind)
+        shape = rng.normal(size=m) / 3, rng.normal(size=(m, K)) / 9, rng.normal(size=(m, 10)) / 9, np.linalg.qr(rng.normal(size=(m, m)))[0]
+        box, wide, goal = [shape + (np.full(m, q),) for q in (rng.choice([.01, .3]), 1e3, .5)]
+        n, S = 1 + run % 5, 1 + run % 5 + K + m
+        nests = nest.stack(box, wide, goal, loose=rng.choice([1e-9, np.inf]))
+        mid, half = rng.uniform(-.5, .5, S), rng.uniform(0, .5, S) * rng.choice([.01, .3, 1])
+        e = rng.uniform(-1.5, 1.5, (200, S)).clip(-1, 1)
+        u = mid + half * e
+        old = u[:, n:n + K][:, ::-1]
+        h = shape[0] + nest.lags(old, K, np.zeros(K)) @ np.hstack(shape[1:3]).T + u[:, n + K:] * box[4] @ shape[3].T
+        for t in range(n):
+            h = play1(net, h, u[:, t])
+        worst, _, _, _ = nest.look(net, nests, np.zeros(K), mid, half, n, .15, False)
+        assert nest.outside(h, nest.lags(np.hstack([old, u[:, :n]]), K + n, np.zeros(K)), goal) <= worst
+        doubt, _, y, Y = nest.look(net, nests, np.zeros(K), mid, half, n, .15, True)
+        e[:, n + K:] = 0
+        assert max(abs(a - y - value(Y, S, n + FAR, b)) for a, b in zip(h @ net[5] + net[6], e)) <= doubt * .15
+
+
+def test_a_network_that_is_a_formula_gives_the_formula():
+    """relu units that calculate 0.6 x0 - 0.3 x1, whatever came before: the program is those two terms, for every length."""
+    import nest
+    X, W = np.array([1., -1, 0, 0]), np.array([[0., 0], [0, 0], [1, 0], [-1, 0]])
+    V, out = np.array([[1., -1, 0, 0], [0, 0, 1, -1]]), np.array([.6, -.3])                  # memory: the last input, and the one before
+    got = nest.prove((W, X, np.zeros(4), V, np.zeros(2), out, 0., np.zeros(2), 0), seconds=20)
+    assert got["proved"] and got["pieces"] == 1 and got["seen"] <= .15
+    assert "+0.6 x0" in got["formula"] and "-0.3 x1" in got["formula"]

@@ -30,7 +30,7 @@ def table(net, n, eps, most, weight):
     """How many pieces the table has, and its largest distance. At most `most` pieces; the last value says if it was enough."""
     first = min(n, 8)                                                    # the newest inputs are cut once at the start: work for the threads
     jobs = 2 ** first
-    count, far, ends = np.zeros(jobs, nb.int64), np.zeros(jobs), np.ones(jobs, nb.boolean)
+    count, far, ends = np.zeros(jobs, np.int64), np.zeros(jobs), np.ones(jobs, np.bool_)
     for job in nb.prange(jobs):
         mid, half = np.zeros((200, n)), np.ones((200, n))
         for i in range(first):

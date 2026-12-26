@@ -56,6 +56,23 @@ The two distances are added. One table serves for any number of programs, true o
 
 **Any kind of step** (`gates.py`). The sets that are followed are the same for relu, tanh, GRU and LSTM: a sum of symbols. Each curve is put between two parallel lines, and each product of two sets adds one symbol.
 
+**Nests** (`nest.py`, `curved.py`; written after the evaluation of section 5 began, so nothing here counts for it). `tube.py` needs a grid of cells, and starts from memories that the network never has. A nest has no grid. It is a thin set around the real memories: a known function of the last 16 inputs (straight, and the products of the last four), plus a small box for what that leaves.
+
+1. *First nest.* n inputs, whatever they are, take the nest into itself, and the real first memory enters it. So the network is in it for ever (Lean, `nest_holds`). Moving on by one input only shifts the known function, so only the box has to shrink.
+2. *Ladder.* From a nest that is proved, a smaller one is proved (Lean, `ladder`), with a help: the set that is followed can be cut to the nest at every moment, because the network never leaves it.
+3. *Table.* In each piece of the last inputs the output is a function of degree 2 of them, within 0.15, from everywhere in the box. The list of pieces runs without the network.
+
+Four things made it work, each measured:
+
+| Change | Effect |
+|---|---|
+| The cost is guessed before it is paid: random points go down to their piece, and a piece at depth d counts 2^d (Knuth 1975) | 179 guessed, 166 real. It fails when a few places need very deep cuts (2,000 guessed, more than 312,000 real) |
+| Products of two inputs are kept, and are not errors | With straight sets the doubt was 4 to 10 times the real one in relu and tanh, and up to 600 times in GRU and LSTM |
+| Each error remembers which input it comes from, so the cut is chosen by what matters at the end | As few pieces as trying eight cuts each time, 5 to 9 times faster |
+| The set is cut to the nest only when it is already some times wider | GRU and LSTM: from 1,000,000 pieces guessed to 20,000. Cutting always is worse: what is cut forgets where it comes from |
+
+*Refuted on the way:* that the relu networks whose nests do not close are unstable. All 60 evaluation networks are stable over 600 inputs: a disturbance of 1e-6 dies in every one. Their memories forget only very near to the real ones.
+
 ## 4. Development (nothing here is an evaluation)
 
 All these networks were used to build the method.
@@ -71,6 +88,10 @@ All these networks were used to build the method.
 | Laws that the language cannot write (absolute value, sine, maximum, cube) | The search says "no program" in 16 of 16. It does not invent one |
 | Networks that learned real series, with ordinary training | **None forgets**: a difference in the memory grows 1.4 to 9 times. Nothing can be proved |
 | The same, when the training asks to forget | The rests go to 0.00 to 0.06 after 8 steps and the error in data never seen does not change much (sea: 0.186 without, 0.186 to 0.195 with) |
+| Tables for one chosen length, from the real first memory (`lengths.py`), for 22 evaluation networks that section 5 left as not known | Proved in seconds, with at most a million pieces: up to 6 to 10 inputs for the random laws, 4 or 5 for the real series. Each more input costs 4 to 25 times more pieces, so this way does not reach far |
+| The same tables from *any* memory inside its natural limits, to hold after every past | **Negative.** Only some tanh networks; no GRU and no LSTM. From memories that are never real, many networks do not forget (`forgets.py`) |
+| The rests of `tube.py` never larger than those limits | **Negative.** The GRU closes, with distances of 4 to 11: useless. Taken out |
+| From *real* memories, do the 60 evaluation networks forget? | Yes, all: with the same last 8 inputs the answers are mostly less than 0.15 apart from the middle. Found by trying, not proved. So the tables seem to exist, and it was our starting set that failed. From here come the nests |
 
 ## 5. Evaluation: design, written before any of its networks exists
 
@@ -91,3 +112,43 @@ All these networks were used to build the method.
 | B, verified programs | at least 4 of 12 | 6, relu the worst |
 
 If a part fails, it is written as failed, and there is no second evaluation with the same laws.
+
+### Result: failed, in both parts
+
+Seed 787581533. The method was not touched.
+
+| | Asked | Predicted | Found |
+|---|---|---|---|
+| Sound | none broken | none | No false program accepted. No real sequence out of a proved distance |
+| A, verified programs | 24 of 48, 4 in each kind | 34 | **18 of the 46 that ended** (relu 4, tanh 6, GRU 4, LSTM 4): 17 short programs and 1 table. The machine closed before the last two, both of law 11. With them it could not reach 24 |
+| B, verified programs | 4 of 12 | 6 | **2 of 12** (sunspots tanh, inflation LSTM; both tables) |
+
+All the rest are "not known": the method does not say anything false, but it says too little. Our prediction was almost two times too high: the easy laws of the development had made us trust it.
+
+*What was done with these networks later is development.* The nests of section 3 were made while looking at them. On the same 48 of part A they prove 24 (relu 5, tanh 10, GRU 4, LSTM 5), with the 18 of above among them, and in 10 the whole program is **one formula**. On part B, 2 (sunspots and Nile, tanh). Two of those formulas, against the law that the network learned, which the method is not told:
+
+| Program found and proved for every length | The law |
+|---|---|
+| y = -0.0097 + 0.55 x0 - 0.449 x0² | 0.55 x0 - 0.45 x0² |
+| y = -0.0023 - 0.923 x1 | main term -0.924 x1, and smaller ones |
+
+x0 is the last input, x1 the one before.
+
+## 6. Second evaluation: the nests. Design, written before any of its networks exists
+
+**Question.** Do the nests, frozen, give verified programs for new networks as often as for the ones that were looked at to build them?
+
+**Frozen:** `nest.py`, `curved.py`, `gates.py` and `sealed.py` as in the commit of this design. **Seed:** the first 8 hexadecimal digits of the name of that commit, as a number.
+
+12 new random laws (10 as they come, 2 with an output out of the language), four kinds, 48 networks, ordinary training. `nest.py` with `seconds` 200, 4 threads for each network, and at most 15 minutes each. The law is never given to it. A network that stops with an error or without time counts as not proved.
+
+"Verified program": the written list of pieces, checked again piece by piece by `check`, which does not use how it was found, at 0.15 at most from the network for every input in [-1, 1] and every length, from its input number k on.
+
+| | Asked | Prediction |
+|---|---|---|
+| Sound | In every proved network: the two false programs rejected (one piece moved by 0.30; the opposite function), and no real sequence farther than the proved distance. **One failure and the method is rejected** | none |
+| Verified programs | at least 18 of 48, and at least 2 in each kind | 22 (tanh 9, relu 5, LSTM 4, GRU 4) |
+| Programs of one single piece | at least 5 | 8 |
+
+Not asked, and said now: real series are not in it, because there the nests close only tanh. The arithmetic is of 64 bits with a margin for rounding, not a second checker with whole numbers.
+
