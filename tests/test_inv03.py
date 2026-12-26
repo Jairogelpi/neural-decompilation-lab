@@ -925,3 +925,19 @@ def test_no_real_step_goes_to_a_cell_without_mark():
         assert seen.any() and seen.mean() < .01                               # it does not mark everything
         checked += 1
     assert checked >= 4
+
+
+def test_window_bounds_hold_every_real_sequence_of_their_cell():
+    import window as D
+    rng, n, j, k = np.random.default_rng(3), 4, 2, 2
+    net = D.network("lag", 0)
+    out, found = D.prove(net, j, k, n, 1, rounds=1, say=lambda s: None)
+    grid, a, A, B, r, most, _ = found
+    cells = rng.integers(0, n, (4000, j + k))
+    e, s = (rng.choice([-1., 1., .3], (4000, q)) for q in (j + k, 16))
+    x, c = grid[cells] + e / n, cells[:, 0] * n + cells[:, 1]
+    h = a[c] + np.einsum("cia,ca->ci", A[c], e[:, :j]) + (r[c] * s) @ B.T
+    y = D.play(net, h, x[:, j:])[1]
+    far = abs(y - x[:, j:] * x[:, j - 1:-1])
+    assert (far <= most[np.ravel_multi_index(cells.T, (n,) * 4)][:, j:]).all()
+    assert abs(float(D.exact(net, x[0], 1, 1.)) - abs(D.play(net, net[-1][None], x[:1])[1] - np.r_[0, x[0, 1:] * x[0, :-1]]).max()) < 1e-12
