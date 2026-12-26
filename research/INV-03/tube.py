@@ -13,6 +13,7 @@ import numpy as np
 
 import decompile as D
 import hidden as H
+from gates import full, gated, play1, symbols
 
 EPS, ROUND = .15, 1e-12
 
@@ -72,7 +73,9 @@ def mix(M, i, G, used, row):
 def step(net, h, G, rho, used, mid, half, at, score, weight, row, S, part, q0):
     """One step of the network on h + G e +- rho, in place, and its output (centre, directions, rounding). score: how much each symbol makes the units doubtful.
     q0: if given, what each unit gets from the rests (their part of h is `part`, their symbols come after S) is known to be at most that."""
-    W, X, b, V, c0, r0, d0, _ = net
+    W, X, b, V, c0, r0, d0, _, kind = net
+    if kind:
+        return output(r0, d0, h, G, rho, gated(net, h, G, rho, used, mid, half, at, score))
     m, n = W.shape
     size = np.zeros(n)
     for i in range(n):
@@ -121,8 +124,13 @@ def step(net, h, G, rho, used, mid, half, at, score, weight, row, S, part, q0):
         if e:
             new += 1
     h[:], G[:], rho[:] = H1, G1, R1
+    return output(r0, d0, h, G, rho, new)
+
+
+@nb.njit(cache=True, fastmath=FAST)
+def output(r0, d0, h, G, rho, new):
     y, slack, Y = d0, ROUND * abs(d0), np.zeros(new)
-    for i in range(n):
+    for i in range(len(h)):
         t = abs(h[i]) + rho[i]
         for g in range(new):
             Y[g] += r0[i] * G[i, g]
@@ -138,7 +146,7 @@ def one(net, law, left, right, low, wide, nz, cells, base, place, e0, e1, a, A, 
     One box of places: e = e0 + e1 * symbol, for the variables, the inputs and the rests. Gives how many cells of arrival there are, and in `rests` and `where` the rest in each and its number.
     far[t]: the largest distance of the outputs. The last value is how far out of their range the variables go."""
     d, j, T, m = len(nz), len(cells), len(base), len(net[7])
-    k, S = (0 if start else T - j), d + T
+    k, S = T - j, d + T
     c, Z, rem, old = np.zeros(d), np.zeros((d, S)), np.zeros(d), 0
     for i in range(d):
         old = old * nz[i] + place[i]
@@ -146,7 +154,7 @@ def one(net, law, left, right, low, wide, nz, cells, base, place, e0, e1, a, A, 
             g = wide[i] / nz[i] / 2
             c[i], Z[i, i] = low[i] + wide[i] * (2 * place[i] + 1) / nz[i] / 2 + g * e0[i], g * e1[i]
             rem[i] = ROUND * (abs(low[i]) + wide[i])
-    G, row = np.zeros((m, S + m + (T if start else k) * len(net[2]))), np.zeros(S + m + T * len(net[2]))
+    G, row = np.zeros((m, S + m + (T if start else k) * symbols(net))), np.zeros(S + m + T * symbols(net))
     if start:
         h, rho, part, q0 = net[7].copy(), np.zeros(m), np.zeros(m), np.zeros(0)
     else:
@@ -319,13 +327,11 @@ def span(law, d):
     return None
 
 
-def play1(net, h, x):
-    W, X, b, V, c0, *_ = net
-    return np.maximum(h @ W.T + x[:, None] * X + b, 0) @ V.T + c0
-
-
 class Tube:
     def __init__(self, net, law, j, k, seed=0, runs=200000, before=30):
+        """With no law, what is proved is the table itself: in each cell of the last j inputs, a straight function of them."""
+        net, self.table = full(net), law is None
+        law = np.zeros((3, 1)) if self.table else law
         self.net, self.law, self.j, self.k, self.d = net, np.array(law, float), j, k, len(law[0]) - 1
         self.left, self.right = parts(H.powers(self.d))
         rng = np.random.default_rng(seed)
@@ -333,7 +339,7 @@ class Tube:
         x = pasts((runs, before), rng)
         length = rng.integers(0, before + 1, runs)                        # the first steps count too
         x = np.where(np.arange(before) < (before - length)[:, None], np.nan, x)
-        h, z = np.tile(net[-1], (runs, 1)), np.zeros((runs, self.d))
+        h, z = np.tile(net[7], (runs, 1)), np.zeros((runs, self.d))
         for t in range(before):
             on, v = ~np.isnan(x[:, t]), np.nan_to_num(x[:, t])
             z = np.where(on[:, None], (H.features(z, v) @ self.law)[:, :self.d], z)
@@ -444,7 +450,7 @@ class Tube:
         C = np.linalg.inv(B)
         gap = abs(np.eye(len(B)) - C @ B).sum(1).max() + 1e-12
         bad = abs(C).sum(1).max() * gap / (1 - gap)
-        C = np.vstack([C, self.net[0]])                                  # the box, and what each unit gets from the rests
+        C = np.vstack([C, self.net[0], self.net[5]])                     # the box, what each unit gets from the rests, and the output
         seen = np.zeros((len(a), len(C)))
         np.maximum.at(seen, number, abs(rest @ C.T))
         nz, cells = shape[:d], shape[d:]
@@ -457,32 +463,44 @@ class Tube:
         grid = np.concatenate([nz, base])
         every = np.arange(int(np.prod(grid)))
         coarse = every // int(np.prod(base[j:]))
-        on, closed, why = np.diff(cut) > 0, False, "turns"
+        on, closed, why, best = np.diff(cut) > 0, False, "turns", None
         first = np.arange(int(np.prod(begin))) + int(np.ravel_multi_index(tuple(zero), tuple(nz)) if d else 0) * int(np.prod(begin))
         for turn in range(turns):
-            f0, soon, p0, o0 = images(*fixed, nz, cells, begin, first, *more, r, True, threads, leaves, good, self.sure)
-            top, far, pieces, out = images(*fixed, nz, cells, base, every[on[coarse]], *more, r, False, threads, leaves, good, self.sure)
+            f0, soon, p0, o0 = images(*fixed, nz, cells, begin, first, *more, r, True, threads, leaves, 1e9 if self.table else good, self.sure)
+            top, far, pieces, out = images(*fixed, nz, cells, base, every[on[coarse]], *more, r, False, threads, leaves, 1e9 if self.table else good, self.sure)
             top = np.maximum(top, f0)
+            for late in range(1, k):                                      # it is used after every input, and not every k: it has to be right from each of the first ones
+                longer = np.concatenate([np.full(late, loose), begin])
+                top = np.maximum(top, images(*fixed, nz, cells, longer, np.arange(int(np.prod(longer))), *more, r, True, threads, leaves, 1e9, self.sure)[0])
             fresh = (top[:, 0] >= 0) & ~on
             hit = on & (top[:, 0] >= 0)
             over = (top > r).any(1) & hit
-            grows, worst = float((top / r)[hit].max()), float(max(far.max(), soon.max()))
+            grows, worst = float((top / r)[hit].max()), float(r[on, -1].max() if self.table else max(far.max(), soon.max()))
             if say:
                 say(f"  turn {turn}: {on.sum()} cells, {fresh.sum()} new, {over.sum()} not inside, grows {grows:.3f}, largest rest {r[on].max():.4f}, output {worst:.4f}, pieces {pieces.mean():.1f} each, {(pieces >= leaves).sum()} at the limit, out of range {max(out, o0):.2g}, {time.perf_counter() - t0:.0f}s")
             closed = bool(not over.any() and not fresh.any() and max(out, o0) == 0)
-            if closed or not (worst < 20 and grows < 1e4) or time.perf_counter() - t0 > seconds:
+            if closed and not self.table and worst > good:                    # another way to the same distance, by the straight functions of the tube
+                worst = min(worst, link(self, shape, dict(a=a, A=A, r=r, on=on), self.law))
+            if closed and (best is None or worst < best[1] * .97):            # what arrives from a tube that is kept is a smaller one: while the output is too far, go on with it, with more cuts
+                best = r, worst, on.copy()
+                if worst > good and time.perf_counter() - t0 < seconds:
+                    r, leaves = np.where(top >= 0, np.minimum(r, top * (1 + 1e-6)), r), min(4 * leaves, 64)
+                    continue
+            if closed or best or not (worst < 20 and grows < 1e4) or time.perf_counter() - t0 > seconds:
                 why = "" if closed else "grows" if not (worst < 20 and grows < 1e4) else "time"
                 break
             on |= fresh
             r = np.where(top > r, top * 1.05, r)
+        if best:
+            closed, why, (r, worst, on) = True, "", best
         return dict(shape=shape.tolist(), j=j, k=k, leaves=leaves, closed=closed, why=why, proved=closed and worst <= EPS, output=worst, turns=turn + 1, grows=grows,
                     cells=int(on.sum()), combinations=int(on[coarse].sum()), pieces=int(pieces.sum()), seconds=round(time.perf_counter() - t0, 1)), dict(a=a, A=A, B=B, r=r, on=on)
 
 
 def program(net, seed=0):
     """A program for the network from its answers only (hidden.discover): nobody says the law. None if none is found."""
-    W, X, b, V, c0, r0, d0, u = net
-    system = (u, lambda h, x: np.maximum(h @ W.T + np.outer(x, X) + b, 0) @ V.T + c0, lambda h: h @ r0 + d0)
+    net = full(net)
+    system = (net[7], lambda h, x: play1(net, h, x), lambda h: h @ net[5] + net[6])
     out, _ = H.discover(system, np.random.default_rng(seed))
     return (out["tried"][-1]["law"], out["tried"][-1]["words"]) if out["found"] else (None, None)
 
@@ -491,8 +509,8 @@ def inside(tube, shape, cert, rng, runs=20000, far=40):
     """Real sequences against the certificate, in every cell and every k steps: a mistake of the code would show here. At most 1."""
     net, d, j, k, shape = tube.net, tube.d, tube.j, tube.k, np.array(shape)
     x, worst = pasts((runs, j + far * k), rng), 0.
-    C = np.vstack([np.linalg.inv(cert["B"]), net[0]])
-    h, z = np.tile(net[-1], (runs, 1)), np.zeros((runs, d))
+    C = np.vstack([np.linalg.inv(cert["B"]), net[0], net[5]])
+    h, z = np.tile(net[7], (runs, 1)), np.zeros((runs, d))
     old = [z]
     for t in range(x.shape[1]):
         h, z = play1(net, h, x[:, t]), (H.features(z, x[:, t]) @ tube.law)[:, :d]
@@ -509,64 +527,178 @@ def inside(tube, shape, cert, rng, runs=20000, far=40):
 def far_from(net, law, rng, runs=200000, long=30):
     """The largest distance found between network and program, and the sequence: over the limit, the program is refuted."""
     x = pasts((runs, long), rng)
-    e = abs(H.run_alone(np.array(law, float), x)[1] - D.answers(net, x))
+    net = full(net)
+    h, y = np.tile(net[7], (runs, 1)), []
+    for t in range(long):
+        h = play1(net, h, x[:, t])
+        y.append(h @ net[5] + net[6])
+    e = abs(H.run_alone(np.array(law, float), x)[1] - np.array(y).T)
     i, t = np.unravel_index(e.argmax(), e.shape)
     return float(e.max()), x[i, :t + 1]
 
 
+def wrong(net, law, rng):
+    """Two false programs: the opposite output, and one number of the program changed as little as makes it false."""
+    law = np.array(law, float)
+    other = law.copy()
+    other[:, -1] *= -1
+    spots = np.argwhere(law)
+    for i, o in rng.permutation(spots):
+        for much in 1.15 ** np.arange(1, 12):
+            near = law.copy()
+            near[i, o] *= much
+            if .16 < far_from(net, near, np.random.default_rng(4), 20000)[0] < 1:
+                return [("opposite output", other), (f"one number x {much:.2f}", near)]
+    return [("opposite output", other)]
+
+
 PLANS = [(2, 2, 4, 16), (2, 3, 4, 16), (3, 2, 4, 16), (3, 3, 4, 16), (2, 2, 4, 32), (2, 4, 2, 16), (4, 2, 4, 16)]      # j, k, cells of the inputs in the middle, cells of the newest input
 
+TABLES = [(2, 2, 4, 32), (3, 2, 4, 32), (3, 3, 4, 32), (4, 2, 4, 16), (4, 3, 4, 16), (5, 2, 4, 16), (6, 2, 4, 8)]      # the same, with no variables: more of the last inputs
 
-def attempt(net, law, seconds=600., most=2 ** 23, say=None):
-    """Several ways to cut, from cheap to dear, until one proves the program."""
-    t0, tried = time.perf_counter(), []
-    for j, k, loose, newest in PLANS:
-        tube = Tube(net, law, j, k)
-        middle = loose ** max(k - j, 0)
-        path = tube.path(most // middle, top=newest)
-        for level in (2 ** 16, 2 ** 19, most):                          # from cheap to dear
+
+def attempt(net, law, seconds=600., most=2 ** 23, say=None, table=False):
+    """Several ways to cut, from cheap to dear, until one proves the program: straight, or by way of a table. With table and no program, the first table near enough is the answer; with one, the best is kept."""
+    t0, tried, tubes, done, plans, kept = time.perf_counter(), [], {}, set(), TABLES if table else PLANS, None
+    for level in (2 ** 16, 2 ** 19, most):
+        last = {(t["j"], t["k"]): (not t["closed"], t["output"]) for t in tried}
+        plans = sorted(plans, key=lambda p: last.get(p[:2], (True, 1e9)))    # first those that closed, by how near the output was
+        for j, k, loose, newest in plans:
+            middle = loose ** max(k - j, 0)
+            if (j, k, newest) not in tubes:
+                tube = Tube(net, None if table else law, j, k)
+                tubes[j, k, newest] = tube, tube.path(most // middle, top=newest)
+            tube, path = tubes[j, k, newest]
             shape = [p for p, _ in path if tube.work(p) * middle <= level][-1]
-            if tried and tried[-1]["shape"] == shape and (tried[-1]["j"], tried[-1]["k"]) == (j, k):
+            if (*shape, j, k) in done:
                 continue
+            done.add((*shape, j, k))
             left_time = seconds - (time.perf_counter() - t0)
             if left_time < 5:
-                return dict(proved=False, tried=tried), None
+                return (kept or (dict(proved=False), None))[0] | dict(tried=tried), kept and kept[1]
             out, cert = tube.prove(shape, 4, loose, seconds=min(left_time, seconds / 3), say=say)
             tried.append({q: out[q] for q in ("shape", "j", "k", "closed", "why", "output", "grows", "turns", "seconds")})
-            if out["proved"]:
+            if out["proved"] and not table:
                 return out | dict(tried=tried), (tube, shape, cert)
-    return dict(proved=False, tried=tried), None
+            if out["closed"] and table:
+                if law is not None:
+                    out["program"] = tried[-1]["program"] = link(tube, shape, cert, law)
+                if out["proved"] and (kept is None or out.get("program", 9) < kept[0].get("program", 9)):
+                    kept = out, (tube, shape, cert)
+                if out["proved"] and (law is None or out["program"] <= EPS):
+                    return kept[0] | dict(tried=tried), kept[1]
+    return (kept or (dict(proved=False), None))[0] | dict(tried=tried), kept and kept[1]
+
+
+@nb.njit(cache=True, parallel=True)
+def between(law, left, right, low, wide, nz, own, cells, cut, top, slope, more, threads):
+    """The largest distance between a program and the straight functions of a tube, for every past, plus that of these to the network in the same cell. Only polynomials: the network is not here.
+    own: the tube has cells of the variables too, and each is cut in `own`; 0 if it is a table of the inputs."""
+    d, j = len(nz), len(cells)
+    grid, worst = np.concatenate((nz * max(own, 1), cells * cut)), np.zeros(threads)
+    for job in nb.prange(int(np.prod(grid))):
+        place, S, cell, inner = D.digits(job, grid), d + j, 0, np.zeros(d + j)
+        c, Z, rem = np.zeros(d), np.zeros((d, S)), np.zeros(d)
+        for i in range(d):
+            c[i], Z[i, i], rem[i] = low[i] + wide[i] * (2 * place[i] + 1) / grid[i] / 2, wide[i] / grid[i] / 2, ROUND * (abs(low[i]) + wide[i])
+            if own:
+                p = place[i] // own
+                cell, inner[i] = cell * nz[i] + p, (2 * (place[i] - p * own) + 1.) / own - 1
+        n, N, w = np.zeros(d + 1), np.zeros((d + 1, S)), np.zeros(d + 1)
+        for t in range(j):
+            q = cells[t] * cut
+            n, N, w = follow(law, left, right, c, Z, rem, (2 * place[d + t] + 1.) / q - 1, 1. / q, d + t)
+            c, Z, rem = n[:d], N[:d].copy(), w[:d]
+            p = place[d + t] // cut
+            cell, inner[d + t] = cell * cells[t] + p, (2 * (place[d + t] - p * cut) + 1.) / cut - 1
+        y, far = n[d] - top[cell], w[d] + more[cell] + 1e-9
+        for i in range(S):
+            y -= slope[cell, i] * inner[i]
+            far += abs(N[d, i] - slope[cell, i] / (own if i < d and own else cut))
+        th = nb.get_thread_id()
+        worst[th] = max(worst[th], abs(y) + far)
+    return worst.max()
+
+
+def link(tube, shape, cert, law):
+    """Network, straight functions of the tube, program: the two distances together, for every length. The first inputs, when the tube does not work yet, go apart: there the network and the program start from their real beginnings."""
+    law, d, j, shape, threads = np.array(law, float), len(law[0]) - 1, tube.j, np.array(shape), nb.get_num_threads()
+    box = (tube.low, tube.low + tube.wide) if tube.d else span(law, d)
+    if box is None:
+        return 1e9
+    left, right = parts(H.powers(d))
+    r0, d0, m = tube.net[5], tube.net[6], len(tube.net[7])
+    low, wide, slope = box[0], np.maximum(box[1] - box[0], 1e-6), np.einsum("m,cmi->ci", r0, cert["A"])
+    nz = shape[:d] if tube.d else np.full(d, {1: 8, 2: 4, 3: 2}[d])
+    slope = slope if tube.d else np.hstack([np.zeros((len(slope), d)), slope])
+    far = between(law, left, right, low, wide, nz, 2 if tube.d else 0, shape[tube.d:], 2, cert["a"] @ r0 + d0, slope, np.where(cert["on"], cert["r"][:, -1], 0. if tube.table else -1e9), threads)
+    begin, one, C = np.full(j, 2 ** int(min(12 / j, 6))), np.ones(d, int), np.vstack([np.eye(m), tube.net[0]])
+    soon = images(tube.net, law, left, right, low, wide, one, np.ones(j, int), begin, np.arange(int(np.prod(begin))), np.zeros((1, m)), np.zeros((1, m, d + j)), np.eye(m), C, 1e-12, np.full((1, len(C)), 1e9), True, threads, 16, EPS / 2, True)[1]
+    return float(max(far, soon.max()))
+
+
+def replay(tube, shape, cert, rng, runs=20000, long=40):
+    """The table running alone, with nothing of the network, against the network: the largest distance from the input number j on."""
+    a, A, r0, d0, x = cert["a"], cert["A"], tube.net[5], tube.net[6], pasts((runs, long), rng)
+    top, slope, shape = a @ r0 + d0, np.einsum("m,cmi->ci", r0, A), np.array(shape)
+    h, worst = np.tile(tube.net[7], (runs, 1)), 0.
+    for t in range(long):
+        h = play1(tube.net, h, x[:, t])
+        if t + 1 >= tube.j:
+            q = x[:, t + 1 - tube.j:t + 1]
+            c = np.clip(((q + 1) / 2 * shape).astype(int), 0, shape - 1)
+            i = np.ravel_multi_index(c.T, tuple(shape))
+            worst = max(worst, float(abs(top[i] + (slope[i] * ((q - ((2 * c + 1) / shape - 1)) * shape)).sum(1) - h @ r0 - d0).max()))
+    return worst
 
 
 def both(net, seed=0, seconds=600., say=None):
-    """Search and proof, one after the other: the program is not given."""
+    """Search and proof, one after the other: the program is not given. The answers: a short program is proved; only a table is proved; not known."""
     t0 = time.perf_counter()
     law, words = program(net, seed)
-    out = dict(found=law is not None, program=words, law=law, search=round(time.perf_counter() - t0, 1))
-    if law is None:
-        return out
-    out["largest_seen"] = far_from(net, law, np.random.default_rng(1))[0]
-    if out["largest_seen"] > EPS:
-        return out | dict(answer="refuted")
-    got, cert = attempt(net, law, seconds, say=say)
-    out |= dict(answer="proved" if got["proved"] else "not known") | got
-    if cert:
-        tube, shape, c = cert
-        out["inside"] = inside(tube, shape, c, np.random.default_rng(2))
-        law = np.array(law, float)
-        out["wrong"] = []
-        for name, change in (("output x 1.25", 1.25), ("output x -1", -1.)):    # the same verifier and the same cells: it must not accept them
-            bad = law.copy()
-            bad[:, -1] *= change
-            tube.law = bad
-            w, _ = tube.prove(shape, 1, seconds=60)
-            e, x = far_from(net, bad, np.random.default_rng(3))
-            out["wrong"].append(dict(name=name, accepted=w["proved"], really_wrong=e > EPS, error=e, sequence=x.tolist()[-6:]))
+    out = dict(found=law is not None, program=words, law=law, search=round(time.perf_counter() - t0, 1), answer="not known")
+    if law is not None:
+        out["largest_seen"] = far_from(net, law, np.random.default_rng(1))[0]
+        if out["largest_seen"] > EPS:
+            out["refuted"], law = True, None
+    got, cert = attempt(net, law, seconds / 3 if law is not None else seconds, say=say, table=True)
+    out["table"], by, straight = got, "table", None
+    if got["proved"]:
+        out["answer"], got["seen"] = "table", replay(*cert, np.random.default_rng(2))
+    if law is not None and got.get("program", 9) <= EPS:
+        out |= dict(answer="proved", output=got["program"])
+    elif law is not None:
+        got, straight = attempt(net, law, seconds * 2 / 3, say=say)
+        out["straight"] = got
+        if got["proved"]:
+            out |= dict(answer="proved", output=got["output"], inside=inside(*straight, np.random.default_rng(2)))
+            by = "straight"
+    if out["answer"] == "proved":
+        out["by"], out["wrong"] = by, []
+        for name, bad in wrong(net, law, np.random.default_rng(3)):      # the same verifier and the same cells: it must not accept them
+            if by == "table":
+                accepted = link(*cert, bad) <= EPS
+            else:
+                tube, shape, _ = straight
+                accepted = Tube(net, bad, tube.j, tube.k).prove(shape, 1, seconds=60)[0]["proved"]
+            e, x = far_from(net, bad, np.random.default_rng(4))
+            out["wrong"].append(dict(name=name, accepted=accepted, really_wrong=e > EPS, error=e, sequence=x.tolist()))
     return out
 
 
 if __name__ == "__main__":
     job = json.loads(sys.argv[1])
+    if "sealed" in job:                                                  # networks of sealed.py: threads are shared, one process for each network
+        for r in json.loads((D.RESULTS / f"{job['sealed']}.json").read_text(encoding="utf8"))[job.get("first", 0):job.get("last")][::job.get("every", 1)]:
+            t0 = time.perf_counter()
+            net = tuple(np.array(q) if isinstance(q, list) else q for q in r["net"])
+            if job.get("table"):
+                got, cert = attempt(net, None, job.get("seconds", 300.), table=True)
+                print(json.dumps(dict(task=r["kind"], seed=r["seed"], text=r["text"], found=True, answer="proved" if got["proved"] else "not known", seen=replay(*cert, np.random.default_rng(2)) if cert else None, total=round(time.perf_counter() - t0, 1)) | got), flush=True)
+                continue
+            out = both(net, 0, job.get("seconds", 600.), say=(lambda s: print(s, flush=True)) if job.get("say") else None)
+            print(json.dumps(dict(task=r["kind"], seed=r["seed"], text=r["text"], trained=r["error"]) | out | dict(total=round(time.perf_counter() - t0, 1))), flush=True)
+        sys.exit()
     if "law" in job:
         net = D.load(job["file"], job["task"], job["seed"])
         tube = Tube(net, job["law"], job["j"], job["k"])

@@ -966,3 +966,35 @@ def test_the_checker_with_whole_numbers_holds_the_points_of_the_sets_and_sees_a_
         assert (abs((h - a[to] - e[:, 2:] @ A[to].T) @ np.linalg.inv(B).T) / r[to]).max() <= rest
     certificate["r"][50][3] //= 100
     assert max(K.Check(certificate, net).block((i, 0, 3, 2))[0] for i in range(0, 16, 5)) > 1
+
+
+def test_sets_of_every_kind_of_network_hold_the_real_points():
+    pytest.importorskip("numba")
+    import gates
+    rng = np.random.default_rng(0)
+    assert max(gates.check(kind, rng, points=500)[0] for kind in (1, 2, 3) for _ in range(15)) <= 0
+
+
+def test_a_table_is_proved_and_a_program_through_it_and_a_false_one_is_not():
+    """A small tanh network that says nearly its input before: 2 tanh(tanh(x / 2))."""
+    pytest.importorskip("numba")
+    import tube as T
+    net = np.array([[0., 0.], [1., 0.]]), np.array([.5, 0.]), np.zeros(2), np.eye(2), np.zeros(2), np.array([0., 2.]), 0., np.zeros(2), 1
+    table = T.Tube(net, None, 2, 2, runs=20000)
+    out, cert = table.prove([8, 8], 4)
+    seen = T.replay(table, [8, 8], cert, np.random.default_rng(1), runs=2000)
+    assert out["proved"] and seen <= out["output"] < .05
+    law = np.zeros((6, 2))                                                # terms 1, a, x, a a, a x, x x; columns a next, output
+    law[2, 0], law[1, 1] = 1, .9
+    bound = T.link(table, [8, 8], cert, law)
+    assert T.far_from(net, law, np.random.default_rng(2), 5000)[0] <= bound <= T.EPS
+    for name, bad in T.wrong(net, law, np.random.default_rng(3)):
+        assert T.far_from(net, bad, np.random.default_rng(4), 5000)[0] > T.EPS < T.link(table, [8, 8], cert, bad), name
+
+
+def test_random_laws_are_the_same_for_the_same_seed_and_always_0_is_wrong():
+    import sealed
+    rules = [rule for kind, rule, _ in sealed.jobs(5, 10, 3)[::4]]
+    assert rules == [rule for kind, rule, _ in sealed.jobs(5, 10, 3)[::4]] and [bool(r["odd"]) for r in rules] == [False] * 10 + [True] * 3
+    x = np.random.default_rng(0).uniform(-1.5, 1.5, (4000, 20)).clip(-1, 1)
+    assert min(abs(sealed.follow(rule, x)).max() for rule in rules) > .3

@@ -44,3 +44,48 @@ Five searches on 2026-12-26 (OpenAlex, arXiv, Exa, Semantic Scholar with limits)
 - Only the combinations that fail are cut, by the input that puts most units in doubt.
 
 **From below.** Programs without memory, y = Σ c·(products of the last inputs), are straight in their numbers c. A few real sequences with weights that cancel all the terms kill *every* program of that form at once (Lean, `few_sequences_kill`; the mathematics is de la Vallée Poussin's). With hitting sets, that gives the least number of terms that any program of the language must have. If a program of that size is proved from above, it is the shortest, and it is shown.
+
+**By links** (`tube.py`, `link`). The proof has two parts, and only the first one looks at the network:
+
+1. *Network and table.* In each cell of the last j inputs (and of the variables, if there are any) the output is a straight function of them, with a proved distance, for every length. That table already runs without the network.
+2. *Table and program.* Two functions of the same inputs, one straight and one polynomial. This is only arithmetic.
+
+The two distances are added. One table serves for any number of programs, true or false, and when no short program exists the table is what is left. So there are four answers: **short program proved**, **only a table proved**, **refuted**, **not known**.
+
+**Any kind of step** (`gates.py`). The sets that are followed are the same for relu, tanh, GRU and LSTM: a sum of symbols. Each curve is put between two parallel lines, and each product of two sets adds one symbol.
+
+## 4. Development (nothing here is an evaluation)
+
+All these networks were used to build the method.
+
+| What was tried | Result |
+|---|---|
+| Straight proof of the program, networks of 16 numbers of memory | *lag* 2 of 2, *two back* 3 of 5, *gate* and *average* not closed |
+| In the combinations that fail in *two back* 1, the exact largest value (integer program) | 3.5 times under our bound, but still outside in 39 to 69 % of them: there the shape of the cell is wrong, not only the count |
+| Better blame for the cuts, smaller boxes by what each unit gets, corners taken away | **Negative.** Little or no gain, and *two back* 0 was lost. Taken out |
+| Growth because of the first memory | **Refuted.** It is in the ordinary steps |
+| How much of the rests is left after k steps, on real sequences | It separates the networks that close from those that do not. Four GRU keep memory that they never use (after 8 steps still 0.21 to 1.00). That is the case that section 1 leaves out: the memory has to forget, not only the output |
+| By links instead of straight | The proved distance is now near the largest one seen: 0.033 against 0.024; before, 4 or 5 times larger |
+| Laws that the language cannot write (absolute value, sine, maximum, cube) | The search says "no program" in 16 of 16. It does not invent one |
+| Networks that learned real series, with ordinary training | **None forgets**: a difference in the memory grows 1.4 to 9 times. Nothing can be proved |
+| The same, when the training asks to forget | The rests go to 0.00 to 0.06 after 8 steps and the error in data never seen does not change much (sea: 0.186 without, 0.186 to 0.195 with) |
+
+## 5. Evaluation: design, written before any of its networks exists
+
+**Question.** Does the method, frozen, take new networks of four kinds, that learned laws nobody chose, to programs that run without them and are proved for every length? And when nobody knows the rule?
+
+**Frozen:** `tube.py`, `gates.py` and `sealed.py` as in the commit of this design. **Seed:** the first 8 hexadecimal digits of the name of that commit, as a number. Nobody can choose it.
+
+- **Part A.** 12 random laws (10 as they come, 2 with an output out of the language), each learned by a relu, a tanh, a GRU and an LSTM network: 48 networks, with ordinary training. At most 400 seconds each, with 16 threads.
+- **Part B.** Networks that learned to say the next value of three real series not used before (sunspots, flow of the Nile, inflation), four kinds: 12 networks. The training asks them to forget (weight 30). At most 400 seconds each.
+
+"Verified program": a short program, or a table, with a proved distance to the network of at most 0.15 for every input in [-1, 1] and every length (a table, from its input number j on). Every network counts, also those that learned badly.
+
+| | Asked | Prediction |
+|---|---|---|
+| Sound | No false program accepted (the opposite output, and one number changed as little as makes it false), and no real sequence out of a proved distance. **One failure and the method is rejected** | none |
+| A, verified programs | at least 24 of 48, and at least 4 of 12 in each kind | 34 (relu 10, tanh 10, LSTM 8, GRU 6) |
+| A, short programs | at least 16 of the 40 with laws as they come | 22 |
+| B, verified programs | at least 4 of 12 | 6, relu the worst |
+
+If a part fails, it is written as failed, and there is no second evaluation with the same laws.
