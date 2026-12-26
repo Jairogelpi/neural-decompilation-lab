@@ -48,7 +48,7 @@ These are known facts of simulation relations and invariant sets, written for ou
 
 ## Answered by experiment
 
-- Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17
+- Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17. In 20 more, of four laws, it proves 17; the 3 left are of *damped swing* and have almost no room. Section 19. With the inputs in ±0.9 the 3 are proved too: the program was the rule, and the network failed in a corner. Section 20
 
 ## Literature read for this
 

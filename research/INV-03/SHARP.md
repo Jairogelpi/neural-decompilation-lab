@@ -753,3 +753,80 @@ Data: [reach.json](results/reach.json). About 6 minutes of calculation in a mach
 **Criteria.** *It serves for other laws:* at least 6 of the 11 that are not *variance*. *It works in the whole:* at least 14 of the 20. Thrown away with one wrong program accepted, one point that leaves or one real state outside.
 
 **Prediction:** 16 of 20: 8 of 9 of *variance*, the 6 of *twice smoothed*, *running product* and one of *damped swing*. The other three of *damped swing* reach 0.88 to 1.00 of the limit with real sequences, so they have almost no room, and theory says that such a case may stay without an answer.
+
+**Result, 2026-12-26: 17 of 20 proved, and 8 of the 11 that are not *variance*. Both criteria are met.** The 20 wrong programs are rejected. In the 17, every real state is inside, and none of the 200,000 points of each one leaves. Data: `results/reach_all.json`.
+
+| Law | Proved | Not decided |
+|---|---|---|
+| *variance 0.6* | 9 of 9 | |
+| *twice smoothed* | 6 of 6 | |
+| *running product* | 1 of 1 | |
+| *damped swing* | 1 of 4 (201) | 1202, 1210, 1212 |
+
+**The aims, in the 17 proved:**
+
+| Aim | Result |
+|---|---|
+| Extracted automatically | On 4,000 sequences of 60 steps the program is at 0.09 of the limit from the true rule or less, and at 0.02 or less in 11 of 17. This is measured, not proved. The form was given by us: two variables and degree 2 |
+| Readable | 6 to 9 terms, where the true rule has 6 or 8. In *variance* 7 of 9 programs have one term more: they use other variables than our rule |
+| Independent | All run without the network |
+| Causal | The memory can be replaced by the one of the program in 96 % of the states or more in 14 of 17. In the other three: 1213 76 %, 207 88 %, *twice smoothed* 210 **51 %**. The rest is 15 % of the memory at most. Only between steps, not inside a step |
+| Verified | 17 for every length. The arithmetic is of 64 bits without error bars, and no independent checker has read the cells |
+
+**Against the prediction (16):** one more. *Variance* was 9 and not 8. The three of *damped swing* that were in doubt are the three that stay.
+
+**The three not decided are not refuted.** Up to level 2 an output can go out of the limit with these cells. Only 1202 tried level 3, and it ran out of time. Their programs already differ from the network by 0.88 to 1.00 of the limit with real sequences. *Hypothesis, written after the run:* a more exact program would do more than smaller cells. **Refuted the same day** (section 20): the three programs are the true rule to 0.5 % of the limit, for any input and any length. What goes away from the rule is the network.
+
+**How strong are the wrong programs?** All differ from their network by more than the limit, measured before the try. The hardest is the one of 1211, at 1.04 times the limit. The one of 210 (*variance*) is a weak control: it is already 2 times the limit from the right program in the first step, and it is rejected before any cell.
+
+**What it does not say:** how often the method works, because the networks were used before; and nothing about more than 2 numbers of memory.
+
+## 20. The question was too hard: not *if* the program is right, but *where* (2026-12-26)
+
+**Status:** exploratory. All the networks were used before, and the range 0.9 was chosen after looking. The predictions are in the first lines of [ledger.py](ledger.py) and [domain.py](domain.py), written before each run.
+
+### Who fails in the three networks of *damped swing*?
+
+These programs are linear, so their worst difference from the true rule, for any input and any length, is a sum that can be calculated ([domain_look.py](domain_look.py)).
+
+| Network | Program against the true rule, exact | Network against the rule, worst found, inputs in ±1 | The same, inputs in ±0.9 |
+|---|---|---|---|
+| 1202 | 0.005 of the limit | 0.97 | 0.17 |
+| 1210 | 0.001 | 0.88 | 0.08 |
+| 1212 | 0.0007 | 0.87 | 0.07 |
+
+**The program is the rule, and it is the network that goes away from it**, when all the inputs push in time, as in a swing. That takes the memory to 1.26, and random sequences reach 0.99. So our hypothesis of section 19 (a more exact program is needed) is false.
+
+### The proof in a smaller domain
+
+The method of section 17, not touched, with the inputs measured in units of 0.9 ([domain.py](domain.py), [data](results/domain.json)).
+
+| Network | Inputs in ±1 (section 19) | Inputs in ±0.9 | Its wrong program |
+|---|---|---|---|
+| 1202 | Not decided | **Proved** at level 1, 9.5 million cells, 124 s | Rejected (2.4 times the limit) |
+| 1210 | Not decided | **Proved** at level 1, 9.7 million cells, 133 s | Rejected (2.7) |
+| 1212 | Not decided | **Proved** at level 1, 11.6 million cells, 145 s | Rejected (4.9) |
+
+Every real state is inside and none of the 200,000 points of each leaves. **The prediction (the three, at level 0 or 1) was right.** The memory can be replaced by the one of the program in 98 % of the states.
+
+**This does not make 20 of 20 in section 19.** With the inputs in ±1 they are still 17: here the question is easier, and we chose it after seeing where they fail. For this to be a method, the machine has to look for the largest domain by itself.
+
+### The networks with 16 numbers of memory: what is needed for a proof
+
+A look at the 55 that were already trained, on the laptop ([ledger.py](ledger.py), [data](results/ledger.json)). The error of the output is exactly a sum of past debts of the program, each at its price for this output. The equality holds to 2e-15 in the 81 networks.
+
+| Prediction | Result |
+|---|---|
+| Without signs the sum is at most 2 times the real error in most networks | True in 36 of 55 |
+| 4 directions of the memory or fewer are enough in half of the networks | True in 38 of 55, but it goes up to 11 |
+| Where all the states together need more than 4, each state apart needs 4 or fewer | True in 17 of 17. **A part of it is only having fewer data:** the median goes from 7 to 5 with cells at random, and to 2 with the real ones |
+| One box for each state, with axes of its own, closes in half of the networks or more | True: 53 of 55 in 6 or 8 steps |
+| ... and in more networks than with the same axes for all | **False.** In 8 steps, 53 and 53. In 4 steps, 40 and 36 |
+
+**What it says:** a different set of axes for each state is not worth it. What closes the box is to look at more steps at once: with 1 step it closes in 4 of 55, with 8 in 53.
+
+**What it does not say:** that they can be proved. Only real pairs of states were asked, so a "no" is a real no and a "yes" is only a hope. A proof has to cover every input of those 6 or 8 steps, and there our bounds failed before ([SHADOW.md](SHADOW.md), section 9).
+
+### What is known and what is not
+
+Known: [directions that depend on the state](https://www.proceedings.com/content/068/068431-1242open.pdf) in recurrent networks, [errors that depend on the state](https://arxiv.org/abs/2509.17739) in abstractions, [formulas that generalise better than their network](https://arxiv.org/abs/2006.11287), [the largest verified set of inputs](https://arxiv.org/abs/2408.08824) of a network, and errors weighted by their effect on the output (dual weighted residuals). We have not found the whole chain: from a trained recurrent network, a program **and the domain where it is proved for every length**. It was a short search, by abstracts, so this is "not found" and not "new".
