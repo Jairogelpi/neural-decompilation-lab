@@ -1225,3 +1225,63 @@ def test_a_program_comes_out_of_answers_alone():
     assert ask.sampled(answers, p | dict(laws=-p["laws"]), 1, 3, part=1e-2)[0]["worst"] > .3
     x, w = ask.streams(np.random.default_rng(0), 5, 7, 3)
     assert x.shape == w.shape == (5, 7) and abs(x).max() <= 1 and set(w.ravel()) <= {0, 1, 2}
+
+
+def test_balls_prove_a_near_program_for_every_stream_and_refuse_a_wrong_one():
+    pytest.importorskip("numba")
+    import cover
+    import enough as E
+
+    class Toy:
+        """A network of one tanh and one relu, and a formula that is near, or that is not."""
+        start = np.zeros(3)
+
+        def __init__(self, a, b):
+            self.a, self.b = a, b
+
+        def step(self, s, x):
+            u = .6 * s[:1] + .5 * x
+            z = self.a * (.6 * s[2:3] + .5 * x)
+            return E.join(E.curve("tanh", u), E.curve("relu", .3 * s[1:2] + .4 * x + .1), cover.clip(z + self.b * z * z * z))
+
+        def apart(self, s, x):
+            return s[:1] - s[2:3] + .1 * s[1:2] - .02
+
+    class Bent(cover.Ruler):
+        """A ruler that changes with the state, written by hand."""
+        def __init__(self):
+            self.middle, self.width, self.P = np.zeros(3), np.array([.4, .3, .4]), np.diag([1., .3, 1.])
+            self.B = np.random.default_rng(3).uniform(-.08, .08, (3, 3, 3))
+
+    ruler = Bent()
+    good, bad = cover.cover(Toy(.97, -.22), ruler, .05, limit=.2), cover.cover(Toy(-.97, .22), ruler, .05, limit=.2)
+    assert good["proved"] and not bad["proved"] and bad["why"] == "answers" and bad["replayed"] > .2      # refused with a list of inputs that really fails
+    rng = np.random.default_rng(0)
+    s, most = np.zeros((3, 5000)), 0
+    for _ in range(60):
+        x = rng.choice([-1., 1., 0.], (1, 5000)) * rng.random((1, 5000)) ** .2
+        most, s = max(most, abs(Toy(.97, -.22).apart(s, x)).max()), Toy(.97, -.22).step(s, x)
+    assert .05 < most <= good["distance"] <= .2
+    c, r, a, h = rng.uniform(-.8, .8, (3, 40)), .2, rng.uniform(-.9, .9, 40), np.full(40, .1)       # and each look: no point of the ball goes farther than what is said
+    _, far, U, there, still, moved, V, corners = cover.look(Toy(.97, -.22), ruler, c.T, np.full(40, r), a, h)
+    for i in range(40):
+        d = rng.normal(size=(3, 2000))
+        inside, x = c[:, [i]] + np.linalg.inv(ruler(c.T[[i]])[0]) @ (r * d / np.linalg.norm(d, axis=0)), a[i] + h[i] * rng.uniform(-1, 1, (1, 2000))
+        gone = np.linalg.norm(there[i] @ (Toy(.97, -.22).step(inside, x) - U.v[:, [i]]), axis=0).max()
+        assert gone <= still[i] + moved[i] and abs(Toy(.97, -.22).apart(inside, x)).max() <= far[i]
+        if not corners[i]:                                                                    # and the same in a part of the piece, that is not looked at again
+            z, less, more = cover.finer(V, np.array([i]), np.array([.5]), np.array([.25]))
+            part = a[i] + h[i] * (.5 + .25 * (x - a[i]) / h[i])
+            assert np.linalg.norm(there[i] @ Toy(.97, -.22).step(inside, part) - z.T, axis=0).max() <= less[0] + more[0]
+
+
+def test_the_printed_program_is_the_one_that_is_tested():
+    pytest.importorskip("torch"), pytest.importorskip("numba")
+    import ask
+    import loop
+    rng, es = np.random.default_rng(0), ask.powers(2, 3)
+    p = ask.rounded(dict(go=np.zeros((1, 1), int), k0=0, z0=rng.normal(size=2) / 9, laws=rng.normal(size=(1, 2, len(es))) * .123456789, outs=rng.normal(size=(1, len(es))) * 1e-3, degree=3, numbers=2))
+    p["laws"][0, 1, 3:9] = 0
+    x, w = ask.streams(rng, 50, 40, 1)
+    again = loop.back(ask.text(p))
+    assert ask.text(again) == ask.text(p) and np.allclose(ask.run(again, x, w), ask.run(p, x, w), atol=1e-12)

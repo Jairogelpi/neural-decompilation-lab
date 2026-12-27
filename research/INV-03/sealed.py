@@ -52,6 +52,7 @@ def series(name):
     y = dict(sunspots=lambda: sm.datasets.sunspots.load_pandas().data["SUNACTIVITY"].values,
              sea=lambda: sm.datasets.elnino.load_pandas().data.iloc[:, 1:].values.ravel(),
              nile=lambda: sm.datasets.nile.load_pandas().data["volume"].values,
+             interest=lambda: sm.datasets.macrodata.load_pandas().data["tbilrate"].values,
              jobless=lambda: sm.datasets.macrodata.load_pandas().data["unemp"].values,
              inflation=lambda: sm.datasets.macrodata.load_pandas().data["infl"].values)[name]()
     y = np.asarray(y, float)

@@ -22,6 +22,7 @@ D = torch.float64
 # --- streams, and networks that only answer
 
 NATURAL = []                                                             # a real series, when the streams have to be like it
+HARD = []                                                                # lists of inputs with which a program failed: only for the fit, never in the streams of the test
 
 
 def streams(rng, runs, long, n):
@@ -299,6 +300,9 @@ def polish(answers, p, rounds, seed=4, long=40, many=8000, masks=None):
     """All the formulas together, so that the program run alone stays near the network: Adam on real streams, with most weight where it is worst."""
     n, rng = len(p["go"]), np.random.default_rng(seed)
     X, W = streams(rng, many, long, n)
+    for q in HARD:                                                       # some streams begin near them
+        some, q = rng.choice(many, 600), np.array(q)[-long:]
+        X[some, :len(q)] = (q + rng.uniform(-.1, .1, (600, len(q))) * rng.integers(0, 2, (600, 1))).clip(-1, 1)
     X, W, Y, go = torch.tensor(X), torch.tensor(W), torch.tensor(answers(X, W)), torch.tensor(p["go"])
     q = [torch.tensor(p[k], requires_grad=True) for k in ("laws", "outs", "z0")]
     masks = [v.detach() != 0 for v in q[:2]]
@@ -381,10 +385,15 @@ def sampled(answers, p, n, seed, part=1e-4, doubt=1e-9, long=LONG):
     return dict(streams=many, worst=float(worst.max()), ordinary=float(np.median(worst)), part=part, doubt=doubt), worst
 
 
+def rounded(p):
+    """The program that is printed is the one that is tested: four figures."""
+    return p | {k: np.array([float(f"{v:.4g}") for v in np.ravel(p[k])]).reshape(np.shape(p[k])) for k in ("laws", "outs", "z0")}
+
+
 def text(p):
     names, n, es = "abc"[:p["numbers"]] + "x", len(p["go"]), powers(p["numbers"], p["degree"])
-    one = lambda C: " ".join(f"{a:+.3g}" + "".join(f" {m}" + (f"^{q}" if q > 1 else "") for m, q in zip(names, e) if q) for a, e in zip(C, es) if a) or "0"
-    rows = [f"start: mode {p['k0']}, " + ", ".join(f"{m} = {v:.3g}" for m, v in zip(names, p["z0"]))]
+    one = lambda C: " ".join(f"{a:+.4g}" + "".join(f" {m}" + (f"^{q}" if q > 1 else "") for m, q in zip(names, e) if q) for a, e in zip(C, es) if a) or "0"
+    rows = [f"start: mode {p['k0']}, " + ", ".join(f"{m} = {v:.4g}" for m, v in zip(names, p["z0"]))]
     return rows + [f"mode {i // n}, word {i % n}: answer = {one(p['outs'][i])}; " + "; ".join(f"next {m} = {one(C)}" for m, C in zip(names, p["laws"][i])) + f"; mode {p['go'][i % n][i // n]}" for i in range(len(p["outs"]))]
 
 
@@ -398,7 +407,7 @@ def whole(job):
     say = lambda *q: print(name, *q, round(time.time() - t0), "s", flush=True)
     row = dict(kind=r["kind"], seed=r["seed"], modes=len(r["rule"]["go"][0]) if n > 1 else 1, learned=round(r["error"], 4))
     got = extract(answers, n, say=say)
-    p, far = got
+    p, far = rounded(got[0]), got[1]
     row |= dict(seconds=round(time.time() - t0), found=len(p["go"][0]), numbers=p["numbers"], degree=p["degree"], terms=size(p), chosen=round(far, 4), program=text(p))
     said, _ = sampled(answers, p, n, seed, **more)
     _, again = sampled(answers, p, n, seed + 1, **more)                    # does it hold for as many streams more?

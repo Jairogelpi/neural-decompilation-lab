@@ -13,9 +13,9 @@ import numpy as np
 import torch
 
 import ask
+import cover
 import enough as E
 import kinds
-import recent
 import two
 
 D = torch.float64
@@ -46,7 +46,7 @@ def machine(r):
 
 def numbers(lines):
     """step(z, x), answer(z, x), start of the printed program."""
-    names, z0, out, laws = recent.read(lines)
+    names, z0, out, laws = cover.read(lines)
 
     def formula(F, z, x):
         v = dict(zip(names, z.T)) | {"x": x}

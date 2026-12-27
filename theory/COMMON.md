@@ -441,8 +441,95 @@ So in the networks that forget, "almost every" was in practice "every", as `ever
 
 ### Limits, and a hypothesis that was wrong
 
-- **Networks trained with real measures** (sunspots, the sea, the Nile; `results/series_eval.json`, `results/ask_series.json`): only 1 of 12 has a program within .15. We thought that it was because the streams were not like their data. With streams made of pieces of their own series (`results/ask_natural.json`) most are nearer, and still only 1 of 12 is within .15. *Hypothesis:* they saw few data and learned a wild function, and no short formula of three numbers is near it. The procedure says so and gives the distance.
+- **Networks trained with real measures** (sunspots, inflation, the Nile. *Corrected on 2026-12-27: we had written "the sea", and the third series was inflation*; `results/series_eval.json`, `results/ask_series.json`): only 1 of 12 has a program within .15. We thought that it was because the streams were not like their data. With streams made of pieces of their own series (`results/ask_natural.json`) most are nearer, and still only 1 of 12 is within .15. *Hypothesis:* they saw few data and learned a wild function, and no short formula of three numbers is near it. The procedure says so and gives the distance.
 - Programs of three numbers can be long tables. Near is not readable.
 - Transformers are the weak kind: 2 of 8. **Nothing here says that a language model has a short program.**
 - One number as input, and up to three words.
 - It says what the network answers, also under any change of its inputs. It does not say how the inside does it.
+
+## 16. Every stream, at the price of what is remembered
+
+Section 15 proves almost every stream. Here is what was missing: a proof for **every** stream of **any** length, for a program that nobody gave, and at a price that does not grow with the length nor with the number of weights. [cover.py](../research/INV-03/cover.py), [loop.py](../research/INV-03/loop.py), [Cover.lean](Theory/Cover.lean).
+
+**The idea.** The lists of inputs grow without end, but the states where they end do not: most lists end near a state already seen. So what is counted is states. The network and the printed program are one machine, with one state.
+
+1. Take the start, with a small ball around it. Give it one more input, in pieces. For each piece, prove that the whole ball lands inside a ball that is already there. If there is none, make one where it landed.
+2. In each ball, prove that the two answers are within the limit.
+3. When no ball is left to look at, **every stream of every length is proved**. If a ball fails, go back through the balls it came from: that is a list of inputs, and it is given to the real network. If it really fails, the program is wrong, and the list goes back to the fit.
+
+| What makes it cheap | Why |
+|---|---|
+| **A ruler that changes with the state.** Distances near s are measured with |P(s) d|, and P(s) is learned so that few balls are needed | A machine that forgets may stretch a distance now and shrink it two inputs later. With one ruler for all states that is seen only in many steps at once, and the pieces of the input multiply. With a ruler for each state it is seen in one step |
+| **The first two orders are kept exact**, and the rest with its sign | What cancels between the network and the program does cancel. The rest falls with the cube of the radius |
+| **Pieces of the input are cut without running the network again** | The two orders that are known say where each part goes |
+| **The radius that leaves most room** is measured before | The number of balls is a power of that room |
+
+Development, the same networks and programs of section 15:
+
+| Network | One ruler for all states | A ruler for each state |
+|---|---|---|
+| LSTM, law 6 | 819,483 balls in 1,200 s, 761,754 left | **proved: 3,104 balls, 22 s** |
+| tanh, law 3 | proved: 73,136 balls, 468 s | **3,768 balls, 21 s** |
+| Differential equation, law 7 | 142,041 balls in 600 s, not finished | **382 balls, 2 s** |
+| GRU, law 6 | 722,075 balls in 1,200 s, 687,834 left | 212,011 balls in 900 s, 139,498 left |
+
+(The two columns differ also in how the rest is kept, and that is most of the difference for the differential equation.)
+
+**It found a mistake of ours.** The program of tanh, law 0, had passed the test of section 15 with .050, and the search came to a list of three inputs where the real distance is .233. The reason was not a rare stream: we tested the program with all its figures and **printed it with three**, and this one, of 56 terms, does not stand that. Of the 85 programs of the small networks it is the only one that goes out of the limit as printed (60,000 streams each; the largest change of the others is .008). The programs of the larger networks of section 15 were not looked at again. Now a program is rounded first, to four figures, and what is tested and proved is what is printed.
+
+Lean, no `sorry`, usual axioms:
+
+| Theorem | Says |
+|---|---|
+| `every_stream`, `every_stream_with_rulers` | The three steps above are a proof for every stream of any length, with a radius and a ruler for each ball |
+| `at_least` | **Nobody can do it with fewer balls** of radius t than reached states that are more than 2t from each other |
+| `at_most` | Centres more than q from each other are at most as many as the balls of radius q/2 that cover the place where they are |
+
+So the price is the size of the set of states *as seen by the ruler*. It is not the number of lists nor the number of weights. It is still a power of how many independent things are remembered: the wall of section 14 does not go away, and `at_least` says that it cannot for balls.
+
+**Not ours.** Measuring distances with a ruler that changes with the state is contraction analysis (Lohmiller and Slotine 1998); learning it with a network and proving it is done for control ([2504.17102](https://arxiv.org/abs/2504.17102), [2611.21247](https://arxiv.org/abs/2611.21247)). A finite cover of the states of a machine that forgets is a symbolic abstraction (Girard, Pola and Tabuada). Sets that end by holding themselves, for networks in a loop and without end of time: [Bacci, Giacobbe and Parker 2021](https://doi.org/10.24963/ijcai.2021/297). *What we did not find, in a few searches by abstracts:* all this for a trained network **together with a program extracted from it**, with the ruler chosen to need fewest balls, and with the failure going back to the program. "Not found" is not "new".
+
+**What is not proved.** The arithmetic is of 64 bits with a margin of one part in 10⁹ that Lean does not check. Inputs in [-1, 1], one number for each step.
+
+## 17. How it computes inside
+
+The program comes only from answers. [swap.py](../research/INV-03/swap.py) opens the memory and asks if the number of the program is there and if the network uses it. Two pasts, p and q. In the memory after p, **only** as many directions as numbers has the program are changed, to what they say after q. If the program is how it computes, the network answers from there what the *program* says from q. And if everything else is changed and those directions are not, it goes on as from p.
+
+Development, 72 networks (60 small, 12 with 128 and 256 numbers of memory), 54 with memory in their program. 207,223 pairs of pasts never used before, 40,000 for the large ones, 8 future inputs:
+
+| | |
+|---|---|
+| Usual error within .1 | 48 of 54 (nothing changed: .11 to .41; other directions, as many, at random: about the same as nothing) |
+| Largest error of all the pairs within .15 | 28 of 54 |
+| Large GRU and LSTM: **one direction** of 128 or 256 has the number, in the 5 laws of one number | largest .066 to .151 |
+| It fails | Attention over a window, law 6: its memory is the inputs as they came, and it multiplies them when it answers. The number of the program is nowhere inside. **There the program is right in every answer and is not how it computes** |
+
+So in most networks the program names a real part of the memory, a line in it, and the network uses it. In others it does not, and the test says which. It is about the memory between steps, not about the operations inside one step.
+
+## 18. Real measures, and transformers
+
+**Transformers.** The cause of the 0 of 8 was not where we looked (more training, or weights for each age: refuted, the error stayed at .65). With equal inputs an average is the same after one as after many, so **a network that only averages cannot know that it is at the beginning**. With one mark at the start, and a learned weight for each of the last 16 ages, 8 of 8 learn their law (largest error .004 to .034) and 7 of the 7 finished have a program within .15, with 3 to 23 terms. In the five laws that need memory the answer of the program uses it. For the law 4: `answer = -.143 a - .195 x - .716 a x; next a = -.41 a - .56 x`. The guarantee is that of section 15: its attention is over all the past, and section 16 is not tried on it.
+
+**Real measures.** The limit of .15 asked for something that nobody can know. Four networks of different kinds trained with the same series are at .21 to 1.15 from each other: what the data did not decide is chance. [real.py](../research/INV-03/real.py) uses as limit the distance to the nearest of the others ("twins"), and measures what the program is worth on the last 20 % of the series, that nobody saw. Development, 12 networks: the error of the program is at most 1.05 times that of its network in 9, and it is nearer to its network than any twin in 8. In the Nile all the programs predict better than their networks, and a line of three values better than all: those networks had learned little. These programs have 20 to 136 terms: **useful, and not short**.
+
+## 19. Evaluation of sections 16 to 18. Design, written before any of its networks exists
+
+**Question.** Does the frozen procedure prove, for every stream, programs that nobody gave, in new networks of seven kinds; and do sections 17 and 18 hold in new networks?
+
+**Frozen:** `ask.py`, `cover.py`, `loop.py`, `swap.py`, `real.py`, `every.py`, `kinds.py`, `sealed.py`, `two.py`, `enough.py` as in the commit of this design. **Seed:** the first 8 hexadecimal digits of the name of that commit, as a number. One attempt, nothing trained again, no network left out.
+
+- **A.** 6 new random laws, seven kinds each: relu, tanh, GRU, LSTM, state space, attention over three inputs, differential equation. 42 networks, trained as in section 13 (4,000 steps). One thread and at most 90 minutes for each one, from the network to its answer: *proved for every stream within .15*, or *not known*.
+- **B.** 8 new laws, transformer with a start, 9,000 steps. The guarantee of section 15. No limit of time.
+- **C.** Three series not used before to extract anything: the sea (temperature of each month), jobless and interest (United States). Four kinds, 12 networks, trained as `series_eval`.
+- **D.** `swap.py` on the networks of A whose program has memory, with 207,223 pairs.
+
+| | Asked | Prediction |
+|---|---|---|
+| Sound | Each proof refuses its wrong program (one coefficient changed until a real state passes the limit by 5 %). No stream, of 207,223 and of an attack that looks for the worst, passes the bound proved. **One failure and the method is rejected** | none |
+| A | at least 21 of 42 proved, and at least 2 of 6 in each kind | 28 |
+| A, short | half of the programs proved with 30 terms or less | yes |
+| B | at least 6 of 8 within .15, and the answer uses the memory in every law where leaving it out is further than .15 | 7 |
+| C | error in the part not seen at most 1.05 times that of its network in 9 of 12; nearer to its network than any twin in 8 of 12 | 9 and 8 |
+| D | usual error within .1 in three quarters of the networks; largest within .15 in one third; and in three quarters the same number of directions at random is at least twice as bad | 85 %, 40 %, 80 % |
+
+The evaluation of section 13 proved 12 of 70 in these seven kinds, tanh, LSTM and differential equation none.

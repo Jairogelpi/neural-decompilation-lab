@@ -26,7 +26,12 @@ The form of the program (two variables, degree 2) is given by us. Causal means b
 3. **New networks, with the method frozen**, wrong programs near the limit, and three answers: proved, refuted, not decided. It is the only part that can be called an evaluation.
 4. A small independent checker of the cells, with error bars ([CHECKER.md](research/INV-03/CHECKER.md)).
 
-**Start here since 2026-12-27:** COMMON.md, section 15 and `research/INV-03/ask.py`. A program out of any network only by asking it, 96 of 112 new networks. Open: a proved η for `every_stream`, transformers (2 of 8, also with more time), and networks trained with real data.
+**Start here since 2026-12-27:** COMMON.md, sections 15 to 19.
+- `research/INV-03/ask.py`: a program out of any network only by asking it, for almost every stream (96 of 112 new networks).
+- `cover.py` and `loop.py`: the same program proved for **every** stream of any length, with balls around states and a ruler that changes with the state; when it fails, the list of inputs goes back to the fit. Small networks (4 to 9 numbers of state).
+- `swap.py`: is the number of the program inside the network, and does it use it?
+- `real.py`: networks trained with real measures; the limit is the distance to a twin network.
+- Open: the large networks and the transformers for every stream, short programs from real measures, the arithmetic of the proof, programs that are not polynomials, language models.
 
 ## Already tried: do not repeat without a new reason
 
@@ -36,6 +41,10 @@ The form of the program (two variables, degree 2) is given by us. Causal means b
 - One shape of the rest for all the states: box, ellipse, polygon, zones (SHARP.md, sections 13 to 15).
 - Different axes for each state of the program: no better than the same for all (section 20).
 - Two numbers in each mode, turned coordinates and ever smaller cells for the networks that failed the evaluation of the search: nothing new proved (COMMON.md, section 14; local branch `inv-03-two-numbers`).
+- Lists of the last k inputs instead of states, to prove every stream: k has to be 7 to 12, and they do not end (`recent.py` and `lists.py`, in commit 680cfaa; COMMON.md, section 16).
+- One ruler for all the states: it is seen to forget only in several steps at once, and the pieces of the input multiply (section 16).
+- More training, or weights for each age, for the transformers of section 15: what they needed was a mark at the start (section 18).
+- A curve instead of a line for the number of the program inside the network: not better (section 17).
 - To look for the operations inside one calculation: they have no single answer (INV-01.07).
 
 ## Rules
