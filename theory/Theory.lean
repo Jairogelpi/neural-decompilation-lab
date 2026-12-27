@@ -9,3 +9,4 @@ import Theory.Chain
 import Theory.Noise
 import Theory.TwoAnswers
 import Theory.Fastest
+import Theory.Wall

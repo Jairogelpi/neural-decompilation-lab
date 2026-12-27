@@ -307,3 +307,40 @@ What was proved is short: in A, 2 to 13 terms; in B, 26 to 44 for two modes and 
 - In the other 31 a near program was found, 16 of them within .06, and the proof did not close: 6 tanh and 6 LSTM, with 6 numbers, are here. The network does shrink the rest, but not each of its coordinates: the intervals grow in coordinates that are turned.
 
 *What cannot be said:* that this is worse or better than the certificate of section 7, that proved 18 of 60. The laws are others.
+
+## 14. After the evaluation: what was tried, and why no method can always be cheap
+
+### A second look at the networks that failed. Development, negative
+
+42 of the 58 networks of part A that had failed were looked at again, with three changes: programs with **two** numbers in each mode; coordinates of the rest turned until each step makes them shrink; and cells that go on being halved while it helps, and not only down to .0025.
+
+**Extraction got better, proof did not.** With one number, 30 of the 42 had a program near on real sequences (less than .12 away). With one or two, 39: nine more, seven of them from two random laws, at .03 to .07. And **0 of 42 were proved**, with 23 minutes or less for each in one thread.
+
+The steps do shrink in the new coordinates (in one LSTM the largest row goes from .96 to .68, in one tanh from 1.36 to .72), and the interval of each cell still grows, also with cells 16 times smaller. So neither the coordinates nor the size of the cells were what was missing in these networks. *Hypothesis:* they remember more numbers than the two or three that the search can cut, and what is not cut has to fit in one interval. The estimate that said "this one should close" (.06 to .15 in seven networks) was wrong: it uses the slopes at the real memories and not those in the whole interval.
+
+What each network gave: `research/INV-03/results/second_look.json`. The code is not in this branch. It is kept in the local branch `inv-03-two-numbers`, with no tests run on it.
+
+### The wall
+
+| Statement | State |
+|---|---|
+| **No table is always small.** The network that keeps its last n inputs, numbers from 0 to 1, and answers with the oldest, is continuous, lives in a closed box, forgets, and stands noise: an error of δ in each step moves its answer nδ at most. Every finite machine that is less than 1/2 from it, whoever finds it and however, has at least 2^n states | Lean, [Wall.lean](Theory/Wall.lean), `stands`, `table_is_big` |
+| So the finite program of section 12, that always exists there, cannot always be small, and a proof that is a list of boxes cannot either | Deduction: such a proof gives a finite machine |
+| Also with formulas: to decide what a ReLU network with one layer can reach is NP-complete ([Sälzer and Lange 2021](https://arxiv.org/abs/2108.13179), abstract read). A network may have that as its answer. So a method that is always right, always decides and is always fast would give P = NP | Deduction from a known theorem, not in Lean |
+
+The argument of the first row is that of Myhill and Nerode, and is not ours.
+
+**The wall is not for programs with numbers.** "Keep the last n inputs, answer with the oldest" is one line. That is why a program with few numbers, and not a table, is what has to be looked for, and why the price is set by how many numbers have to be remembered at once and not by the size of the network.
+
+### So, the question of the project
+
+*Can the mechanisms learned by a network be extracted automatically into programs that are independent, readable and verified?*
+
+| | Answer | Rests on |
+|---|---|---|
+| Is there **one procedure for every kind** of network, with its memory in a closed box, that always ends with a program and a proof for every length, or with inputs that show that it does not stand a little noise? | **Yes**, given the time | That the finite list of boxes exists and decides: Lean, section 12. That it can be computed: deduction, because the slopes of a network can be bounded from its formulas |
+| Independent and verified? | Yes, when it gives a program | Lean, section 12 |
+| Always **readable**? | **No.** It may be a table, and some networks have no small one | Lean, this section; counting, UNIVERSAL.md |
+| Always **cheap**? | **No** | This section |
+| With short formulas, in minutes, today | In part: 21 of the 94 new networks of section 13, among them 9 of the 16 that never forget. No false proof | Section 13, that was not passed as a whole |
+| Large networks, and attention over a past without end | Not known | Nothing here covers them |

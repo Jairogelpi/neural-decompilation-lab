@@ -33,6 +33,7 @@ The form of the program (two variables, degree 2) is given by us. Causal means b
 - Restart the network from the program some steps before (SHADOW.md, section 9), and measure the rest by its futures with one list for all states (section 10).
 - One shape of the rest for all the states: box, ellipse, polygon, zones (SHARP.md, sections 13 to 15).
 - Different axes for each state of the program: no better than the same for all (section 20).
+- Two numbers in each mode, turned coordinates and ever smaller cells for the networks that failed the evaluation of the search: nothing new proved (COMMON.md, section 14; local branch `inv-03-two-numbers`).
 - To look for the operations inside one calculation: they have no single answer (INV-01.07).
 
 ## Rules
