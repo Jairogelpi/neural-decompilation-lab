@@ -42,25 +42,32 @@ def streams(rng, runs, long, n):
 
 
 class Whole(torch.nn.Module):
-    """Two layers of attention over all the past, with four heads, as in language models: normalised, and with a weight that falls with the age (ALiBi). Its memory grows for ever."""
+    """Two layers of attention over all the past, with four heads, as in language models: normalised, and with a weight that falls with the age (ALiBi). Its memory grows for ever.
+    `near`: also a learned weight for each of the last ages, as in T5.   `first`: a mark before the first input, as in language models. Without it an average of equal inputs is the same after one and after many, so the network cannot know that it is at the start."""
 
-    def __init__(self, n, d=32, heads=4):
+    def __init__(self, n, d=32, heads=4, near=0, first=False):
         super().__init__()
+        self.first = torch.nn.Parameter(torch.randn(d) * .5) if first else None
+        self.near = torch.nn.Parameter(torch.zeros(2, heads, near + 1)) if near else None
         self.heads, self.into, self.out = heads, torch.nn.Linear(n, d), torch.nn.Linear(d, 1)
         self.q, self.o, self.f = [torch.nn.ModuleList(torch.nn.Linear(a, b) for _ in range(2)) for a, b in ((d, 3 * d), (d, d), (d, 2 * d))]
         self.g = torch.nn.ModuleList(torch.nn.Linear(2 * d, d) for _ in range(2))
         self.norm = torch.nn.ModuleList(torch.nn.LayerNorm(d) for _ in range(5))
 
     def forward(self, v):
-        h, (R, T, _) = self.into(v), v.shape
+        h = self.into(v)
+        if self.first is not None:
+            h = torch.cat([self.first.expand(len(h), 1, -1), h], 1)
+        R, T, _ = h.shape
         t = torch.arange(T)
         age = (t[:, None] - t[None]).to(h.dtype)
         mask = torch.where(age >= 0, -age * 2. ** -torch.arange(self.heads)[:, None, None], -torch.inf).to(h.dtype)
         for i in range(2):
             q, k, u = self.q[i](self.norm[2 * i](h)).view(R, T, self.heads, -1).transpose(1, 2).chunk(3, -1)
-            h = h + self.o[i](torch.nn.functional.scaled_dot_product_attention(q, k, u, attn_mask=mask).transpose(1, 2).reshape(R, T, -1))
+            now = mask if self.near is None else mask + self.near[i][:, age.long().clip(0, self.near.shape[2] - 1)]
+            h = h + self.o[i](torch.nn.functional.scaled_dot_product_attention(q, k, u, attn_mask=now).transpose(1, 2).reshape(R, T, -1))
             h = h + self.g[i](torch.nn.functional.gelu(self.f[i](self.norm[2 * i + 1](h))))
-        return self.out(self.norm[4](h))[..., 0]
+        return self.out(self.norm[4](h))[:, T - v.shape[1]:, 0]
 
 
 class Gated(torch.nn.Module):
@@ -89,7 +96,7 @@ class Window(torch.nn.Module):
         return self.out(h.transpose(1, 2))[..., 0]
 
 
-BIG = {"transformer": Whole, "large GRU": lambda n: Gated(n, "GRU"), "large LSTM": lambda n: Gated(n, "LSTM"), "convolution": Window}
+BIG = {"transformer": Whole, "large GRU": lambda n: Gated(n, "GRU"), "large LSTM": lambda n: Gated(n, "LSTM"), "convolution": Window, "transformer with a start": lambda n: Whole(n, near=16, first=True)}
 
 
 def heard(x, w, n):

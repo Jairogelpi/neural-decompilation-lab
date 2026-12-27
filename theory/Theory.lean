@@ -11,3 +11,5 @@ import Theory.TwoAnswers
 import Theory.Fastest
 import Theory.Wall
 import Theory.Sampled
+import Theory.Recent
+import Theory.Cover
