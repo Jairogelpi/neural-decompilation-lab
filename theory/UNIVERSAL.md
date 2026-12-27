@@ -17,7 +17,7 @@ Asked by the owner on 2026-12-26: answer the question of the project for any kin
 | **Every** network with continuous steps, up to a chosen length and to any tolerance, is a finite table. It does not have to forget | True | Lean, `every_network_to_a_length`. Compactness; not a new idea. The size of the table can be enormous |
 | For **every** network and every length: one program of a given form, with its numbers in a closed box, is right, **or** finitely many sequences kill all the programs of that form | True | Lean, `a_program_or_few_sequences`. It says what exists. To know which of the two holds can still be impossible |
 
-So the widest honest answer has three outputs: **proved**, **refuted**, **not known**; and the border cannot be removed.
+So the widest honest answer has three outputs: **proved**, **refuted**, **not known**; and the border cannot be removed. (For the exact network. With a noise as small as wanted, *not known* disappears, also for networks that never forget: [COMMON.md](COMMON.md), section 12.)
 
 *What we had written and is wrong:* "for every network with fading memory the certificate exists". It is not enough that the *answers* forget. A network with z' = tanh(2z + p - q), where p and q are always equal, answers only with its last input, and any box around p and q makes z escape. The *memory* has to forget, on the set where it lives.
 

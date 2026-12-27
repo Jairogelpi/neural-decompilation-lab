@@ -38,11 +38,16 @@ def step_of(kind, p):
         heads = E.join(*[p["U"][j:j + 2, i] @ (w * t) + p["V"][j:j + 2, i] @ w for j, i, w in ((0, slice(0, K), seen[0]), (2, slice(K, 2 * K), seen[1]))], x)
         return E.join(x, h[:K - 2], p["O"] @ silu(p["M"] @ heads + p["m"]) + p["R"] @ heads)
 
+    push = lambda h, x: p["V"] @ tanh(p["W"] @ h + p["X"] @ x + p["b"]) - h * E.curve("logistic", p["g"]) * 2
+
+    def midpoint(h, x):
+        return h + .5 * push(h + .25 * push(h, x), x)
+
     def ode(h, x):
-        push = lambda h: p["V"] @ tanh(p["W"] @ h + p["X"] @ x + p["b"]) - h * E.curve("logistic", p["g"]) * 2
-        for _ in range(2):
-            h = h + .5 * push(h + .25 * push(h))
+        for f in ode.stages:
+            h = f(h, x)
         return h
+    ode.stages = [midpoint] * 2
     return {"state space": state_space, "attention": attention, "ode": ode}[kind]
 
 

@@ -9,7 +9,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 import decompile as D
-from enough import SAFE, Jet, Near, Tube, cheb, code, enough, lengths, nodes, poly, table, value
+from enough import SAFE, Jet, Near, Tube, cheb, code, enough, length, lengths, nodes, peak, poly, table, value
 from gates import full
 from kinds import law_step, network
 
@@ -171,74 +171,398 @@ def seen(step, c, law, lens, many=1500):
     return (R, u) + metric(R[:, :400], slope(step, H[:, :150], u[-1:, :150]), second(step, H[:, :40], u[-1:, :40], np.eye(len(c))), c)
 
 
-def certificate(step, first, c, off, law, chain, u, L, out=None):
-    """Everything that is proved, for one program and its lenses of 0 .. b inputs. One input at a time; its size is 1."""
-    said, d, m, b, lens = dict(runs=0), len(law), len(first), len(chain) - 1, chain[-1]
-    B = np.linalg.inv(L.T)                                                   # memory = lens + B y, |y| = |e|
-    length, each = lambda v: np.linalg.norm(v, axis=0), lambda v: abs(v[0])
+def tools(law, said):
+    """`largest`, that counts its runs in said, and `play`: the program on quantities."""
+    d = len(law)
 
-    def largest(f, M, least, norm, most=1e6, fine=10):
-        """At most the length of the vector f of as many variables as M, in all their box, and the largest one seen at the nodes."""
-        def at_grid(M):
+    def largest(f, M, least, norm, most=5e6, fine=10, each=None, cuts=4):
+        """At most the length of the vector f of as many variables as M, in all their box, and the largest one seen at the nodes. With a list of (norm, rows), a bound for each one of those parts of the vector.
+        With a list of functions, and of nodes to begin with for each, of their sum: each one has its own nodes, because one may need them in some variables and another in others.
+        If more than `most` points are needed, the box is cut in two halves by the variable that needs most, up to `cuts` times. each: called with the variables of each part, when it is done."""
+        got, last = once(f, M, least, norm, most, fine, each)
+        if cuts == 0 or len(last) > 5 or np.max(got[0]) < np.inf:
+            return got
+        j = int(np.argmax(last))
+
+        def half(g, side):
+            return lambda v: g(v[:j] + [v[j] * .5 + .5 * side] + v[j + 1:])
+        sides = []
+        for side in (-1., 1.):
+            sides.append(largest([half(g, side) for g in f] if isinstance(f, list) else half(f, side), M, least, norm, most, fine, each and half(each, side), cuts - 1))
+            if np.max(sides[-1][0]) == np.inf:
+                return sides[-1]
+        return [max(q) for q in zip(*[s[0] for s in sides])] if isinstance(norm, list) else max(s[0] for s in sides), max(s[1] for s in sides)
+
+    def once(f, M, least, norm, most, fine, each):
+        last = [list(M)]
+
+        def at_grid(M, f=f):
+            last[0] = list(M)
             F = f([Near.variable(M, j) for j in range(len(M))])
-            return F, np.linalg.norm(F.e.reshape(-1, len(M)), axis=0)
+            e = F.e.reshape(-1, len(M))
+            return F, np.max([np.linalg.norm(e[p], axis=0) for _, p in norm], 0) if isinstance(norm, list) else np.linalg.norm(e, axis=0)
+        if isinstance(f, list):
+            found = []
+            for g, N in zip(f, M):
+                found.append(enough(lambda M: at_grid(M, g), N, .4 * least, most))
+                if found[-1] is None:
+                    return ([np.inf] * len(norm), np.inf), last[0]
+            said["runs"] += sum(q[2] for q in found)
+            few = [trimmed(table(q[0].V), .1 * least) for q in found]
+            C = np.zeros(np.max([q.shape for q in few], 0))
+            for q in few:
+                C[tuple(map(slice, q.shape))] += q
+            far = sum(q[1] for q in found) + .1 * least * len(f)
+            return ([float(peak(C[p], least / 4, q)[0] + far) for q, p in norm], 0.), last[0]
         found = enough(at_grid, M, least, most)
         if found is None:
-            return np.inf, np.inf
+            return (([np.inf] * len(norm) if isinstance(norm, list) else np.inf), np.inf), last[0]
         F, far, runs = found
+        if each:
+            each([Near.variable(last[0], j) for j in range(len(M))])
         said["runs"] += runs
         V = F.V.reshape((-1,) + F.V.shape[-len(M):])
-        return lengths(table(V), least / 2, norm, fine)[0] + far, float(norm(V.reshape(len(V), -1)).max())
+        if isinstance(norm, list):
+            C = table(V)
+            return ([float((peak(C[p], least / 2, q)[0] if len(M) > 3 else lengths(C[p], least / 2, q, fine)[0]) + far) for q, p in norm], 0.), last[0]
+        top = peak(table(V), least / 2, norm)[0] if len(M) > 3 else lengths(table(V), least / 2, norm, fine)[0]
+        return (float(top + far), float(norm(V.reshape(len(V), -1)).max())), last[0]
 
     def play(z, x):
         for v in x:
             z = poly(law, z + [v])
             z = [z[i:i + 1] for i in range(d)]
         return z
+    return largest, play
+
+
+def begin(law, lens, region=None):
+    """Nodes to begin with, for z and the inputs of the lens. The first numbers of a region also bend the later ones."""
+    return [max(min(n + 1, 14), law.shape[j + 1] if j <= len(law) else 0, 12 if region and j < len(law) - 1 else 0) for j, n in enumerate(lens.shape[1:])]
+
+
+def between(stages, lens, B, put, d):
+    """After each stage but the last: the memory, and how it moves with the rest y before the step (memory = lens + B y), as polynomials of all the variables. Only proposals: what they miss is proved."""
+    M = [min(n + 3, 14) + (4 if put and j < d - 1 else 0) for j, n in enumerate(lens.shape[1:])] + [14]
+    v = [q.ravel() for q in np.meshgrid(*map(nodes, M), indexing="ij")]
+    x = v[-1][None]
+    h = at(lens, np.vstack(put(v)[:-1] if put else v[:-1]))
+    moves, out = np.repeat(B[:, :, None], h.shape[1], 2), []
+    for f in stages[:-1]:
+        moves = np.stack([f(h + 1e-30j * moves[:, i], x).imag / 1e-30 for i in range(len(B.T))], 1)
+        h = f(h, x)
+        out.append([trimmed(table(q.reshape([-1] + M)), 1e-4 * np.sqrt(len(h))) for q in (h, moves)])
+    return out
+
+
+def norms(stages, lens, u, L):
+    """A norm after each stage in which the later ones do not make a rest much larger, from the last one backwards."""
+    h, x, slopes = at(lens, u[:-1])[:, :300], u[-1:, :300], []
+    for f in stages:
+        slopes.append(slope(f, h, x))
+        h = f(h, x)
+    out = [L]
+    for J in slopes[:0:-1]:
+        J, w = out[0].T @ J, np.ones(len(J))
+        for _ in range(30):                                                  # the points where it grows most count more
+            Q = np.einsum("n,nka,nkb->ab", w / w.sum(), J, J)
+            P = np.linalg.cholesky(Q + 1e-3 * np.trace(Q) / len(Q) * np.eye(len(Q)))
+            w = w * np.linalg.norm(J @ np.linalg.inv(P.T), 2, (1, 2)) ** 2
+        out.insert(0, P)
+    return [L] + out
+
+
+def spectral(rows):
+    return lambda v: np.sqrt(np.linalg.eigvalsh(np.einsum("iap,jap->pij", *[v.reshape(rows, -1, v.shape[-1])] * 2))[:, -1].clip(0))
+
+
+def through(stages, law, lens, u, L, said, region=None, share=.5):
+    """`holds` for a step made of stages, as the layers of a deep network. After each stage: memory = P(v) + A(v) y + g, with y the rest before the step, and |g| <= share |y| in the norm of the stage. A, what all the stages before do to y at the same point, is carried whole; only the small g, of what is missed and bent, goes through norms. Each stage is looked at alone, so the bounds are added and not multiplied."""
+    d, (largest, play), put, last = len(law), tools(law, said), region.put if region else lambda v: v, len(stages) - 1
+    Ls, start = norms(stages, lens, u, L), begin(law, lens, region)
+    mids = between(stages, lens, np.linalg.inv(L.T), region and region.put, d)
+    m, own = len(L), np.geomspace(1e-4, 1.4, 160)
+    g, sure = 0. * own, np.ones(len(own), bool)                              # sure: the sizes of y for which |g| <= share |y| after all the stages so far
+    R = step_miss(stages, law, lens, u)
+    close = max(1e-3, .35 * length(L.T @ R).max()) / len(stages)
+    for name in ("miss", "stretch", "bend"):
+        said[name] = []
+    for s, f in enumerate(stages):
+        T, B, few = Ls[s + 1].T, np.linalg.inv(Ls[s].T), [min(q, 8 if region is None or j else 12) for j, q in enumerate(start)] + [8]
+        before = (lambda v: poly(lens, put(v)[:-1])) if s == 0 else lambda v, P=mids[s - 1][0]: poly(P, v)
+
+        def after(v):
+            if s < last:
+                return poly(mids[s][0], v)
+            v = put(v)
+            return poly(lens, play(v[:d], v[d:d + 1]) + v[d + 1:])
+
+        def matrix(C, v):
+            q = poly(C, v)
+            return Near(q.V.reshape((-1, m) + q.V.shape[1:]), q.e.reshape(-1, m, q.q))
+
+        def turns(v):
+            """A before the stage, and next to it the directions of g."""
+            M = v[0].V.shape[-len(v):]
+            return Near.constant(B, M) if s == 0 else beside(matrix(mids[s - 1][1], v), Near.constant(share * B, M))
+        n = m if s == 0 else m + len(B)
+        own_nodes = start[:d + 1] + list(lens.shape[d + 1:]) if s == last else list(mids[s][0].shape[1:])
+        (miss,), _ = largest([lambda v: T @ f(before(v), v[-1]), lambda v: -(T @ after(v))], [start + [10], own_nodes], close, [(length, slice(None))], most=1e7)
+        said["miss"].append(round(miss, 5))
+        if not np.isfinite(miss):
+            return said.update(why="miss")
+
+        def moved(part):
+            def go(v):
+                """How the stage moves the memory: with y, less what A says after it (part 0), or with g (part 1)."""
+                D = turns(v)
+                D = Near(D.V[:, :m], D.e[:, :m]) if part == 0 else Near(D.V[:, m:], D.e[:, m:])
+                J = f(Jet(before(v), Jet(D)), Jet(v[-1])).d.f
+                return T @ (J if part or s == last else J - matrix(mids[s][1], v))
+            return go
+        turn, a = largest(moved(0), few, .02 if s == last else .008, spectral(len(T)), 5e6)
+        grow, _ = largest(moved(1), few, .05, spectral(len(T)), 3e6) if s else (0., 0.)
+        said["stretch"].append((round(turn, 4), round(a, 4), round(grow / share, 4)))
+        if not np.isfinite(turn + grow):
+            return said.update(why="stretch")
+        size, left, far = np.sqrt(2 if s else 1) * own, [], []                # |(y, g / share)|
+
+        def second(v):
+            M = v[0].V.shape[-len(v):]
+            h = Jet(before(v), Jet(turns(v), Jet(Near.constant(np.zeros((len(B), n, n)), M))))
+            out = T @ f(Tube(h, np.zeros((len(B), len(own))), size), Tube(Jet(v[-1]), np.zeros((1, len(own))), size))
+            left.append(length(out.left))
+            return out.j.d.d.f
+        bend, a = largest(second, [min(q, 6) for q in few], .15, spectral(len(T)), 6e8 / len(T) / n ** 2, each=lambda v: far.append(left[-1]))
+        said["bend"].append((round(bend, 2), round(a, 2)))
+        if not np.isfinite(bend):
+            return said.update(why="bend")
+        g = (miss + turn * own + grow / share * g + bend / 2 * (own ** 2 + (g / share) ** 2) + np.max(far, 0)) * SAFE
+        if s < last:
+            sure &= g <= share * own
+    room = own[sure & (g <= own)]
+    if not len(room):
+        return said.update(why="rest")
+    said["rest"] = round(float(room[0]), 4), round(float(room[-1]), 4)
+    return float(room[0]), float(room[-1])
+
+
+def beside(a, b):
+    return Near(np.concatenate([np.broadcast_to(q.V, q.V.shape) for q in (a, b)], 1), np.concatenate([a.e, b.e], 1))
+
+
+def step_miss(stages, law, lens, u):
+    """At samples: how far the lens is from the step."""
+    d, h = len(law), at(lens, u[:-1])
+    for f in stages:
+        h = f(h, u[-1:])
+    return h - at(lens, np.vstack([at(law, u[:d + 1]), u[d + 1:]]))
+
+
+def holds(step, law, lens, u, L, said, region=None, low=None):
+    """The smallest and the largest rest that stay for ever: |rest| <= r now gives |rest| <= r after one more input. None if there is none, and said tells why.
+    low: the lens of one input less. The slopes are then looked at around it, with one variable less, and how far it is from the lens is proved too (near)."""
+    d, m, (largest, play), put = len(law), len(L), tools(law, said), region.put if region else lambda v: v
+    B = np.linalg.inv(L.T)                                                   # memory = lens + B y, |y| = |e|
+    if not region.stays(law) if region else max(lengths(law[i:i + 1], 1e-4, lambda v: abs(v[0]), 12)[0] for i in range(d)) > 1 + 1e-9:
+        return said.update(why="the program leaves its box")
+    if hasattr(step, "stages"):
+        return through(step.stages, law, lens, u, L, said, region)
+
+    def missed(v):
+        v = put(v)
+        return L.T @ (step(poly(lens, v[:-1]), v[-1]) - poly(lens, play(v[:d], v[d:d + 1]) + v[d + 1:]))
+    start, near = begin(law, lens, region), 0.
+    R = step_miss([step], law, lens, u)
+    miss, a = largest(missed, start + [10], max(1e-3, (.1 if region is None else .25) * length(L.T @ R).max()), length)
+    said["miss"] = round(miss, 5), round(a, 5)
+    if not miss < 1:
+        return said.update(why="miss")
+    if low is not None:
+        def apart(v):
+            v = put(v)
+            return L.T @ (poly(lens, v) - poly(low, play(v[:d], v[d:d + 1]) + v[d + 1:]))
+        near = largest(apart, start, max(2e-3, .1 * miss), length)[0]
+        said["near"] = round(near, 4)
+        if not near < 1:
+            return said.update(why="near")
+    centre = lens if low is None else low
+    few = [min(q, 8 if region is None or j else 12) for j, q in enumerate(begin(law, centre, region))] + [6]
 
     def slope1(v):
         """How L' memory moves with the rest, in the norm."""
-        h, M = poly(lens, v[:-1]), v[0].V.shape[-len(v):]
+        v = put(v)
+        h, M = poly(centre, v[:-1]), v[-1].V.shape[-len(v):]
         some = [L.T @ step(Jet(h, Jet(Near.constant(B[:, i:i + 2], M))), Jet(v[-1])).d.f for i in range(0, m, 2)]    # two directions at a time
         return Near(np.concatenate([q.V for q in some], 1), np.concatenate([q.e for q in some], 1))
+    stretch, a = largest(slope1, few, .02, spectral(m), 4e5 if region is None else 1.5e6, 12)
+    said["stretch"] = round(stretch, 4), round(a, 4)
+    if not stretch < 1:
+        return said.update(why="stretch")
+    own = np.geomspace(max(miss, 1e-4), 1.4, 120)
+    rests, left, third = np.r_[near, own + near], [], 0.                     # of two memories, at near and at near + own from the same point
 
     def later(order):
         def f(v):
             """The second slope (and the third), and what is left after them for each size of the rest."""
-            M, still = v[0].V.shape[-len(v):], None
+            v = put(v)
+            M, still = v[-1].V.shape[-len(v):], None
             for k in range(order, 1, -1):
                 still = Jet(Near.constant(np.zeros((m,) * (k + 1)), M), still)
-            h = Jet(poly(lens, v[:-1]), Jet(Near.constant(B, M), still))
+            h = Jet(poly(centre, v[:-1]), Jet(Near.constant(B, M), still))
             out = L.T @ step(Tube(h, np.zeros((m, len(rests))), rests), Tube(Jet(v[-1]), np.zeros((1, len(rests))), rests))
             left.append(length(out.left))
             return out.j.d.d.f if order == 2 else out.j.d.d.d.f
         return f
-    start = [max(min(n + 1, 14), law.shape[j + 1] if j <= d else 0) for j, n in enumerate(lens.shape[1:])]
-    R = step(at(lens, u[:-1]), u[-1:]) - at(lens, np.vstack([at(law, u[:d + 1]), u[d + 1:]]))
-    miss, a = largest(lambda v: L.T @ (step(poly(lens, v[:-1]), v[-1]) - poly(lens, play(v[:d], v[d:d + 1]) + v[d + 1:])), start + [10], max(1e-3, .1 * length(L.T @ R).max()), length)
-    said["miss"] = round(miss, 5), round(a, 5)
-    if not miss < 1:
-        return said | dict(why="miss")
-    stretch, a = largest(slope1, [min(n, 8) for n in start] + [6], .02, lambda v: np.sqrt(np.linalg.eigvalsh(np.einsum("iap,ibp->pab", *[v.reshape(m, m, -1)] * 2))[:, -1]), 4e5, 12)
-    said["stretch"] = round(stretch, 4), round(a, 4)
-    if not stretch < 1:
-        return said | dict(why="stretch")
-    unfolded = lambda v: np.sqrt(np.linalg.eigvalsh(np.einsum("iap,ibp->pab", *[v.reshape(m, -1, v.shape[-1]).transpose(1, 0, 2)] * 2))[:, -1].clip(0))
-    rests, left = np.geomspace(max(miss, 1e-4), 1.4, 120), []
-    few, third = [min(n, 5) for n in start] + [5], 0.
-    for order in (2, 3) if m < 6 else (2,):
-        top, a = largest(later(order), few, .3 if order == 2 else 3., unfolded, 3e7 / m ** (order + 1), 5)
+    for order in (2, 3) if m < 6 and not near else (2,):
+        far = []
+        top, a = largest(later(order), [min(q, 5) for q in few], .3 if order == 2 else 3., spectral(m), (3e7 if region is None else 1.5e8) / m ** (order + 1), 5, each=lambda v: far.append(left[-1]))
         said["bend" if order == 2 else "third"] = round(top, 2), round(a, 2)
         if not np.isfinite(top):
-            return said | dict(why="bend")
+            return said.update(why="bend")
         bend, third = (top, 0.) if order == 2 else (bend, top)
-        room = rests[(miss + stretch * rests + bend / 2 * rests ** 2 + third / 6 * rests ** 3 + left[-1]) * SAFE <= rests]
+        room = own[(miss + stretch * own + bend / 2 * own * (own + 2 * near) + third / 6 * own ** 3 + np.max(far, 0)[1:] + (np.max(far, 0)[0] if near else 0.)) * SAFE <= own]
         if len(room):
             break
     if not len(room):
-        return said | dict(why="rest")
-    rest, wide_rest = float(room[0]), float(room[-1])
-    said["rest"] = round(rest, 4), round(wide_rest, 4)
+        return said.update(why="rest")
+    said["rest"] = round(float(room[0]), 4), round(float(room[-1]), 4)
+    return float(room[0]), float(room[-1])
+
+
+def linked(step, c, law, lens, u, links, said, region=None, low=None):
+    """`holds` with two chains of norms |F v|, one from the answer and one from the shape of the set where the rest is. Each norm is at least the one before after one step, but for a number that is proved, and both chains end in a norm that shrinks. So what one miss does to the answer 0, 1, 2 .. steps later is bounded for each one, and added; what is bent counts as one more miss.
+    Gives all the norms in one matrix, the part of each one, and `finish`: from the sizes of the first rest in them, the bound of the answer for ever."""
+    d, (largest, play), put = len(law), tools(law, said), region.put if region else lambda v: v
+    if not region.stays(law) if region else max(lengths(law[i:i + 1], 1e-4, lambda v: abs(v[0]), 12)[0] for i in range(d)) > 1 + 1e-9:
+        return said.update(why="the program leaves its box")
+    answer, tube = links                                                     # the last of both is the same
+    R0 = step_miss([step], law, lens, u)
+    unit = length(tube[0] @ R0).max() / abs(c @ R0).max()                    # the first norm is |c v|, written as large as the others
+    answer = [unit * c[None]] + answer[1:]
+    all_, parts, a = np.vstack(answer + tube[:-1]), [], 0
+    for F in answer + tube[:-1]:
+        parts.append(slice(a, a + len(F)))
+        a += len(F)
+    sizes, k, m = [(length, p) for p in parts], len(answer), len(lens)
+    chains = list(range(k)), list(range(k, len(parts))) + [k - 1]
+    shape = tube[0]
+    B, start = np.linalg.inv(shape), begin(law, lens, region)
+
+    def goes(v):
+        v = put(v)
+        return all_ @ step(poly(lens, v[:-1]), v[-1])
+
+    def said_by_program(v):
+        v = put(v)
+        return -(all_ @ poly(lens, play(v[:d], v[d:d + 1]) + v[d + 1:]))
+    R = [round(float(length(all_[p] @ R0).max()), 4) for p in parts]
+    miss, _ = largest([goes, said_by_program], [start + [10], start[:d + 1] + list(lens.shape[d + 1:])], max(1e-3, .15 * min(R)), sizes, most=4e6)
+    said["miss"] = np.round(miss, 4).tolist(), R
+    if not max(miss) < 1:
+        return said.update(why="miss")
+    near, centre = 0., lens
+    if low is not None:
+        centre = low
+
+        def shorter(v):
+            v = put(v)
+            return -(shape @ poly(low, play(v[:d], v[d:d + 1]) + v[d + 1:]))
+        near = largest([lambda v: shape @ poly(lens, put(v)), shorter], [start, start], max(2e-3, .15 * miss[k]), [(length, slice(None))])[0][0]
+        said["near"] = round(near, 4)
+    few = [min(q, 8 if region is None or j else 12) for j, q in enumerate(begin(law, centre, region))] + [6]
+    pairs = [(a, b) for q in chains for a, b in zip(q, q[1:])] + [(k - 1, k - 1)]
+    turns = [shape @ np.linalg.inv(all_[parts[b]]) for _, b in pairs]        # from the directions of B to those of each norm
+    ends = np.cumsum([0] + [len(all_[parts[a]]) * m for a, _ in pairs])
+
+    def slopes(v):
+        """How the next memory moves with the rest, once for all the pairs of norms."""
+        v = put(v)
+        h, M = poly(centre, v[:-1]), v[-1].V.shape[-len(v):]
+        some = [step(Jet(h, Jet(Near.constant(B[:, i:i + 2], M))), Jet(v[-1])).d.f for i in range(0, m, 2)]
+        V, e, out = np.concatenate([q.V for q in some], 1), np.concatenate([q.e for q in some], 1), []
+        for (a, _), T in zip(pairs, turns):
+            out.append([np.moveaxis(np.tensordot(np.tensordot(F, W, (1, 0)), G, (1, 0)), -1, 1).reshape((-1,) + W.shape[2:]) for F, W, G in ((all_[parts[a]], V, T), (abs(all_[parts[a]]), e, abs(T)))])
+        return Near(np.concatenate([q[0] for q in out]), np.concatenate([q[1] for q in out]))
+    J = slope(step, at(centre, u[:centre.ndim - 1])[:, :300], u[-1:, :300])
+    size = min(np.linalg.norm(all_[parts[a]] @ J @ np.linalg.inv(all_[parts[b]]), 2, (1, 2)).max() for a, b in pairs)
+    grow = dict(zip(pairs, largest(slopes, few, .03 * size, [(spectral(len(all_[parts[a]])), slice(*ends[i:i + 2])) for i, (a, _) in enumerate(pairs)], 3e6, 12)[0]))
+    shrink = grow.pop((k - 1, k - 1))
+    said["stretch"] = [round(q, 3) for q in grow.values()], round(shrink, 4)
+    if not (shrink < 1 and max(grow.values()) < np.inf):
+        return said.update(why="stretch")
+    own = np.geomspace(max(miss[k], 1e-4), 1.4, 160)                         # sizes of the rest in the shape of the set
+    rests, left, some = np.r_[near, own + near], [], np.r_[0, np.arange(8, 161, 8)]
+
+    def curved(order, zones=False):
+        size = rests[some][:, None] if zones else rests
+        none = np.zeros(size.shape)
+
+        def f(v):
+            v = put(v)
+            M, still = v[-1].V.shape[-len(v):], None
+            for q in range(order, 1, -1):
+                still = Jet(Near.constant(np.zeros((m,) * (q + 1)), M), still)
+            h = Jet(poly(centre, v[:-1]), Jet(Near.constant(B, M), still))
+            out = all_ @ step(Tube(h, np.zeros((m,) + none.shape), size), Tube(Jet(v[-1]), none[None], size))
+            left.append([length(out.left[p]) for p in parts])
+            return out.j.d.d.f if order == 2 else out.j.d.d.d.f
+        return f
+    tops = {2: np.zeros(len(parts)), 3: np.zeros(len(parts))}
+    S = second(step, at(centre, u[:centre.ndim - 1])[:, :60], u[-1:, :60], B)
+    size = max(np.linalg.norm(np.einsum("ea,nabc->nebc", all_[p], S).reshape(len(S), p.stop - p.start, -1), 2, (1, 2)).max() for p in parts)
+
+    def added(chain, enters):
+        """The effect of all the misses, and of the first rest, on the first norm of a chain, after any number of steps."""
+        done, by, top = 0., 1., 0.
+        for j, after in zip(chain, chain[1:]):
+            top = np.maximum(top, done + by * enters[j])
+            done, by = done + by * more[j], by * grow[j, after]
+        return np.maximum(top, done + by * np.maximum(more[chain[-1]] / (1 - shrink), enters[chain[-1]])) * SAFE
+
+    def finish(enters):
+        fits = added(chains[1], enters) <= own
+        return (float(added(chains[0], enters)[fits][0]) / unit, float(own[fits][0])) if fits.any() else (np.inf, np.inf)
+    for order in (2, 3) if m < 7 else (2,):                                  # what the second slope does not say is added without signs: if that is too much, the third one too
+        n = m ** order
+        for loose in (.12, .4) if order == 2 else (3.,):                     # nearer, if it fits
+            far, zone = [], []
+
+            def each(v):
+                far.append(left[-1])
+                curved(order, True)(v)                                       # the same for each small part of the box: much less
+                zone.append([q.max(-1)[np.searchsorted(some, np.arange(161))] for q in left[-1]])
+            top, _ = largest(curved(order), [min(q, 5) for q in few], max(loose * size, .05), [(spectral(p.stop - p.start), slice(p.start * n, p.stop * n)) for p in parts], (6e8 if order == 2 else 1e9) / n / len(all_), 5, each, 0 if loose < .4 else 3)
+            if max(top) < np.inf:
+                break
+        said["bend" if order == 2 else "third"] = np.round(top, 2).tolist()
+        if not max(top) < np.inf:
+            return said.update(why="bend")
+        tops[order] = np.array(top)
+        far = np.min([np.max(far, 0), np.max(zone, 0)], 0)                   # with the third slope: |D3[n + e, ..] - D3[n, ..]| / 6
+        more = [np.array(miss[j] + tops[2][j] / 2 * own * (own + 2 * near) + tops[3][j] / 6 * (rests[1:] ** 3 + near ** 3) + far[j][1:] + (far[j][0] if near else 0.)) for j in range(len(parts))]
+        if finish([0.] * len(parts))[0] < np.inf:
+            break
+    said["rest"] = np.round(finish([0.] * len(parts)), 4).tolist()
+    if said["rest"][0] == np.inf:
+        said["left"] = [round(float(far[k][1 + int(np.searchsorted(own, q))]), 4) for q in (.05, .1, .2) if q > own[0]]
+        more = [q - far[j][1:] - (far[j][0] if near else 0.) for j, q in enumerate(more)]
+        return said.update(why="rest", without_left=np.round(finish([0.] * len(parts)), 4).tolist())     # not a bound: only to know what fails
+    return all_, sizes, k, finish
+
+
+def certificate(step, first, c, off, law, chain, u, L, out=None, region=None, links=None):
+    """Everything that is proved, for one program and its lenses of 0 .. b inputs. One input at a time; its size is 1."""
+    said, d, b, lens = dict(runs=0), len(law), len(chain) - 1, chain[-1]
+    (largest, play), start, each, put = tools(law, said), begin(law, lens, region), lambda v: abs(v[0]), region.put if region else lambda v: v
+    low = chain[-2] if region and d + b > 4 else None
+    room = linked(step, c, law, lens, u, links, said, region, low) if links else holds(step, law, lens, u, L, said, region, low)
+    if room is None:
+        return said
+    if links:
+        F, sizes, k, finish = room
+    else:
+        F, sizes, k, finish = L.T, [(length, slice(None))], 0, lambda enters: (max(enters[0], room[0]), room[0]) if enters[0] <= room[1] else (np.inf, np.inf)
     # the answer: one formula of z and the input, near c . lens in all the box
     z1 = u[:d]
     for t in range(b - 1):
@@ -248,11 +572,28 @@ def certificate(step, first, c, off, law, chain, u, L, out=None):
         out[abs(out) < 1e-3] = 0.
         out = trimmed(out, 1e-9)
     answer = lambda h: c[None] @ h + off
-    gap = largest(lambda v: answer(poly(lens, v)) - poly(out, play(v[:d], v[d:d + b - 1]) + v[d + b - 1:]), start, .002, each)[0]
+
+    gap, last, rng = 0., out, np.random.default_rng(4)
+    if b == 1:
+        gap = largest([lambda v: answer(poly(lens, put(v))), lambda v: -poly(out, put(v))], [start, start], .004, [(each, slice(None))])[0][0]
+    for t in range(b - 1):                                                   # one use of the program at a time: `last` is the answer as a polynomial of the numbers t inputs before
+        if t == b - 2:
+            new, nodes_ = None, start
+        else:
+            n = d + t + 2
+            v = np.vstack([region.points(rng, 20000) if region else pushes(rng, d, 20000), pushes(rng, t + 2, 20000)])
+            new, nodes_ = fitted(n, {3: 8, 4: 6}.get(n, 5), v, at(last, np.vstack([at(law, v[:d + 1]), v[d + 1:]])), 1e-9), start[:d + 1] + [last.shape[-1]] * (t + 1)
+        one = (lambda v: answer(poly(lens, put(v)))) if new is None else lambda v, new=new: poly(new, put(v))
+
+        def other(v, last=last):
+            v = put(v)
+            return -poly(last, play(v[:d], v[d:d + 1]) + v[d + 1:])
+        gap += largest([one, other], [nodes_, nodes_], .004, [(each, slice(None))])[0][0]
+        last = new
     said["gap"] = round(gap, 4)
     # the start: from the real first memory, after T inputs the memory is in the set
     rng = np.random.default_rng(3)
-    Z = np.linspace(-1, 1, 201)[None] if d == 1 else rng.uniform(-1, 1, (d, 400))
+    Z = region.points(rng, 400) if region else np.linspace(-1, 1, 201)[None] if d == 1 else rng.uniform(-1, 1, (d, 400))
 
     def real(v):
         h = Near.constant(first[:, None][:, 0], v[0].V.shape[-len(v):])
@@ -270,14 +611,16 @@ def certificate(step, first, c, off, law, chain, u, L, out=None):
             z = np.repeat(z[:, None], 200, 1)
             for t in range(T - b):
                 z = at(law, np.vstack([z, x[t:t + 1]]))
-            return length(L.T @ (H - at(lens, np.vstack([z, x[T - b:]])))).max()
-        z0 = min(Z.T, key=ends)
+            e = F @ (H - at(lens, np.vstack([z, x[T - b:]])))
+            return [float(q(e[p]).max()) for q, p in sizes]
+        z0 = min(Z.T, key=lambda z: ends(z)[k])
         here = lambda v: [Near.constant(z0[i:i + 1], v[0].V.shape[-len(v):]) for i in range(d)]
-        enters = largest(lambda v: L.T @ (real(v) - poly(lens, play(here(v), v[:T - b]) + v[T - b:])), [8] * T, .003, length)[0] if ends(z0) < wide_rest else np.inf
-        said["enters"] = T, round(float(ends(z0)), 4), round(enters, 4)
-        if enters <= wide_rest:
+        enters = largest(lambda v: F @ (real(v) - poly(lens, play(here(v), v[:T - b]) + v[T - b:])), [8] * T, .003, sizes)[0] if finish(ends(z0))[0] < np.inf else [np.inf] * len(sizes)
+        said["enters"] = T, round(ends(z0)[k], 4), round(enters[k], 4)
+        rest = finish(enters)[0]
+        if rest < np.inf:
             said["first"] = [round(largest(lambda v: answer(real(v)) - poly(out, play(here(v), v[:-1]) + v[-1:]), [8] * t, .003, each)[0], 3) for t in range(1, T + 1)]
-            return said | dict(proof=round(gap + max(enters, rest), 4), z0=z0[:, None], out=out, L=L, chain=chain)
+            return said | dict(proof=round(gap + rest, 4), z0=z0[:, None], out=out, L=L, chain=chain, links=links)
     return said | dict(why="start")
 
 
@@ -350,7 +693,7 @@ def attacked(step, first, c, off, p, limit=.15):
     less[k] -= .3 * np.sign(less[k])                                         # the input moves the memory of the program less
     changed = []
     for law, out in ((p["law"], moved), (p["law"], -p["out"]), (less, p["out"])):
-        q = certificate(step, first, c, off, law, p["chain"], p["u"], p["L"], out)
+        q = certificate(step, first, c, off, law, p["chain"], p["u"], p["L"], out, p.get("region"), p.get("links"))
         seen = max(distances(step, first, c, off, law, out, q.get("z0", p["z0"]))[q["enters"][0] - 1 if "proof" in q else T:])
         changed.append((round(seen, 4), round(float(q.get("proof", np.inf)), 4)))
     return dict(seen=round(max(far[T - 1:]), 4), seen_first=[round(q, 4) for q in far[:T]], changed=changed,

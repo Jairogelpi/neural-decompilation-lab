@@ -6,6 +6,7 @@ Program: z' = law(z, x), answer = out(z, x), all z in [-1, 1]. Lens: a polynomia
 Proved, for every point u = (z, x1 .. xb, x) of the box and every rest e with |e| <= r in one fixed norm:
   network(lens(z, x1 .. xb) + e, x) = lens(law(z, x1), x2 .. x) + e',  |e'| <= miss + stretch r + bend r^2 <= r.
 So the network never leaves the program (Lean, `nest_holds`)."""
+import heapq
 import math
 
 import numpy as np
@@ -34,7 +35,7 @@ def code(net):
     """The networks of gates.py as ordinary code: (memory, input) -> memory. Numbers go in columns."""
     W, X, b, V, c, _, _, _, kind = net
     tanh, soft = (lambda v: curve("tanh", v)), (lambda v: curve("logistic", v))
-    X, b, c = X[:, None], b[:, None], c[:, None]
+    X, b, c = X if X.ndim == 2 else X[:, None], b[:, None], c[:, None]
     n = W.shape[1]
     if kind == 1:
         return lambda h, x: V @ tanh(W @ h + X @ x + b) + c
@@ -85,12 +86,24 @@ def table(V):
 WAYS = np.exp(np.linspace(-4., 1.4, 28))                                   # log rho: how far one variable goes into the complex numbers
 
 
+MOST = dict(tanh=(1, .7699, 2, 4.086), logistic=(.25, .09623, .125, .1278), softmax=(.5, .64, 1.83, 7.2))
+# softmax, for any k changes a, b, .. of at most 1: part i is logistic(-g), g = log(sum of the others) - itself. The first slope of g is at most 2, and the next are the joint
+# cumulants of the changes under the others: at most 1, 1 and 4 / 3 + 3. So .25 2, .0963 4 + .25, .125 8 + .0963 6 + .25 and .1278 16 + .125 24 + .0963 11 + .25 4.34.
+
+
+ZONES = 60000
+
+
+def length(v):
+    return np.linalg.norm(v, axis=0)
+
+
 class Near:
     """Quantities that are functions of a few variables in [-1, 1]: their values at a grid of Chebyshev nodes, and how far the polynomial through them can be from the quantity (e, one part for the nodes of each variable). V: rows .. x grid, e: rows .. x variables."""
     __array_ufunc__ = None
 
     def __init__(self, V, e, degree=None):
-        self.V, self.e, self.q, self.seen = V, e, e.shape[-1], None
+        self.V, self.e, self.q, self.seen, self.near = V, e, e.shape[-1], None, None
         self.degree = degree                                                 # of an exact polynomial, in each variable; None if it is not known to be one
 
     def variable(M, j):
@@ -113,6 +126,35 @@ class Near:
                 A[:, j], I[:, j] = S @ np.cosh(k), S @ np.sinh(k)
             self.seen = S.sum(1).reshape(row), A.reshape(row + A.shape[1:]), I.reshape(row + A.shape[1:])
         return self.seen
+
+    def zones(self, high=False):
+        """In each of ZONES small parts of the box: the value in the middle, and how far the others of that part can be from it. high: only the part that is the same in all."""
+        if self.near is None:
+            row, M = self.V.shape[:-self.q], self.V.shape[-self.q:]
+            C, N = table(self.V.reshape((-1,) + M)), int(ZONES ** (1 / self.q))
+            h, a = np.pi / 2 / N, (np.arange(N) + .5) * np.pi / N            # with the angle as variable each term is a cosine
+            cos, sin = [np.cos(np.outer(np.arange(n), a)) for n in M], [-np.arange(n)[:, None] * np.sin(np.outer(np.arange(n), a)) for n in M]
+            size = sum(np.arange(n).reshape((n,) + (1,) * (self.q - 1 - j)) for j, n in enumerate(M))
+            far = (abs(C) * size ** 2).reshape(len(C), -1).sum(1)[:, None] * h * h / 2 + self.e.sum(-1).reshape(-1, 1)
+            middle = value(C, cos).reshape(len(C), -1)
+            for j in range(self.q):
+                far = far + h * abs(value(C, cos[:j] + [sin[j]] + cos[j + 1:])).reshape(len(C), -1)
+            self.near = middle.reshape(row + (-1,)), (far * SAFE + 1e-12).reshape(row + (-1,))
+        return self.near
+
+    def most(self, zones=False):
+        """At most the size of each number, with one row for each of the first. zones: in each part of the box."""
+        top = self.bounds()[0] + self.e.sum(-1)
+        if zones:
+            top = np.minimum(abs(self.zones()[0]) + self.zones()[1], top[..., None]) if self.V.ndim - self.q < 4 else top[..., None]
+        return top.reshape((len(self.V), -1) + top.shape[self.e.ndim - 1:])
+
+    def bend(self, name, k, w=0., zones=False):
+        """The largest k-th slope of a curve; with zones, where the quantity can be in each one, and up to w from there."""
+        if name == "softmax" or not zones:
+            return MOST[name][k - 1]
+        a, far = self.zones()
+        return FROM[name][k - 1][(100 * np.clip((abs(a) - far)[:, None] - w, 0, 19.99)).astype(int)]
 
     def done(V, size, e, degree=None):
         """A new quantity from its values at the nodes, its size on the ways, and what its parts were already wrong. With M nodes the distance is at most 4 size rho^-M rho / (rho - 1) (Bernstein), and the nodes of other variables make it at most 1 + 2/pi log M times larger. A polynomial of degree under M is not wrong at all."""
@@ -138,21 +180,22 @@ class Near:
         return Near(np.expand_dims(self.V, k), np.expand_dims(self.e, k))
 
     def join(p):
-        return Near(np.concatenate([v.V for v in p]), np.concatenate([v.e for v in p]))
+        degrees = [v.degree for v in p]
+        return Near(np.concatenate([v.V for v in p]), np.concatenate([v.e for v in p]), None if any(q is None for q in degrees) else np.max(degrees, 0))
 
     def __rmatmul__(self, W):
         return Near(np.tensordot(W, self.V, (1, 0)), np.tensordot(abs(W), self.e, (1, 0)))
 
     def __add__(self, o):
         if isinstance(o, Near):
-            return Near(self.V + o.V, self.e + o.e)
+            return Near(self.V + o.V, self.e + o.e, None if self.degree is None or o.degree is None else np.maximum(self.degree, o.degree))
         o = self.wide(o)
         V = self.V + o.reshape(o.shape + (1,) * self.q)
-        return Near(V, np.broadcast_to(self.e, V.shape[:-self.q] + (self.q,)))
+        return Near(V, np.broadcast_to(self.e, V.shape[:-self.q] + (self.q,)), self.degree)
     __radd__ = __add__
 
     def __neg__(self):
-        return Near(-self.V, self.e)
+        return Near(-self.V, self.e, self.degree)
 
     def __sub__(self, o):
         return self + (-o)
@@ -163,7 +206,7 @@ class Near:
     def __mul__(self, o):
         if not isinstance(o, Near):
             o = self.wide(o)
-            return Near(self.V * o.reshape(o.shape + (1,) * self.q), self.e * abs(o).reshape(o.shape + (1,)))
+            return Near(self.V * o.reshape(o.shape + (1,) * self.q), self.e * abs(o).reshape(o.shape + (1,)), self.degree)
         (r, a, _), (s, b, _) = self.bounds(), o.bounds()
         return Near.done(self.V * o.V, a * b, self.e * (s + o.e.sum(-1))[..., None] + o.e * r[..., None])
     __rmul__ = __mul__
@@ -184,6 +227,19 @@ class Near:
         y = I if name == "tanh" else I / 2                                   # logistic(v) = (1 + tanh(v / 2)) / 2
         size = np.where(y < 1.55, np.maximum(1, np.tan(np.minimum(y, 1.55))), np.inf)
         return Near.done(NUMBERS[name](self.V), size if name == "tanh" else (1 + size) / 2, self.e * (1 if name == "tanh" else .25))
+
+
+def from_there():
+    """For each curve and k: the largest k-th slope at any distance of at least 0, .01, .02 .. from 0."""
+    v = np.linspace(0, 20, 20001)
+    t, s = np.tanh(v), 1 / (1 + np.exp(-v))
+    a, b = 1 - t * t, s * (1 - s)
+    slopes = dict(tanh=(a, -2 * t * a, a * (6 * t * t - 2), a * t * (16 - 24 * t * t)), logistic=(b, b * (1 - 2 * s), b * (1 - 6 * b), b * (1 - 2 * s) * (1 - 12 * b)))
+    # each slope is at most 16 times the first one, so between two points .001 apart it changes less than .009 times the first one
+    return {name: [np.maximum.accumulate((abs(q) + .02 * p[0] * 1.001)[::-1])[::-1][:-1].reshape(2000, 10).max(1) for q in p] for name, p in slopes.items()}
+
+
+FROM = from_there()
 
 
 class Jet:
@@ -254,7 +310,7 @@ class Jet:
 
 
 class Tube:
-    """A quantity when the memory is lens + B y with |y| <= r: a Jet with its slopes up to some order (1, 2 or 3), and at most `left` (rows, one for each r) that they do not say. What is left is bounded with the real size of the change of each row, so nothing grows with the number of directions."""
+    """A quantity when the memory is lens + B y with |y| <= r: a Jet with its slopes up to some order (1, 2 or 3), and at most `left` (rows, one for each r) that they do not say. What is left is bounded with the real size of the change of each row, so nothing grows with the number of directions. With r of shape (sizes, 1) and left (rows, sizes, 1), `left` is found for each part of the box (Near.zones): a curve is not at its most bent place everywhere at once."""
     __array_ufunc__ = None
 
     def __init__(self, j, left, r):
@@ -264,7 +320,7 @@ class Tube:
         """At most: the value without rest, and what each slope adds."""
         out, v, k = [], self.j, 0
         while v is not None:
-            top = np.linalg.norm((v.f.bounds()[0] + v.f.e.sum(-1)).reshape(len(v.f.V), -1), axis=1)[:, None]
+            top = np.linalg.norm(v.f.most(self.r.ndim > 1), axis=1)[:, None]
             out.append(top * self.r ** k / math.factorial(k))
             v, k = v.d, k + 1
         return out
@@ -277,10 +333,10 @@ class Tube:
         return Tube(self.j[k], self.left[k], self.r)
 
     def join(p):
-        return Tube(Jet.join([v.j for v in p]), np.concatenate([v.left for v in p]), p[0].r)
+        return Tube(Jet.join([v.j for v in p]), np.concatenate([np.broadcast_to(v.left, v.left.shape[:1] + np.broadcast_shapes(*[q.left.shape[1:] for q in p])) for v in p]), p[0].r)
 
     def __rmatmul__(self, W):
-        return Tube(W @ self.j, abs(W) @ self.left, self.r)
+        return Tube(W @ self.j, np.tensordot(abs(W), self.left, (1, 0)), self.r)
 
     def __neg__(self):
         return Tube(-self.j, self.left, self.r)
@@ -297,13 +353,12 @@ class Tube:
 
     def __mul__(self, o):
         if not isinstance(o, Tube):
-            return Tube(self.j * o, self.left * (abs(o) if np.ndim(o) else abs(float(o))), self.r)
+            return Tube(self.j * o, self.left * (abs(o).reshape(abs(o).shape + (1,) * (self.left.ndim - np.ndim(o))) if np.ndim(o) else abs(float(o))), self.r)
         a, b, j = self.sizes(), o.sizes(), self.j * o.j
         return Tube(j, (sum(a) + self.left) * (sum(b) + o.left) - sum(Tube.short(a, b, j.order())), self.r)
     __rmul__ = __mul__
 
     def curve(self, name):
-        most = dict(tanh=(1, .7699, 2, 4.086), logistic=(.25, .09623, .125, .1278), softmax=(.5, 8, 72, 2000))[name]                # the largest slopes, first to fourth
         part, left, order = self.sizes(), self.left, self.j.order()
         if name == "softmax":                                                # it looks at all the rows: the largest change of any of them
             left, *part = [np.broadcast_to(v.max(0), left.shape) for v in [left] + part]
@@ -311,8 +366,8 @@ class Tube:
         w, out, power = sum(part) + left, 0., [1. + 0 * left]
         for k in range(1, order + 1):
             power = Tube.short(power, part, order)
-            out = out + most[k - 1] / math.factorial(k) * (w ** k - sum(power))
-        return Tube(self.j.curve(name), out + most[order] / math.factorial(order + 1) * w ** (order + 1), self.r)
+            out = out + self.j.f.bend(name, k, 0., self.r.ndim > 1) / math.factorial(k) * (w ** k - sum(power))
+        return Tube(self.j.curve(name), out + self.j.f.bend(name, order + 1, w, self.r.ndim > 1) / math.factorial(order + 1) * w ** (order + 1), self.r)
 
 
 def down(v, n):
@@ -360,7 +415,7 @@ def enough(f, M, least, most):
             return F, float(e.sum()), int(np.prod(M))
         for j in range(len(M)):
             if e[j] > least / len(M):
-                M[j] = min(int(M[j] * 1.3) + 1, M[j] + 8)
+                M[j] += min(max(1, int(np.log(e[j] * len(M) / least) / 1.4)), 1 + M[j] // 3) if len(M) > 4 and np.isfinite(e[j]) else min(int(M[j] * .3) + 1, 8)  # with many variables, no more nodes than are needed
     return None
 
 
@@ -397,6 +452,40 @@ def lengths(C, slack, norm, fine=6, chunk=200000):
     for i in range(0, first.shape[1], size):
         top = max(top, norm(value(low, [first[:, i:i + size]] + bases[1:]).reshape(len(C), -1)).max())
     return float(top * factor + lost) * SAFE, int(np.prod(grid))
+
+
+def peak(C, slack, norm, close=.03, most=5000):
+    """At most norm(function) in all the box, and with many variables much nearer to it than `lengths`. In a part of the box the function is flat but for the terms of degree 2 and more, that are added up; a norm of a flat function is largest at a corner. Only the part that could be the largest is cut, by its most bent variable. Sure whenever it stops."""
+    C, *_, lost = largest(C, slack)
+    q = C.ndim - 1
+    flat = [(0,) * q] + [tuple(int(i == j) for i in range(q)) for j in range(q) if C.shape[j + 1] > 1]
+    corners = np.array(np.meshgrid(*[[-1., 1.]] * (len(flat) - 1), indexing="ij")).reshape(len(flat) - 1, -1) if len(flat) > 1 else np.zeros((0, 1))
+    still = [np.array([np.cos(np.pi / 2 * k) for k in range(n)]) for n in C.shape[1:]]
+    half = {n: [table(cheb(side / 2 + nodes(n) / 2, n)) for side in (-1, 1)] for n in set(C.shape[1:])}      # the terms of a function in one half, from those in the whole
+
+    def look(C):
+        each = norm(C.reshape(len(C), -1)).reshape(C.shape[1:]).copy()
+        for k in flat:
+            each[k] = 0.
+        value = C[(slice(None),) + flat[0]][:, None] + (np.stack([C[(slice(None),) + k] for k in flat[1:]], 1) @ corners if len(flat) > 1 else 0.)
+        bent = [(each.sum(tuple(i for i in range(q) if i != j)) * np.arange(C.shape[j + 1])).sum() for j in range(q)]
+        middle = C
+        for w in still[::-1]:
+            middle = middle @ w
+        return float(norm(value).max() + each.sum()), float(norm(middle[:, None])[0]), int(np.argmax(bent))
+    top, seen, j = look(C)
+    parts, count = [(-top, 0, j, C)], 0
+    while count < most:
+        top, _, j, C = heapq.heappop(parts)
+        if -top <= seen * (1 + close) + slack:
+            heapq.heappush(parts, (top, -1, j, C))
+            break
+        for S in half[C.shape[j + 1]]:
+            child = np.moveaxis(np.tensordot(C, S, (j + 1, 0)), -1, j + 1)
+            a, b, k = look(child)
+            seen, count = max(seen, b), count + 1
+            heapq.heappush(parts, (-a, count, k, child))
+    return (-parts[0][0] + lost) * SAFE, count
 
 
 def ring(A, I):

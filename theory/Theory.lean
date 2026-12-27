@@ -5,3 +5,7 @@ import Theory.Universal
 import Theory.Lengths
 import Theory.Sizes
 import Theory.Nest
+import Theory.Chain
+import Theory.Noise
+import Theory.TwoAnswers
+import Theory.Fastest

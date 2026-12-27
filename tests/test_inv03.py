@@ -1107,7 +1107,8 @@ def test_every_operation_of_enough_is_never_farther_than_it_says():
         for k in range(2):
             d = r[k] * y
             told = step(H, u[2:]) + np.einsum("rip,ip->rp", slope(H), d) + np.einsum("rijp,ip,jp->rp", second, d, d) / 2
-            assert (abs(step(H + B @ d, u[2:]) - told).max(1) <= T.left[:, k] + 1e-6).all(), kind
+            far = step(H + B @ d, u[2:]) - told
+            assert (abs(far).max(1) <= T.left[:, k] + 1e-6).all(), kind
 
 
 def test_a_small_program_is_proved_and_what_is_claimed_of_a_changed_one_is_true():
@@ -1123,9 +1124,84 @@ def test_a_small_program_is_proved_and_what_is_claimed_of_a_changed_one_is_true(
     assert lens.extract(*forever, sizes=((1, 1),), forces=(1e-3,)) is None
 
 
+def test_the_peak_of_a_norm_is_never_under_a_point_and_is_near_it():
+    import enough as E
+    rng = np.random.default_rng(2)
+    C = rng.normal(size=(3, 4, 4, 4, 4)) / 3. ** np.indices((4, 4, 4, 4)).sum(0)
+    v = rng.uniform(-1, 1, (4, 200000))
+    v[:, ::2] = np.sign(v[:, ::2])
+    B = [E.cheb(q, 4) for q in v]
+    seen = np.linalg.norm(np.einsum("rabcd,ap,bp,cp,dp->rp", C, *B, optimize=True), axis=0).max()
+    top = E.peak(C, 1e-3, lambda q: np.linalg.norm(q, axis=0))[0]
+    assert seen <= top <= seen * 1.1
+
+
+def test_closed_region_only_if_the_program_never_leaves_it():
+    import region as G
+    from lens import at
+    rng = np.random.default_rng(3)
+    z = rng.uniform(-.6, .6, (1, 4000))
+    region = G.Region(np.vstack([z, .3 * z ** 2 + rng.uniform(-.1, .1, (1, 4000))]), .1)
+    law = np.zeros((2, 2, 2, 2))                                             # a' = .3 a + .2 x, b' = .1 b
+    law[0, 1, 0, 0], law[0, 0, 0, 1], law[1, 0, 1, 0] = .3, .2, .1
+    out = law.copy()
+    out[1, 0, 0, 1] = .5                                                     # now the input throws b out
+    p = np.vstack([region.points(rng, 5000), np.sign(rng.uniform(-1, 1, (1, 5000)))])
+    far = lambda law: region.out([at(law, p)[j:j + 1] for j in range(2)]).max()
+    assert region.stays(law) and far(law) <= 0 and not region.stays(out) and far(out) > 0
+
+
+def test_a_proof_with_chains_of_norms_is_true_and_better_than_with_one_norm():
+    import enough as E
+    import lens
+    import region as G
+    W, X = np.array([[.3, .1, 0], [.1, -.2, .1], [0, .1, .1]]), np.array([[.8], [.3], [-.4]])
+    net = (lambda h, x: E.curve("tanh", W @ h + X @ x + np.array([[.1], [0], [-.1]]))), np.zeros(3), np.array([1., .5, .2]), .1
+    p = G.extract(*net, limit=.4, sizes=((1, 1),))
+    assert p is not None and p.get("links") and lens.attacked(*net, p)["sound"]
+    one = lens.certificate(*net, p["law"], p["chain"], p["u"], p["L"], p["out"], p["region"])
+    assert p["proof"] < one.get("proof", 9)
+    wrong = p["links"][0][1:], p["links"][1]                                 # norms that are not a chain can only make the bound larger, never false
+    said = lens.certificate(*net, p["law"], p["chain"], p["u"], p["L"], p["out"], p["region"], ([p["links"][0][0]] + [.1 * F[::-1] for F in wrong[0]], wrong[1][:-1] + [.1 * wrong[0][-1][::-1]]))
+    assert said.get("proof", 9) >= max(lens.distances(*net, p["law"], p["out"], said.get("z0", p["z0"]))[3:])
+
+
 def test_what_has_to_be_remembered_does_not_depend_on_the_coordinates_or_on_useless_memory():
     from past_future import hankel
     law = lambda h, x: np.stack([.5 * h[0] + .4 * x[0], h[0] * x[0]])
     curved = lambda h, x: np.vstack([np.arcsinh(law(np.stack([np.sinh(h[0]), h[1]]), x)[:1]), law(np.stack([np.sinh(h[0]), h[1]]), x)[1:], .9 * h[2:] + x])   # the same in a curved memory, with a number that nobody reads
     a, b = hankel(law, np.zeros(2), np.array([0, 1.]), True), hankel(curved, np.zeros(3), np.array([0, 1., 0]), True)
     assert np.allclose(a, b, atol=2e-5) and a[0] > .1 and a[1] < 1e-4
+
+
+def test_a_network_that_never_forgets_is_proved_and_wrong_programs_are_not():
+    """Word 1 changes the mode for ever, and the mode changes the sign of the answer. The table of modes is found and not given."""
+    pytest.importorskip("torch")                                                           # only to propose the program
+    import two as T
+    W, X = np.array([[8., 0], [0, .5]]), np.array([[0, 16., -16.], [.4, 0, 0]])           # one number keeps the mode (word 1 up, word 2 down), the other one follows the input
+    step = T.step_of("tanh", dict(W=W, X=X, b=np.zeros((2, 1)), V=np.array([[1., 0], [0, 1]]), o=np.zeros((2, 1))))
+
+    def net(h, x, w):
+        x = T.E.join(x, *[0. * x + float(w == k) for k in (1, 2)]) if isinstance(x, T.Range) else T.told(x, w, 3)
+        g = step(h[:2], x)
+        return T.E.join(g, g[:1] * g[1:])
+    net = net, np.array([.99933, 0, 0]), np.array([0, 0, 1.]), 0., 3
+    p, said = T.extract(net, limit=.15, sizes=(.02, .01))
+    assert said["proved"] and p["go"].shape == (3, 2) and (p["go"][0] == [0, 1]).all()
+    assert T.attacked(net, p, said)["sound"]
+    assert said["distance"] >= T.seen_far(net, p)
+    k = (0, 0)
+    wrong = p | dict(outs=p["outs"] | {k: p["outs"][k] + np.eye(1, len(p["outs"][k]))[0] * .4})
+    refused = T.searched(net, wrong, .15, said["size"], said["way"])
+    assert not refused["proved"] and refused["really"] > .15                               # with the inputs that show it
+
+
+def test_ranges_hold_what_happens_inside_them():
+    import two as T
+    rng = np.random.default_rng(4)
+    W = rng.normal(size=(3, 4))
+    f = lambda v: T.E.curve("tanh", W @ v) * T.E.curve("relu", v[:3]) + T.E.curve("logistic", v[1:]) - T.E.curve("softmax", v)[:3]
+    mid, half = rng.normal(size=(4, 50)), rng.uniform(.01, .4, (4, 50))
+    r = f(T.variables(mid, half))
+    for _ in range(200):
+        assert (abs(f(mid + half * rng.uniform(-1, 1, mid.shape).round(rng.integers(0, 3))) - r.v) <= r.reach(half)).all()

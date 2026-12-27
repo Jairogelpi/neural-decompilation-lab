@@ -1,6 +1,6 @@
 # What do all neural networks have in common? (INV-03)
 
-Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, one evaluation of the certificate (**not passed**, section 7) and one of the measure (**passed**, section 9). Branch `inv-03-wide-night`.
+Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, two evaluations of the certificate (section 7, **not passed**; section 13), and one of the measure (**passed**, section 9). Branch `inv-03-wide-night`.
 
 ## 1. The answer in one page
 
@@ -134,7 +134,7 @@ Asked by the owner after section 6. Only the first is a wall.
 | To decide every network | Theorem. Three answers, or networks trained so that a proof exists | |
 | Many variables at once | Open here. In control, big systems are proved in pieces and the pieces are joined | [1507.05014](https://arxiv.org/abs/1507.05014), [1608.01590](https://arxiv.org/abs/1608.01590) (abstracts) |
 | Attention over all the past; networks that do not forget | Section 10 | [2009.14794](https://arxiv.org/abs/2009.14794), [2006.16236](https://arxiv.org/abs/2006.16236), [2302.13214](https://arxiv.org/abs/2302.13214) (abstracts) |
-| relu | Not tried: a smooth curve near it, and the difference added to the miss | |
+| relu; networks that never forget | Proved by the search of section 12, in development. It needs no smooth curve and no forgetting | |
 | Whole language models | Nobody. Small transformers have been turned into programs without a proved distance, and proofs of accuracy exist for one-layer models | [RASP](https://proceedings.mlr.press/v306/huang26b.html), [compact proofs](https://proceedings.neurips.cc/paper_files/paper/2024/hash/90e73f3cf1a6c84c723a2e8b7fb2b2c1-Abstract-Conference.html), [sparse circuits](https://proceedings.mlr.press/v306/gao26w.html) (abstracts and parts) |
 
 ## 9. The measure without the memory. Design, written before measuring
@@ -162,3 +162,127 @@ Softmax attention sees the past only through averages of e^(key · query). If ke
 One head, key and query of one number, random and not trained, 4,000 inputs ([moments.py](../research/INV-03/moments.py)): query up to 1, 6 averages: seen 1e-6, proved 3e-4. Up to 3, 9 averages: seen 2e-6, proved .013. Up to 8, 14 averages: seen 1e-5, **no bound**.
 
 The approximation is known (Performers; Alman and Song, who also show that with large entries it cannot be fast, under a usual hypothesis). To use it as a proof of an extracted program was not found, after one search. What would refute its use: that trained networks have queries too large, or keys of many numbers, because the averages needed grow with both.
+
+## 11. Proofs with two numbers of memory. Development
+
+The proof of section 3 closed only with programs of one number. Here is what stopped it with two, found by measuring each part, and what was done. All of this was tried on the networks of section 7, that had already been seen, so **it is development and not a result**.
+
+| What stopped it | What was done | What it changed |
+|---|---|---|
+| The program was asked to be right in a box where the network never goes | A region: each number lies between two polynomials of the numbers before it. That the program never leaves it is proved too | Two numbers can be fitted |
+| Which numbers to use: two numbers of the memory are often bad ones | Numbers of the answers that the memory foretells for a few test sequences, so they do not depend on how the memory is written | In some networks better, in others worse than two directions of the memory. Both are tried |
+| The fit made the *mean* miss small, and the proof pays for the *largest* | Program and lens fitted together with more weight where the miss is largest (Lawson's method), tied to the first program | The largest miss is 2 to 4 times smaller |
+| One norm for the rest: a miss was counted as if it were never forgotten in some directions | **A chain of norms**: each one is at most the next one a step later. What a miss does to the answer 0, 1, 2 steps later is counted apart | About half the distance |
+| The two halves of the miss need nodes in different variables, and shared one grid | Each half has its own grid, and their polynomials are subtracted | 6 variables fit where they did not |
+| The answer used the program several times inside one polynomial | One use at a time, each with its proved distance | From no bound to .040, seen .030 (state space, law 0) |
+
+**The chain, in Lean** ([Chain.lean](Theory/Chain.lean), `chain_holds`). If norm j of the next distance is at most m_j + β_j · (norm j + 1 of this one), the last one shrinks, and there are sizes S_j with m_j + β_j S_{j+1} ≤ S_j, then no norm ever passes its size, after any number of inputs. With one norm it is the old proof (`one_norm`). The idea of several norms joined by inequalities of one step is not ours: it is that of path-complete Lyapunov functions ([Ahmadi and others 2014](https://arxiv.org/abs/1111.3427), abstract read). To use it to bound the answer of an extracted program was not found, in one search.
+
+**What failed.**
+
+| Idea | What happened |
+|---|---|
+| To prove a deep network layer by layer, each layer hearing one number of the one before | What is ignored between two layers already costs .06 to .18 before the next layer adds anything |
+| To take the numbers of the law itself, given by us, to see if the choice of numbers was the obstacle | Not better than the numbers found. The choice was not the main obstacle |
+| To teach the program what the network does in the parts of the region where it seldom goes | In 6 of 7 networks the region did not close. To fit it more smoothly did it in the 7 |
+| To make the largest miss small without tying the program | The miss was up to 10 times smaller, but the program left its region and its answer was up to 6.7 away: the numbers had lost their meaning |
+| A lens of four inputs with two numbers | 7 variables: 513 GB asked for |
+
+**Later the same day.** The rest is bounded in zones of its size and not with one number (about 9 times tighter), and the largest value is searched by cutting the box in halves when more nodes do not help. In the networks of section 7, already seen, this proved 8 more (GRU 3, tanh 1, state space 2, differential equation 1, attention 1). The search of section 12 is simpler and faster, and covers relu, so this line stops here.
+
+**Literature.** That recurrent networks can be written exactly as polynomial or rational systems is known ([Defourneau and Petreczky 2019](https://arxiv.org/abs/1903.05609); for ODE-LSTM, [2205.11989](https://arxiv.org/abs/2205.11989); abstracts and parts). Those systems are not shorter than the network. Here they are, and they are only near it, by a proved distance.
+
+## 12. Two answers for every network, and no "not known"
+
+Asked by the owner: an answer that is universal, also for networks that never forget. [UNIVERSAL.md](UNIVERSAL.md) had three answers (proved, refuted, not known) and said that the border cannot be removed. **That is still true if the question is about the exact network.** It is not if the question is asked with a noise as small as wanted, and every computer already has one.
+
+A network is here only a memory, a step and an answer. *Noise δ*: each step may leave the memory up to δ away from where it should be. A network *stands* noise δ if that never moves its answer by more than ε, after any number of inputs.
+
+| Statement | Lean |
+|---|---|
+| **Exactly when.** In a closed box, a network with continuous step and answer has a finite program with a proof with room for every length if and only if it stands some noise (the distances differ by a factor of 2). It does **not** have to forget: what has to die is the error, not the memory | [Noise.lean](Theory/Noise.lean), `finite_proof_iff` |
+| **Two answers.** For every such network and every δ > 0 there is a finite list of boxes for which one of these holds: a finite program with a proof for every length, or a list of inputs, not longer than the number of pairs of boxes, and a noise of at most δ, that moves the answer | [TwoAnswers.lean](Theory/TwoAnswers.lean), `two_answers`, `two_answers_everywhere` |
+| **Nothing can be left out.** A right method that sees the network only through its boxes has to look at every box that can be reached, with every cell of inputs. The search looks at those, at no others, and at each one once | [Fastest.lean](Theory/Fastest.lean), `least_looks`, `each_box_once` |
+
+No `sorry`, and only the usual three axioms.
+
+**What it means for the question of the project.** *Can the mechanism always be extracted, independent and verified?* For a network that stands the noise of the machine where it runs: yes, always, by one procedure for every kind. For one that does not: there is a list of inputs that shows it, and what it answers there depends on the rounding and not on what it learned.
+
+**What it does not say.**
+
+- That the program is **short**. The finite program is a table. That a short one exists cannot be promised (counting, UNIVERSAL.md, section 1).
+- That the search is **cheap**. The number of boxes grows very fast with the numbers of memory that matter. `least_looks` is about methods that see only boxes. The certificates of sections 3 and 11 use the formulas of the network, and need far fewer runs when they close.
+- Anything about a memory that **grows without end**, as that of attention over all the past, or that is not in a closed box.
+- That two answers exclude each other. Near the border both can be true, and any of them is a right answer.
+- That the real numbers inside the search are exact. In the theorem they are; in the code there is a margin for rounding, that is not proved.
+
+**What is not ours.** That to stand noise and to be decidable are the same for systems is known ([Asarin and Bouajjani 2001](https://doi.org/10.1109/lics.2001.932503); [Bournez, Graça and Hainry 2013](https://doi.org/10.1016/j.jcss.2013.01.025)); that noise makes a network a finite automaton, for languages, is [Maass and Orponen 1998](https://direct.mit.edu/neco/article-abstract/10/5/1071/6191/On-the-Effect-of-Analog-Noise-in-Discrete-Time). To answer "yes, or no with a little noise" is the idea of [Gao, Avigad and Clarke 2012](https://arxiv.org/abs/1204.3513). The nearest of all is [Liu 2017](https://www.math.uwaterloo.ca/~j49liu/papers/2017/liu2017robust.pdf), corollary 2: it decides between a controller and that none exists for the system with a little more noise. Highlights read, not the whole papers. *What we did not find, in three searches:* the same said of extracting a program from a trained network with real inputs, with the length of the failing list bounded, and checked by a machine. "Not found" is not "new", and the proofs are short once the question is well put.
+
+### The search in practice. Development
+
+[two.py](../research/INV-03/two.py). The network and a program run together, and the search covers all the places where the two can be. It finds the modes by itself (two memories are in the same mode if the same inputs make them equal), writes one number and short formulas for each mode, and proves or gives a list of inputs. Nothing in it knows what kind of network it has: it only follows its operations with intervals of values and slopes.
+
+Boxes in all the numbers of the memory work with two and not with more. Four ideas, each one measured, made it smaller:
+
+| Idea | What it changed |
+|---|---|
+| The box keeps **how far the program is from the network**, and not the number of the program. What moves both together costs nothing | 5 to 12 times faster |
+| Cells only in the 2 or 3 directions where the real memories move. For all the rest, and for that distance, **each cell keeps one interval**, measured from the surface of the real memories. It ends when no interval grows | A GRU that remembers for ever: from more than 1,000,000 boxes to 7,500. One-mode networks with two numbers: from 23,651 to 938 and from 2,269 to 38 |
+| How a push out of the surface counts is taken from what is needed: the push to the network and the push to the program must have the same effect one step later | Without it some intervals grow without end |
+| The first inputs, and in some networks each change of mode, have **their own surface** | One GRU that remembers for ever was proved only after this. In the networks with 4 and 6 numbers it is **not** clearly better: 19 of 32 before, 18 of 34 after |
+
+That each cell with its interval is enough is the old theorem of the invariant (`exists_invariant_iff`, [Certificates.lean](Theory/Certificates.lean)). `least_looks` is about plain boxes. Here a cell is looked at again when its interval grows, 5 to 20 times in all, and it still needs fewer runs because there are far fewer cells.
+
+**What it proved in development** (limit .15, every input in [-1, 1], every length; no real sequence passed a proved distance and every changed program that was really wrong was refused):
+
+| Networks | Proved |
+|---|---|
+| Two numbers of memory (GRU, LSTM, tanh, relu), laws that fade | 12 of 12, in .3 to 3.7 seconds, 4 to 20 terms |
+| **Never forgetting**: words that change a mode for ever, two numbers of memory, tanh and relu, laws of one seed | 10 of 16: tanh 7 of 8, relu 3 of 8, in 4 to 60 seconds |
+| Never forgetting, GRU with 4 numbers | 1 of 8. It had not learned its law well (error .22), and the program says what **the network** does and not what it was taught |
+| Never forgetting, LSTM with 4 numbers | 0 of 8. One more, with 4 numbers and another law, was proved, but it had learned to forget |
+| The networks of section 7, already seen: relu, tanh, GRU, LSTM | 18 of 34 finished: relu 7, tanh 4, GRU 4, LSTM 3 |
+| The same: state space, attention, differential equation | 2, 4 and 0 when it was stopped |
+
+One of the programs, for a tanh network that never forgets, as it was found:
+
+```text
+mode 0, word 0: answer = 0.274 a - 0.658 x;                       next a = -0.281 a + 0.672 x - 0.008 a^2;  mode 0
+mode 0, word 1: answer = 0.154 a^2 + 0.328 a x + 0.187 x^2;       next a = -0.466 a - 0.504 x;              mode 1
+mode 0, word 2: answer = 0.272 a - 0.657 x;                       next a = -0.277 a + 0.674 x;              mode 0
+mode 1, word 0: answer = 0.151 a^2 - 0.336 a x + 0.184 x^2;       next a = 0.469 a - 0.499 x;               mode 1
+mode 1, word 1: answer = 0.159 a^2 - 0.331 a x + 0.184 x^2;       next a = 0.464 a - 0.506 x;               mode 1
+mode 1, word 2: answer = -0.285 a - 0.665 x;                      next a = 0.304 a + 0.670 x;               mode 0
+```
+
+**What failed.**
+
+| Idea | What happened |
+|---|---|
+| To train with noise, so that the network stands more | The errors were *larger* in 7 of 8 comparable networks. Not a recipe |
+| Norms for each mode and word, as in section 11 | Never closed in a network that remembers for ever |
+| Surfaces of degree 3 | They bend too much out of the real memories. Degrees 1 and 2 are used |
+| GRU and LSTM that never forget, with 5 and 8 numbers | 0 of 6. The failures stopped at .151, and that looked near. With a looser limit the intervals grow without end: it was **not** near |
+
+## 13. Evaluation of the search. Design, written before any of its networks exists
+
+**Question.** Does the frozen search extract and prove programs of new networks of seven kinds, and of new networks that never forget, without changing for any of them?
+
+**Frozen:** `two.py`, `kinds.py`, `sealed.py`, `gates.py`, `enough.py` as in the commit of this design. **Seed:** the first 8 hexadecimal digits of the name of that commit, as a number.
+
+- **A.** 10 new random laws of `sealed.py`, and the seven kinds of section 7 with the same training: 70 networks, with 3 to 6 numbers of memory (LSTM counts both halves). The certificate of section 7 proved 18 of 60 there, and could not try the 10 relu.
+- **B.** 8 new laws of `two.py` with two modes: tanh and relu with 2 numbers of memory (32 and 48 units), 20,000 steps. 16 networks.
+- **C.** The same 8 laws, GRU with 4 numbers. 8 networks. No criterion, only a prediction.
+
+One thread and at most 20 minutes for each network. The laws are never given to the extraction. A network without a result counts as not proved. One attempt, and nothing is trained again.
+
+"Verified program": the search closes at .15 at most, for all inputs in [-1, 1] and every word, for every length, from the real start.
+
+| | Asked | Prediction |
+|---|---|---|
+| Sound | On real sequences (short, and of 3,000 inputs) no proved distance is passed, and no changed program that is seen further than .15 is accepted. **One failure and the method is rejected** | none |
+| A | at least 22 of 70, and at least one in each of six kinds | 26 (relu 7, attention 5, tanh 4, GRU 4, LSTM 4, state space 2, differential equation 0) |
+| B | at least 8 of 16, with two modes in the program | 10 (tanh 7, relu 3) |
+| C | nothing | 1 of 8 |
+
+Said now: the programs have one number in each mode, and some laws of A need two. Those cannot be proved, whatever the search does.
