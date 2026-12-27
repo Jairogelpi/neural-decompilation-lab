@@ -293,11 +293,13 @@ def find_modes(net, H, long=60):
 
 
 def terms(z, x, degree):
-    return np.array([z ** i * x ** j for i, j in powers(degree)])
+    """z: numbers x runs."""
+    return np.array([np.prod([v ** i for v, i in zip([*z, x], e)], axis=0) for e in powers(degree, len(z))])
 
 
-def powers(degree):
-    return [(i, j) for s in range(degree + 1) for i in range(s, -1, -1) for j in [s - i]]
+def powers(degree, numbers=1):
+    """The products of the numbers and the input, the shortest first."""
+    return [e for s in range(degree + 1) for e in sorted(itertools.product(range(s + 1), repeat=numbers + 1), reverse=True) if sum(e) == s]
 
 
 def fitted(z, x, y, degree, cut=3e-3, rounds=12):
@@ -320,8 +322,8 @@ def fitted(z, x, y, degree, cut=3e-3, rounds=12):
     return out * (abs(out) >= cut)
 
 
-def program(net, H, which, K, degree, say):
-    """In each mode one number of the memory: the direction in which the next answers move most, between -1 and 1. Then the laws, from the network's own runs."""
+def program(net, H, which, K, degree, say, numbers=1):
+    """In each mode one number of the memory, or two: the directions in which the next answers move most, between -1 and 1. Then the laws, from the network's own runs."""
     step, first, c, off, n = net
     q = which(H)
     if (q < 0).mean() > .03 or min(np.bincount(q[q >= 0], minlength=K)) < 100:
@@ -344,19 +346,19 @@ def program(net, H, which, K, degree, say):
                 g = step(g, np.full(h.shape[1], a), np.full(h.shape[1], b))
                 F.append(c @ g)
         F = np.array(F)
-        v = np.linalg.eigh(np.cov(F))[1][:, -1] @ (F - F.mean(1)[:, None])
-        v = np.linalg.lstsq(np.vstack([h, np.ones(h.shape[1])]).T, v, rcond=None)[0]      # as a plain direction of the memory
-        lo, hi = np.quantile(v[:-1] @ h, [0, 1])
-        see.append((v[:-1] * 2 / (hi - lo) / 1.05, -(hi + lo) / (hi - lo) / 1.05))
+        v = np.linalg.eigh(np.cov(F))[1][:, :-numbers - 1:-1].T @ (F - F.mean(1)[:, None])
+        v = np.linalg.lstsq(np.vstack([h, np.ones(h.shape[1])]).T, v.T, rcond=None)[0].T  # as plain directions of the memory
+        lo, hi = np.quantile(v[:, :-1] @ h, [0, 1], axis=1)[:, :, None]
+        see.append((v[:, :-1] * 2 / (hi - lo) / 1.05, -(hi + lo) / (hi - lo) / 1.05))
     laws, outs = {}, {}
     for k, w in itertools.product(range(K), range(n)):
         h = H[:, q == k]
         h = h[:, rng.integers(0, h.shape[1], 6000)]
         x, k2 = ends(rng, 6000), go[w, k]
         z, g = see[k][0] @ h + see[k][1], step(h, x, np.full(6000, w))
-        laws[k, w], outs[k, w] = fitted(z, x, see[k2][0] @ g + see[k2][1], degree), fitted(z, x, c @ g + off, degree)
+        laws[k, w], outs[k, w] = np.array([fitted(z, x, y, degree) for y in see[k2][0] @ g + see[k2][1]]), fitted(z, x, c @ g + off, degree)
     k0 = int(which(first[:, None])[0])
-    return dict(go=go, laws=laws, outs=outs, k0=k0, z0=float(see[k0][0] @ first + see[k0][1]), degree=degree) if k0 >= 0 else say("the first memory has no mode")
+    return dict(go=go, laws=laws, outs=outs, k0=k0, z0=see[k0][0] @ first + see[k0][1][:, 0], degree=degree, numbers=numbers) if k0 >= 0 else say("the first memory has no mode")
 
 
 def polish(net, p, rounds=600, long=24):
@@ -371,15 +373,16 @@ def polish(net, p, rounds=600, long=24):
     plan = torch.optim.lr_scheduler.CosineAnnealingLR(o, rounds)
     X, W = np.array([[ends(rng, 6000) for _ in range(long)]])[0].T, np.stack([words(rng, n, 6000, still=a) for a in rng.choice([.3, .7, .95], long)], 1)
     Y, X, W = torch.tensor(played(net, X, W)), torch.tensor(X), torch.tensor(W)
-    hard = torch.arange(0)
+    hard, es = torch.arange(0), torch.tensor(powers(p["degree"], p["numbers"]))
     for i in range(rounds):
         some = torch.cat([torch.tensor(rng.integers(0, 6000, 256)), hard])
         x, w, y = X[some], W[some], Y[some]
-        k, z, far = torch.full((len(some),), p["k0"]), z0.expand(len(some)), []
+        k, z, far = torch.full((len(some),), p["k0"]), z0.expand(len(some), -1), []
         for t in range(long):
-            F, at = torch.stack([z ** a * x[:, t] ** b for a, b in powers(p["degree"])], 1), k * n + w[:, t]
+            v, at = torch.cat([z, x[:, t:t + 1]], 1), k * n + w[:, t]
+            F = torch.stack([(v ** e).prod(1) for e in es], 1)
             far.append((q[1][at] * masks[1][at] * F).sum(1) - y[:, t])
-            k, z = go[w[:, t], k], (q[0][at] * masks[0][at] * F).sum(1).clip(-1.5, 1.5)
+            k, z = go[w[:, t], k], (q[0][at] * masks[0][at] * F[:, None]).sum(2).clip(-1.5, 1.5)
         far = torch.stack(far).abs()
         o.zero_grad()
         ((far ** 8).mean() + 1e-24).pow(1 / 8).backward()
@@ -387,33 +390,37 @@ def polish(net, p, rounds=600, long=24):
         plan.step()
         hard = some[far.detach().max(0).values.argsort(descending=True)[:128]].unique()
     laws, outs = [(v.detach() * m).numpy() for v, m in zip(q, masks)]
-    return p | dict(laws=dict(zip(names, laws)), outs=dict(zip(names, outs)), z0=float(z0))
+    return p | dict(laws=dict(zip(names, laws)), outs=dict(zip(names, outs)), z0=z0.detach().numpy())
 
 
 def run(p, x, w):
     """The program alone."""
-    k, z, y = np.full(len(x), p["k0"]), np.full(len(x), p["z0"]), []
+    k, z, y = np.full(len(x), p["k0"]), np.repeat(p["z0"][:, None], len(x), 1), []
     for t in range(x.shape[1]):
-        F, a, new = terms(z, x[:, t], p["degree"]), np.zeros(len(x)), np.zeros(len(x))
+        F, a, new = terms(z, x[:, t], p["degree"]), np.zeros(len(x)), np.zeros(z.shape)
         for (m, v), C in p["laws"].items():
             i = (k == m) & (w[:, t] == v)
-            a[i], new[i] = p["outs"][m, v] @ F[:, i], C @ F[:, i]
+            a[i], new[:, i] = p["outs"][m, v] @ F[:, i], C @ F[:, i]
         k, z = p["go"][w[:, t], k], new.clip(-9, 9)
         y.append(a)
     return np.array(y).T
 
 
 def ranged(C, degree, z, x):
-    """The formula C of two ranges."""
-    pz, px = [None, z], [None, x]
-    for _ in range(degree - 1):
-        pz.append(pz[-1] * z)
-        px.append(px[-1] * x)
-    out = 0. * z
-    for a, (i, j) in zip(C, powers(degree)):
-        if a:
-            out = out + (a if not i and not j else a * (pz[i] if not j else px[j] if not i else pz[i] * px[j]))
-    return out
+    """The formulas C (one for each row) of ranges."""
+    C, es, pows = np.atleast_2d(C), powers(degree, len(z.v)), []
+    for v in [*[z[i:i + 1] for i in range(len(z.v))], x]:
+        pows.append([None, v])
+        for _ in range(degree - 1):
+            pows[-1].append(pows[-1][-1] * v)
+    used = [i for i in range(1, len(es)) if C[:, i].any()]
+    rows = []
+    for i in used:
+        a = [p[k] for p, k in zip(pows, es[i]) if k]
+        for b in a[1:]:
+            a[0] = a[0] * b
+        rows.append(a[0])
+    return (C[:, used] @ Range.join(rows) if used else np.zeros((len(C), 1)) @ x) + C[:, :1]
 
 
 # --- the search
@@ -438,13 +445,13 @@ def directions(net, H, ahead=8):
 def together(net, p, back=None, many=8000, long=30, seed=8):
     """Memories of the network, with the node (see `nodes`; only the mode, if `back` is None) and the number that the program has at that moment."""
     step, first, _, _, n = net
-    rng, h, k, z, out = np.random.default_rng(seed), np.repeat(first[:, None], many, 1), np.full(many, p["k0"]), np.full(many, p["z0"]), []
+    rng, h, k, z, out = np.random.default_rng(seed), np.repeat(first[:, None], many, 1), np.full(many, p["k0"]), np.repeat(p["z0"][:, None], many, 1), []
     at = None if back is None else nodes(p, back)[0]
     for t in range(1, long):
-        x, w, new, old = ends(rng, many), words(rng, n, many, still=.5), np.zeros(many), k
+        x, w, new, old = ends(rng, many), words(rng, n, many, still=.5), np.zeros(z.shape), k
         for (m, v), C in p["laws"].items():
             i = (k == m) & (w == v)
-            new[i] = C @ terms(z[i], x[i], p["degree"])
+            new[:, i] = C @ terms(z[:, i], x[i], p["degree"])
         h, k, z = step(h, x, w), p["go"][w, k], new.clip(-9, 9)
         if t < 9 or t > 20:
             node = k if at is None else np.array([[at[(min(t, START), *((a, b) if back else (int(p["go"][b, a]),)))] for b in range(n)] for a in range(p["go"].shape[1])])[old, w]
@@ -513,10 +520,10 @@ def put(table, keys, come, got, front, lo, hi, lift):
 
 
 def search(net, p, limit=.15, size=.01, most=2e7, seconds=300., batch=60000):
-    """Where the network and the program can be together. `size`: how much half a box can move the answers, more or less; the least number of boxes is what makes it fast (Lean, `least_looks`). The room, a tenth of it: a noise that the network is allowed in each number of its memory, each step.
+    """Where the network and a program of one number can be together. `size`: how much half a box can move the answers, more or less; the least number of boxes is what makes it fast (Lean, `least_looks`). The room, a tenth of it: a noise that the network is allowed in each number of its memory, each step.
     Gives proved, or the list of inputs that leads to answers too far apart."""
     (_, first, c, _, n), m, t0, room = net, len(net[1]), time.time(), min(1e-3, size / 10)
-    H, k, z = together(net, p)
+    H, k, (z,) = together(net, p)
     V, centre = directions(net, H)[0], (H.max(1) + H.min(1)) / 2
     back, Y, S = np.linalg.inv(V), V @ (H - centre[:, None]), {}
     for mode in range(p["go"].shape[1]):
@@ -601,7 +608,7 @@ def nodes(p, back):
 
 
 class Lens:
-    """In each node the real memories are near a thin surface. Coordinates of a memory and of the program's number: q along the surface (y); how far from the surface (r); and how far the program's number is from what the memory says (d, the last of r)."""
+    """In each node the real memories are near a thin surface. Coordinates of a memory and of the program's number: q along the surface (y); how far from the surface (r); and how far each number of the program is from what the memory says (d, the last of r)."""
 
     def __init__(self, net, p, q, bend, back):
         H, k, z = together(net, p, back)
@@ -611,7 +618,8 @@ class Lens:
         step, _, out, _, n = net
         K, p_ = [i for i in range(len(self.mode)) if (k == i).sum() > 200], self.mode
         self.live = set(K)
-        L = {mode: np.linalg.lstsq(np.vstack([H[:, k == mode], np.ones((k == mode).sum())]).T, z[k == mode], rcond=None)[0][:-1] for mode in K}
+        L, N = {mode: np.linalg.lstsq(np.vstack([H[:, k == mode], np.ones((k == mode).sum())]).T, z[:, k == mode].T, rcond=None)[0][:-1].T for mode in K}, len(z)
+        self.numbers = N
         rng = np.random.default_rng(1)
         for _ in range(6):                                               # a small push to the memory, and the push to the program's number that has the same effect: on the next number, and on the answer
             new = {}
@@ -625,13 +633,14 @@ class Lens:
                     for C, to in ((p["laws"][p_[mode], w], L.get(self.go[mode][w])), (p["outs"][p_[mode], w], out)):
                         if to is None:
                             continue
-                        slope = (C @ terms(z[i] + 1e-4, x, p["degree"]) - C @ terms(z[i] - 1e-4, x, p["degree"])) / 2e-4
-                        F.append(slope * push)
-                        G.append(to @ move)
-                new[mode] = np.linalg.lstsq(np.hstack(F).T, np.hstack(G), rcond=1e-6)[0]
+                        slope = [np.atleast_2d(C @ terms(z[:, i] + e[:, None], x, p["degree"]) - C @ terms(z[:, i] - e[:, None], x, p["degree"])) / 2e-4 for e in 1e-4 * np.eye(N)]
+                        for a, b in zip(zip(*slope), np.atleast_2d(to) @ move):
+                            F.append(np.vstack([e * push for e in a]))
+                            G.append(b)
+                new[mode] = np.linalg.lstsq(np.hstack(F).T, np.hstack(G), rcond=1e-6)[0].reshape(N, -1)
             L = new
         for mode in K:
-            h, a = H[:, k == mode], z[k == mode]
+            h, a = H[:, k == mode], z[:, k == mode]
             c = h.mean(1)[:, None]
             V = np.linalg.eigh(np.cov(h))[1][:, ::-1].T
             Y = V @ (h - c)
@@ -641,35 +650,90 @@ class Lens:
             A = np.vstack([M, np.ones(M.shape[1])])
             R = np.linalg.lstsq(A.T, Y[q:].T, rcond=None)[0].T
             r, back = Y[q:] - R @ A, np.linalg.inv(V)
-            l = (L[mode] @ back)[q:]
-            D = np.append(l, np.linalg.lstsq(A.T, a - l @ r, rcond=None)[0])[None]
+            l = (L[mode] @ back)[:, q:]
+            D = np.hstack([l, np.linalg.lstsq(A.T, (a - l @ r).T, rcond=None)[0].T])
             self.of[mode] = c, V, back, R, D
             self.of[mode] += (np.vstack([Y[:q] / size[:, None], r, a - D @ np.vstack([r, A])]),)
+        n_ = self.m - q + N
+        self.turn = {mode: (np.eye(n_), np.eye(n_)) for mode in K}
+        if n_ > 1:
+            self.turned(net, p)
+
+    def turned(self, net, p, many=150, rounds=600):
+        """Each cell keeps one interval for each coordinate of the rest. A rest that shrinks can still make its intervals grow, if the coordinates are not the right ones. So other coordinates for it, T in each node, for which the end is the best: with s the largest row of |T' A T^-1| over real steps A, m what a step adds and o what the rest does to the answer, the intervals end at m / (1 - s) and the answer at o m / (1 - s). Adam on that (torch, only to propose)."""
+        import torch
+        torch.set_num_threads(1)
+        rng, live, n, q = np.random.default_rng(2), sorted(self.live), net[4], self.q
+        A, O, M, a, b = [], [], [], [], []
+        spread = np.stack([self.of[mode][-1][q:].std(1) for mode in live])
+        for mode, w in itertools.product(live, range(n)):
+            if self.go[mode][w] in self.live:
+                C, to = self.of[mode][-1].copy(), live.index(self.go[mode][w])
+                C[q:] = 0
+                i, x = rng.integers(0, C.shape[1], many), ends(rng, many)
+                far, e = self.step(net, p, w, mode, variables(np.vstack([C[:, i], x[None]]), np.full((len(C) + 1, 1), 1e-9)))
+                shape = lambda g, rows: np.broadcast_to(g, (rows, len(C) + 1, many))[:, q:-1].transpose(2, 0, 1)
+                A.append(shape(e.g[q:], len(C) - q))
+                O.append(shape(far.g, 1)[:, 0])
+                M.append(np.broadcast_to(e.v, (len(C), many))[q:].T)
+                a.append(np.full(many, live.index(mode)))
+                b.append(np.full(many, to))
+        A, O, M, a, b, spread = [torch.tensor(v) for v in (*[np.concatenate(v) for v in (A, O, M, a, b)], spread)]
+        T = torch.diag_embed(1 / (spread + 1e-3 * spread.max()))
+        scale = T.abs().amax(2, keepdim=True)                   # so that a step of Adam is a part of each row
+        U = (T / scale).requires_grad_()
+        o = torch.optim.Adam([U], 1e-2)
+        plan = torch.optim.lr_scheduler.CosineAnnealingLR(o, rounds)
+        top = lambda v, k=16: (v ** k).mean().pow(1 / k)
+        best, keep, self.shrinks = np.inf, None, []
+        for t in range(rounds):
+            T = U * scale
+            back = torch.linalg.inv(T)
+            s = (T[b] @ A @ back[a]).abs().sum(2)
+            m = (T[b] @ M[:, :, None])[:, :, 0].abs() + .1 * T[b].abs() @ spread.max(0).values
+            w = (O[:, None] @ back[a])[:, 0].abs().sum(1)
+            real = float(w.max() * m.max() / max(1 - float(s.max()), 1e-3)) * (1 if s.max() < 1 else float(s.max()) * 100)
+            if real < best:
+                best, keep, end = real, T.detach().numpy().copy(), [round(float(s.max()), 3), round(real, 3)]
+            if t == 0:
+                self.shrinks.append([round(float(s.max()), 3), round(real, 3)])
+            S = top(s)
+            room = 1 - S
+            loss = top(w).log() + top(m).log() + (-room.log() if room > .05 else 3 - 20 * (room - .05))
+            o.zero_grad()
+            loss.backward()
+            o.step()
+            plan.step()
+        self.shrinks.append(end)
+        for mode, t in zip(live, keep):
+            self.turn[mode] = t, np.linalg.inv(t)
+            self.of[mode] = self.of[mode][:-1] + (np.vstack([self.of[mode][-1][:q], t @ self.of[mode][-1][q:]]),)
 
     def out(self, mode, v):
-        """coordinates -> memory, program's number"""
+        """coordinates -> memory, numbers of the program"""
         c, _, back, R, D, _ = self.of[mode]
-        y, r, d = v[:self.q], v[self.q:self.m], v[self.m:self.m + 1]
-        M = products(y, self.bend)
         n = self.m - self.q
-        z = D[:, n:-1] @ M + D[0, -1] + d
+        y, e = v[:self.q], self.turn[mode][1] @ v[self.q:self.m + self.numbers]
+        r, d = e[:n], e[n:]
+        M = products(y, self.bend)
+        z = D[:, n:-1] @ M + D[:, -1:] + d
         return (back @ E.join(y, r + R[:, :-1] @ M + R[:, -1:]) + c, z + D[:, :n] @ r) if n else (back @ y + c, z)
 
     def into(self, mode, h, z):
         c, V, _, R, D, _ = self.of[mode]
         Y = V @ (h + -c)
         M, n = products(Y[:self.q], self.bend), self.m - self.q
-        d = z - D[:, n:-1] @ M - D[0, -1]
+        d = z - D[:, n:-1] @ M - D[:, -1:]
         if not n:
-            return E.join(Y, d)
+            return E.join(Y, self.turn[mode][0] @ d)
         r = Y[self.q:] - R[:, :-1] @ M - R[:, -1:]
-        return E.join(Y[:self.q], r, d - D[:, :n] @ r)
+        return E.join(Y[:self.q], self.turn[mode][0] @ E.join(r, d - D[:, :n] @ r))
 
     def step(self, net, p, w, mode, v):
         """One step from a box. Gives how far the answers are, and the coordinates after it."""
         step, _, c, off, _ = net
         h, z = self.out(mode, v)
-        x = v[self.m + 1:]
+        x = v[self.m + self.numbers:]
         g = step(h, x, w)
         return c[None] @ g + off - ranged(p["outs"][self.mode[mode], w], p["degree"], z, x), self.into(self.go[mode][w], g, ranged(p["laws"][self.mode[mode], w], p["degree"], z, x))
 
@@ -703,12 +767,12 @@ def grow(seen, dirty, low, high, before, front, lo, hi, L, U, shape, who):
     return new
 
 
-def cells(net, p, limit=.15, size=.01, q=2, bend=1, back=1, room=1e-4, most=1e7, seconds=300., batch=40000):
+def cells(net, p, limit=.15, size=.01, q=2, bend=1, back=1, room=1e-4, most=1e7, seconds=300., batch=40000, lens=None):
     """As `search`, but only the q coordinates along the surface are cut in cells; each cell keeps an interval for the others. It ends when no interval grows. What it costs follows what the network remembers, not how many numbers it has."""
     (_, first, _, _, n), t0, runs, worst = net, time.time(), 0, 0.
-    lens = Lens(net, p, q, bend, back)
+    lens = lens or Lens(net, p, q, bend, back)
     K = len(lens.mode)
-    rng, rest = np.random.default_rng(6), lens.m - q + 1
+    rng, rest = np.random.default_rng(6), lens.m - q + p["numbers"]
 
     def doubt(half):
         out = []
@@ -718,7 +782,7 @@ def cells(net, p, limit=.15, size=.01, q=2, bend=1, back=1, room=1e-4, most=1e7,
             C = lens.of[mode][-1]
             i, x = rng.integers(0, C.shape[1], 150), ends(rng, 150) * .95
             a, b = lens.step(net, p, w, mode, variables(np.vstack([C[:, i], x[None]]), half[:, None]))
-            out.append(a.reach(half[:, None])[0] + 2 * b[q:].reach(half[:, None]).sum(0))
+            out.append(a.reach(half[:, None])[0] + 2 * (abs(lens.turn[lens.go[mode][w]][1][-p["numbers"]:]) @ b[q:].reach(half[:, None])).sum(0))
         return np.quantile(np.concatenate(out), .9)
     half, on = np.r_[np.full(q, .1), np.full(rest, 1e-9), .1], [*range(q), -1]
     for _ in range(12):
@@ -740,15 +804,16 @@ def cells(net, p, limit=.15, size=.01, q=2, bend=1, back=1, room=1e-4, most=1e7,
     no = lambda why, **more: dict(proved=False, why=why, boxes=int(seen.sum()), runs=runs, seconds=round(time.time() - t0, 1)) | more
 
     def put_(to, v, r, who):
+        room_ = room * abs(lens.turn[to][0]).sum(1)[:, None]
         lo, hi = [np.floor((v[:q] + a * r[:q] + 2) / (2 * side[:, None]) + a * 1e-9).astype(np.int64) for a in (-1, 1)]
         if not ((v[:q] - r[:q] > -2).all() and (v[:q] + r[:q] < 2).all() and (hi < shape[:, None]).all()):
             return False
-        grow(seen, dirty, low, high, before, to, lo, hi, v[q:] - r[q:] - room, v[q:] + r[q:] + room, shape, who)
+        grow(seen, dirty, low, high, before, to, lo, hi, v[q:] - r[q:] - room_, v[q:] + r[q:] + room_, shape, who)
         return True
     rounds, step, c, off = 0, net[0], net[2], net[3]
     for w in range(n):                                                   # the first input, from the first memory itself
         v = variables(spread[None], np.full((1, 1), x_half))
-        h, z = np.zeros((lens.m, 1)) @ v + first[:, None], 0. * v + p["z0"]
+        h, z = np.zeros((lens.m, 1)) @ v + first[:, None], np.zeros((len(p["z0"]), 1)) @ v + p["z0"][:, None]
         g, to = step(h, v, w), lens.at[(1, p["k0"], w) if back else (1, int(p["go"][w][p["k0"]]))]
         apart = c[None] @ g + off - ranged(p["outs"][p["k0"], w], p["degree"], z, v)
         worst = max(worst, (abs(apart.v[0]) + apart.reach(np.full((1, 1), x_half))[0]).max())
@@ -796,8 +861,9 @@ def cells(net, p, limit=.15, size=.01, q=2, bend=1, back=1, room=1e-4, most=1e7,
 
 
 def text(p):
-    one = lambda C: " ".join(f"{a:+.3g}" + "".join(f"*{n}" + (f"^{q}" if q > 1 else "") for n, q in (("a", i), ("x", j)) if q) for a, (i, j) in zip(C, powers(p["degree"])) if a) or "0"
-    return [f"start: mode {p['k0']}, a = {p['z0']:.3g}"] + [f"mode {k}, word {w}: answer = {one(p['outs'][k, w])}; next a = {one(p['laws'][k, w])}; next mode {p['go'][w][k]}" for k, w in sorted(p["laws"])]
+    names = "abc"[:p["numbers"]] + "x"
+    one = lambda C: " ".join(f"{a:+.3g}" + "".join(f"*{n}" + (f"^{q}" if q > 1 else "") for n, q in zip(names, e) if q) for a, e in zip(C, powers(p["degree"], p["numbers"])) if a) or "0"
+    return [f"start: mode {p['k0']}, " + ", ".join(f"{n} = {v:.3g}" for n, v in zip(names, p["z0"]))] + [f"mode {k}, word {w}: answer = {one(p['outs'][k, w])}; " + "; ".join(f"next {n} = {one(C)}" for n, C in zip(names, p["laws"][k, w])) + f"; next mode {p['go'][w][k]}" for k, w in sorted(p["laws"])]
 
 
 def seen_far(net, p, runs=4000, long=60, still=.6, seed=77):
@@ -807,25 +873,33 @@ def seen_far(net, p, runs=4000, long=60, still=.6, seed=77):
     return float(abs(played(net, x, w) - run(p, x, w)).max())
 
 
-def ways(net, K):
-    """What to try with each size, the cheapest first: coordinates that are cut, bending of the surface, inputs that a node remembers. And the plain boxes, if they are few."""
+def ways(net, K, numbers):
+    """What to try with each size, the cheapest first: coordinates that are cut, bending of the surface, and if a node remembers the last word. And the plain boxes, if they are few."""
     m = len(net[1])
-    return [(q, bend, back) for q in ((m,) if m <= 2 else (2, 3)) for back in ((0, 1) if K > 1 else (0,)) for bend in (1, 2) if not (q > 2 and bend > 1)] + ([None] if m <= 2 else [])
+    cut = [m] if m <= 2 else [2, 3] if numbers == 1 else [3, 2]
+    return [(q, bend, back) for q in cut for back in ((0, 1) if K > 1 else (0,)) for bend in (1, 2) if not (q > 2 and bend > 1)] + ([None] if m <= 2 and numbers == 1 else [])
 
 
-def searched(net, p, limit, size, way, **how):
-    return cells(net, p, limit, size, *way, **how) if way else search(net, p, limit, size, **how)
+def searched(net, p, limit, size, way, lenses=None, **how):
+    if not way:
+        return search(net, p, limit, size, **how)
+    lenses = {} if lenses is None else lenses
+    if way not in lenses:
+        lenses[way] = Lens(net, p, *way)
+    return cells(net, p, limit, size, *way, lens=lenses[way], **how) | dict(shrinks=getattr(lenses[way], "shrinks", None))
 
 
-def extract(net, limit=.15, say=lambda *q: None, sizes=(.02, .01, .005, .0025), **how):
+def extract(net, limit=.15, say=lambda *q: None, halvings=14, **how):
     H = visited(net)
     got = find_modes(net, H)
     if got is None:
         return say("no small number of modes")
     which, K = got
     best = None
-    for degree in (2, 3, 4):                                                 # the shortest first
-        p = program(net, H, which, K, degree, say)
+    for numbers, degree in ((1, 2), (1, 3), (2, 2), (1, 4), (2, 3)):         # the shortest first
+        if numbers > len(H):
+            continue
+        p = program(net, H, which, K, degree, say, numbers)
         if p is None:
             return None
         far, full = seen_far(net, p), p
@@ -836,20 +910,22 @@ def extract(net, limit=.15, say=lambda *q: None, sizes=(.02, .01, .005, .0025), 
                 p, far = better, now
             if now < .4 * limit:
                 break
-        say("degree", degree, "modes", K, p["go"].tolist(), "seen", round(far, 4))
+        say("numbers", numbers, "degree", degree, "modes", K, p["go"].tolist(), "seen", round(far, 4))
         if far > .8 * limit:
             continue
-        for size in sizes:
-            for way in ways(net, K):
-                said = searched(net, p, limit, size, way, **how)
+        lenses, left = {}, {way: [] for way in ways(net, K, numbers)}
+        for size in .02 * .5 ** np.arange(halvings):                         # each way goes on while smaller cells help
+            for way in list(left):
+                said = searched(net, p, limit, size, way, lenses, **how)
                 say("size", size, "way", way, said)
                 if said["proved"]:
                     return p, said | dict(size=size, way=way)
                 if said.get("really", 0) > limit:                        # the program is wrong, and the list of inputs shows it
+                    left = {}
                     break
-            else:
-                continue
-            break
+                left[way].append(said.get("far", np.inf))
+                if said["why"] in ("too fine", "time") or len(left[way]) > 4 and min(left[way][-3:]) > .9 * min(left[way][:-3]):
+                    del left[way]
     return best
 
 

@@ -1186,7 +1186,7 @@ def test_a_network_that_never_forgets_is_proved_and_wrong_programs_are_not():
         g = step(h[:2], x)
         return T.E.join(g, g[:1] * g[1:])
     net = net, np.array([.99933, 0, 0]), np.array([0, 0, 1.]), 0., 3
-    p, said = T.extract(net, limit=.15, sizes=(.02, .01))
+    p, said = T.extract(net, limit=.15, halvings=2)
     assert said["proved"] and p["go"].shape == (3, 2) and (p["go"][0] == [0, 1]).all()
     assert T.attacked(net, p, said)["sound"]
     assert said["distance"] >= T.seen_far(net, p)
