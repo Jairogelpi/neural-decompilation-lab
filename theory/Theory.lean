@@ -10,3 +10,4 @@ import Theory.Noise
 import Theory.TwoAnswers
 import Theory.Fastest
 import Theory.Wall
+import Theory.Sampled

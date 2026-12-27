@@ -1205,3 +1205,23 @@ def test_ranges_hold_what_happens_inside_them():
     r = f(T.variables(mid, half))
     for _ in range(200):
         assert (abs(f(mid + half * rng.uniform(-1, 1, mid.shape).round(rng.integers(0, 3))) - r.v) <= r.reach(half)).all()
+
+
+def test_a_program_comes_out_of_answers_alone():
+    """Nothing is given but a function that answers. The law is found, the streams say how near it is, and a changed program is seen to be far."""
+    pytest.importorskip("torch")
+    import ask
+
+    def answers(x, w):
+        z, y = np.zeros(len(x)), []
+        for t in range(x.shape[1]):
+            z = .5 * z + .5 * x[:, t]
+            y.append(.8 * z)
+        return np.array(y).T
+    p, far = ask.extract(answers, 1)
+    assert p["numbers"] == 1 and ask.size(p) <= 6
+    said, worst = ask.sampled(answers, p, 1, 3, part=1e-3)
+    assert said["worst"] == worst.max() < .05 and said["streams"] == 20713
+    assert ask.sampled(answers, p | dict(laws=-p["laws"]), 1, 3, part=1e-2)[0]["worst"] > .3
+    x, w = ask.streams(np.random.default_rng(0), 5, 7, 3)
+    assert x.shape == w.shape == (5, 7) and abs(x).max() <= 1 and set(w.ravel()) <= {0, 1, 2}

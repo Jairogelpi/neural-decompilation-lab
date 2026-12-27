@@ -344,3 +344,55 @@ The argument of the first row is that of Myhill and Nerode, and is not ours.
 | Always **cheap**? | **No** | This section |
 | With short formulas, in minutes, today | In part: 21 of the 94 new networks of section 13, among them 9 of the 16 that never forget. No false proof | Section 13, that was not passed as a whole |
 | Large networks, and attention over a past without end | Not known | Nothing here covers them |
+
+## 15. Any network at all, only by asking it
+
+The wall of section 14 is for one question: right for **every** stream of inputs, proved by cells. Here the question changes, and with it the price. Nothing in this section looks inside the network. It is a function that gives answers to streams of inputs.
+
+| Step | What replaces what |
+|---|---|
+| **The memory is the answers to the future.** Two pasts that give the same answers to all the futures are the same memory, by definition. So the answers to 14 fixed short futures stand for the memory. It exists in every network, also when its real memory grows with the past, as in attention over all of it | The numbers inside the network, that each kind has in its own way |
+| **The fewest numbers** from which all those answers follow by smooth formulas, in each mode. Modes: two pasts are in the same one if a long future makes them the same | Directions of the memory |
+| Short formulas for the next numbers and the answer, fitted to the run of the program alone, and then without the terms that say least. The numbers of the program are kept in [-1.5, 1.5] | |
+| **New streams say how near it is.** After n streams, never used before, the largest distance seen is a bound for all the streams but a part p, and that is false with probability (1 - p)^n. It does not depend on the kind of network, nor on its size, nor on its memory | A set of cells that holds every stream |
+
+Lean, [Sampled.lean](Theory/Sampled.lean), no `sorry`, usual axioms:
+
+| Theorem | Says |
+|---|---|
+| `worst_seen` | The row above. The bound does not have to be chosen before seeing the sample |
+| `every_stream` | **From some streams to every stream.** If the distances of neighbours differ by η at most, and each stream has at least a part q of neighbours, then no stream at all is further than the largest seen plus η, and that is false with probability (1 - q)^n. A stream that fails does not come alone |
+| `box_of_neighbours` | With independent inputs, q is a product with one factor for each input, and the inputs that are forgotten give the factor 1. So the price follows what is remembered, not the length and not the size of the network |
+
+**What is claimed for each network, and what is not.** With p = 1/10,000 and a doubt of 1/1,000,000,000 (207,223 streams): *less than one stream in 10,000, of 200 inputs drawn by the law of `streams` in [ask.py](../research/INV-03/ask.py), takes the program further from the network than the number given, at any of its 200 inputs.*
+- It is **weaker** than sections 11 to 13: almost every stream, and not every one. A network with a rare trick, asked for once in a million streams, keeps it hidden.
+- It is about those streams. Another law of inputs needs another sample.
+- `every_stream` needs η, and η is not proved for any trained network here. So for now it is only a theorem.
+- It says that the program answers as the network does, also when any inputs are changed. It does not say that the inside of the network does the same steps.
+
+**Not ours:** memory as the answers to the futures (Nerode; predictive states; the Hankel matrix, used to extract weighted automata from recurrent networks by [Ayache, Eyraud and Goudian 2018](https://arxiv.org/abs/1810.05741)); and extraction from a closed box with this kind of guarantee, for finite automata (Mayr and Yovine; [2611.10147](https://arxiv.org/abs/2611.10147)) and for automata with registers over real data ([Hong and others 2025](https://arxiv.org/abs/2511.19100)), the nearest. That the largest of a sample bounds the rest is Wilks 1941. *What we did not find, in four searches by abstracts and highlights:* short formulas with real numbers as the program, a bound for the largest distance along the stream, and one procedure tried on this many kinds. "Not found" is not "new".
+
+### Development
+
+On the 94 networks of section 13, already seen, and 12 new ones of four larger kinds: a transformer with two layers and attention over **all** the past, GRU and LSTM of two layers of 64, and convolutions. 89 were finished when it was stopped to make room for the evaluation (`results/ask_dev.json`): **79 had a program within .15** (64 of the 65 with one mode, one differential equation at .30; and with two modes tanh 8 of 8, relu 7 of 8, GRU 0 of 8), and the second sample never denied the bound of the first. One of the three transformers was not finished: its best program was at .146. The GRU of 4 numbers that should never forget had learned badly (errors of .3 to 10): no short program is near them, and that is what the procedure says.
+
+*Changed on the way:* without clear modes it now goes on with numbers alone, and does not give up; the numbers of the program are bounded, because some programs ran away after more inputs than they were fitted to.
+
+### Evaluation. Design, written before any of its networks exists
+
+**Question.** Does the frozen procedure give a short program within .15, for all the streams but one in 10,000, in new networks of eleven kinds, and in new networks that never forget?
+
+**Frozen:** `ask.py`, `two.py`, `kinds.py`, `sealed.py`, `gates.py`, `enough.py` as in the commit of this design. **Seed:** the first 8 hexadecimal digits of the name of that commit, as a number.
+
+- **A.** 8 new random laws for each of eleven kinds: relu, tanh, GRU, LSTM, state space, attention over three inputs, differential equation (small, as in section 13), and transformer, large GRU, large LSTM, convolution (`ask.py`, 10,000 to 50,000 weights, 6,000 steps). 88 networks.
+- **B.** 6 new laws with two modes and words that change them for ever: tanh and relu (as in section 13), large GRU and large LSTM. 24 networks.
+
+One thread and at most 40 minutes for each network. The laws are never given to the extraction. A network counts if its bound is at most .15 **and** to answer always the same is further than .15 in the middle stream. One attempt, and nothing is trained again.
+
+| | Asked | Prediction |
+|---|---|---|
+| Sound | In a second sample of the same size, less than one stream in 10,000 passes the bound of the first, in every network. For the changed programs too, with their own bound (one in 1,000). **One failure and the method is rejected** | none |
+| A | at least 62 of 88, and at least 4 of 8 in each of the eleven kinds | 78 |
+| A, short | half of the programs with 30 terms or less | half with 10 or less |
+| B | at least 12 of 24 | 16 (tanh 6, relu 5, large LSTM 3, large GRU 2) |
+| Streams five times longer | nothing | the bound is passed in less than 1 % of them in A |
