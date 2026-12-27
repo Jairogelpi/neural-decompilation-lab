@@ -21,8 +21,15 @@ D = torch.float64
 
 # --- streams, and networks that only answer
 
+NATURAL = []                                                             # a real series, when the streams have to be like it
+
+
 def streams(rng, runs, long, n):
     """The law of the streams, that is a part of what is claimed. In each one its own habits: numbers anywhere, or at the ends, or that stay for a while; and words that come often or seldom."""
+    if NATURAL:                                                          # pieces of the series, from any point, moved a little and with small errors
+        y = np.concatenate([NATURAL[0], NATURAL[0][::-1]])
+        x = y[(rng.integers(0, len(y), (runs, 1)) + np.arange(long)) % len(y)]
+        return (x * rng.uniform(.8, 1.2, (runs, 1)) + rng.uniform(-.2, .2, (runs, 1)) + rng.uniform(-.05, .05, x.shape)).clip(-1, 1), np.zeros((runs, long), int)
     x = rng.uniform(-1.2, 1.2, (runs, long)).clip(-1, 1)
     style = rng.integers(0, 4, runs)
     x[style == 1] = np.sign(x[style == 1])
@@ -378,6 +385,8 @@ def whole(job):
     """One network: the program, what the streams prove, if a second sample of streams agrees, and changed programs."""
     r, seed, more = job
     torch.set_num_threads(1)
+    NATURAL[:] = [sealed.series(r["rule"]["series"])] if more.get("natural") else []
+    more = {k: v for k, v in more.items() if k != "natural"}
     answers, n, t0, name = asked(r), words_of(r["rule"]), time.time(), f"{r['kind']} {r['seed'][1:]}"
     say = lambda *q: print(name, *q, round(time.time() - t0), "s", flush=True)
     row = dict(kind=r["kind"], seed=r["seed"], modes=len(r["rule"]["go"][0]) if n > 1 else 1, learned=round(r["error"], 4))

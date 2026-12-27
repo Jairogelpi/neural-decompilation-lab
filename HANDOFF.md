@@ -26,6 +26,8 @@ The form of the program (two variables, degree 2) is given by us. Causal means b
 3. **New networks, with the method frozen**, wrong programs near the limit, and three answers: proved, refuted, not decided. It is the only part that can be called an evaluation.
 4. A small independent checker of the cells, with error bars ([CHECKER.md](research/INV-03/CHECKER.md)).
 
+**Start here since 2026-12-27:** COMMON.md, section 15 and `research/INV-03/ask.py`. A program out of any network only by asking it, 96 of 112 new networks. Open: a proved η for `every_stream`, transformers (2 of 8, also with more time), and networks trained with real data.
+
 ## Already tried: do not repeat without a new reason
 
 - Any memory inside its natural limits as the start of a table, and those limits as a cap of the rests (UNIVERSAL.md, section 4).

@@ -1,6 +1,6 @@
 # What do all neural networks have in common? (INV-03)
 
-Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, one evaluation of the certificate (**not passed**, section 7), one of the measure (**passed**, section 9) and one of the search (section 13: **not passed** as a whole; its part on networks that never forget, passed). Branch `inv-03-wide-night`.
+Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, one evaluation of the certificate (**not passed**, section 7), one of the measure (**passed**, section 9) one of the search (section 13: **not passed** as a whole; its part on networks that never forget, passed) and one of the programs found only by asking (section 15: 96 of 112 new networks of eleven kinds, **not passed as written**, because of the transformers: none finished in time, and with more time 2 of 8). Branch `inv-03-wide-night`.
 
 ## 1. The answer in one page
 
@@ -343,7 +343,8 @@ The argument of the first row is that of Myhill and Nerode, and is not ours.
 | Always **readable**? | **No.** It may be a table, and some networks have no small one | Lean, this section; counting, UNIVERSAL.md |
 | Always **cheap**? | **No** | This section |
 | With short formulas, in minutes, today | In part: 21 of the 94 new networks of section 13, among them 9 of the 16 that never forget. No false proof | Section 13, that was not passed as a whole |
-| Large networks, and attention over a past without end | Not known | Nothing here covers them |
+| For **almost every** stream, with a stated doubt, at a price that does not depend on the network | **Yes, for every kind**: the bound always comes out. If it is small depends on whether a short program exists near that network: it was within .15 in 96 of 112 | Lean, `worst_seen`; section 15 |
+| Language models | Not known | Nothing here covers them |
 
 ## 15. Any network at all, only by asking it
 
@@ -396,3 +397,52 @@ One thread and at most 40 minutes for each network. The laws are never given to 
 | A, short | half of the programs with 30 terms or less | half with 10 or less |
 | B | at least 12 of 24 | 16 (tanh 6, relu 5, large LSTM 3, large GRU 2) |
 | Streams five times longer | nothing | the bound is passed in less than 1 % of them in A |
+
+### Result: 96 of 112, and not passed as it was written, because of the transformers
+
+Seed 2096043481, commit 7cef15d. The method was not touched. What was found, with every program: `results/ask_eval_found.json`. Small networks: `results/ask_eval.json`, `ask_eval_kinds.json`, `ask_eval_modes.json`. The large ones are not kept (31 MB): the seed makes them again.
+
+| | Asked | Predicted | Found |
+|---|---|---|---|
+| Sound | no failure | none | **None.** The largest part of the second sample beyond the bound of the first was .5 in 10,000. For the changed programs, .75 in 1,000 |
+| A, eleven kinds | 62 of 88 | 78 | **80.** 8 of 8 in **ten kinds**: relu, tanh, GRU, LSTM, state space, attention over a window, differential equation, large GRU, large LSTM, convolution |
+| A, at least 4 of 8 in each kind | yes | yes | **Failed: transformer 0 of 8.** None finished in the 40 minutes that we had set. Two had a program at .006 and .03 and no time left to test it. The other six had learned their law badly (errors of .18 to .71 on streams longer than those of their training), and their best programs were at .14 to .32 |
+| A, short | half with 30 terms or less | half with 10 or less | Half with **6 or less**; 75 of the 80 finished with 30 or less |
+| B, never forgetting | 12 of 24 | 16 | **16, passed**: tanh 5 of 6, large LSTM 5, relu 3, large GRU 3 |
+| Streams five times longer | nothing | under 1 % in A | None in A. In B at most .2 % |
+
+To find a program took 3 minutes in the middle network, in one thread, and to test it 5 more. The evaluation of section 13 proved 12 of 70 in the same seven small kinds, tanh, LSTM and differential equation none, **but for every stream**: this one says less about each network, so the two numbers do not measure the same thing.
+
+**Different networks, the same program.** The three large kinds learned the same 8 laws, each one alone. What came out for the first law (the scale of a is free, and is the only thing that the procedure chooses):
+
+| | answer | next a | bound |
+|---|---|---|---|
+| The law, never given, with its terms joined | .709 a x - .276 x² - .015 a² | -.19 a + .81 x | |
+| Convolution, 10,497 weights | -.755 a x - .285 x² | -.189 a - .763 x | .021 |
+| Large GRU, 37,889 weights | -.755 a x - .285 x² | -.190 a - .765 x | .019 |
+| Large LSTM, 50,497 weights | -.758 a x - .284 x² | -.189 a - .762 x | .021 |
+
+In 7 of the 8 laws the three programs give nearly the same formula for the answer. In the other one, with three variables, each network gives another long table of 72 to 140 terms: near, and not readable.
+
+**The transformers again, with no limit of time.** Development, after the evaluation, and it does not change its result (`results/ask_late.json`): **2 of 8** within .15, so that row would have failed with any time. The two that had learned well are at .007 and .038, with 3 and 6 terms. The other six are at .15 to .37. The limit of 40 minutes was also our mistake: in development they had needed 48, it was in our results, and we did not look.
+
+### From almost every stream to every stream. Exploratory, after the evaluation
+
+[every.py](../research/INV-03/every.py), 40 of the small networks of the evaluation, `results/ask_every.json`. *Attack:* it changes the worst streams of a sample a few inputs at a time, 1,500 rounds with 512 streams, to take the program further. *Margin:* the η of `every_stream`, with the sensitivities **seen** and not proved.
+
+| | Forgetting, 28 | Never forgetting, 12 |
+|---|---|---|
+| How far the attack went, against the bound of the sample | at most 1.08 times, half of them 1.005 or less | up to 3.2 times, half of them 1.1 |
+| Still within .15 after the attack | 28 of 28 | 6 of the 8 that were |
+| The attack passed bound + margin | never | never |
+| Bound + margin within .15 | 9 | 0 |
+
+So in the networks that forget, "almost every" was in practice "every", as `every_stream` says that it has to be. In 9 of them the claim is for every stream **if** the sensitivities are not larger than the largest seen. For networks that never forget, a rare stream can be worse, and the bound must be read as what it is.
+
+### Limits, and a hypothesis that was wrong
+
+- **Networks trained with real measures** (sunspots, the sea, the Nile; `results/series_eval.json`, `results/ask_series.json`): only 1 of 12 has a program within .15. We thought that it was because the streams were not like their data. With streams made of pieces of their own series (`results/ask_natural.json`) most are nearer, and still only 1 of 12 is within .15. *Hypothesis:* they saw few data and learned a wild function, and no short formula of three numbers is near it. The procedure says so and gives the distance.
+- Programs of three numbers can be long tables. Near is not readable.
+- Transformers are the weak kind: 2 of 8. **Nothing here says that a language model has a short program.**
+- One number as input, and up to three words.
+- It says what the network answers, also under any change of its inputs. It does not say how the inside does it.
