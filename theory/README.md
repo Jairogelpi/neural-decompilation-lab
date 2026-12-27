@@ -74,6 +74,7 @@ What all kinds of network have in common, one certificate for all the smooth one
 
 - Can a network with 16 numbers of memory be proved, with all the inputs? **One, yes:** *lag* seed 0, with the last two inputs as coordinates. How often, and for laws that forget slowly, is open. [WIDE_NIGHT.md](WIDE_NIGHT.md)
 
+- Does one finite search extract and prove programs of new networks? Of those that never forget, **yes for 9 of 16**, asked 8. Of seven kinds, **not enough:** 12 of 70, asked 22. [COMMON.md](COMMON.md), section 13
 - Does the proof by links give programs for new networks of four kinds? **Not enough:** 18 of 48, asked 24, and 2 of 12 with real series, asked 4. [UNIVERSAL.md](UNIVERSAL.md), section 5
 
 ## Literature read for this

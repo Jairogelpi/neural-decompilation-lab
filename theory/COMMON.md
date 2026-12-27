@@ -1,6 +1,6 @@
 # What do all neural networks have in common? (INV-03)
 
-Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, two evaluations of the certificate (section 7, **not passed**; section 13), and one of the measure (**passed**, section 9). Branch `inv-03-wide-night`.
+Asked by the owner on 2026-12-26: find what absolutely all kinds of network share, in their mathematics and their physics, and use it to extract and prove programs in a general way and not by brute force. Development, one evaluation of the certificate (**not passed**, section 7), one of the measure (**passed**, section 9) and one of the search (section 13: **not passed** as a whole; its part on networks that never forget, passed). Branch `inv-03-wide-night`.
 
 ## 1. The answer in one page
 
@@ -286,3 +286,24 @@ One thread and at most 20 minutes for each network. The laws are never given to 
 | C | nothing | 1 of 8 |
 
 Said now: the programs have one number in each mode, and some laws of A need two. Those cannot be proved, whatever the search does.
+
+### Result: not passed. The part of the networks that never forget, passed
+
+Seed 1361277527, commit 5123725. The method was not touched. Networks: `results/search_eval.json`, `results/search_eval_kinds.json`, `results/search_eval_modes.json`; what was found: `results/search_eval_proofs.json`.
+
+| | Asked | Predicted | Found |
+|---|---|---|---|
+| Sound | no failure | none | **None.** 21 proofs. No real sequence, also of 3,000 inputs, out of the proved distance, and the 51 changed programs were refused (all of them really wrong) |
+| A, seven kinds | 22 of 70 | 26 | **Failed: 12** (GRU 4, relu 3, state space 3, attention 2, tanh 0, LSTM 0, differential equation 0) |
+| A, one in each of six kinds | 6 | yes | **Failed: 4** |
+| B, never forgetting | 8 of 16 | 10 | **9, passed** (tanh 7 of 8, relu 2 of 8), all with their two modes |
+| C, GRU that never forgets | nothing | 1 of 8 | 0. Seven of the eight had not learned their law (error over .3) |
+
+What was proved is short: in A, 2 to 13 terms; in B, 26 to 44 for two modes and three words. From 2 to 241 seconds in one thread.
+
+*Why A fails.* Looked at afterwards, so it explains and proves nothing:
+
+- In 27 of the 58 failures no program of **one** number was near the network (more than .12 away on real sequences). 6 of these 10 random laws need two or three numbers. We had said it, and predicted too much all the same.
+- In the other 31 a near program was found, 16 of them within .06, and the proof did not close: 6 tanh and 6 LSTM, with 6 numbers, are here. The network does shrink the rest, but not each of its coordinates: the intervals grow in coordinates that are turned.
+
+*What cannot be said:* that this is worse or better than the certificate of section 7, that proved 18 of 60. The laws are others.
