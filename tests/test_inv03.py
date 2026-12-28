@@ -1187,6 +1187,7 @@ def test_closed_region_only_if_the_program_never_leaves_it():
 
 
 def test_a_proof_with_chains_of_norms_is_true_and_better_than_with_one_norm():
+    pytest.importorskip("torch")                                                           # only to propose the norm
     import enough as E
     import lens
     import region as G
