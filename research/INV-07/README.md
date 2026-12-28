@@ -46,6 +46,8 @@ Written after the runs. The numbers of the design were not changed.
 
 - **The criterion is met** in the three networks, in the GRU with nothing to spare. No answer was farther from the network than its guarantee.
 - **The control is not met.** We wrote that in some of the wrong copies the error had to come out of the guarantee. It came out in **0 of 24**. A weight wrong by 10 units of its last digit moves the answer less than the guarantee allows. So the guarantee says how far the copy can be, and it **does not find a mistake in the copy**. The theorem asks for a right copy (each number within half a unit of the last digit), and that has to be checked number by number against the network, once. The control was also badly made: a copy with one number changed a little is not always a wrong program ([INV-08](../INV-08/README.md) found it).
+- **The control, made again as it should have been** (`control.py`, after the run, so it does not repair the criterion). A copy is wrong if an answer is farther than .1 from the network, and not because one number is another. In the 8 texts of each network one weight was moved until that happened: 23 copies were wrong (in the transformer one weight moves nothing, also changed by 1,000). An answer went out of its guarantee in **23 of 23**. In the 24 copies with a small change it did in 0, and there the real error is .0004 at most: those copies are not wrong.
+- **What finds a bad number is to look at the numbers.** The theorem asks that each number of the copy is within half a unit of the last digit of that of the network. That look says no to **48 of 48** changed copies and yes to the 24 right ones. It needs the network once, when the copy is made. While it reads, the copy alone cannot know that it was changed.
 - **The program of the theorem**, with whole numbers and with what the chip rounds counted, on the first text of each network:
 
 | Network | Letters | Largest guarantee | Largest error seen | Time |
@@ -77,4 +79,4 @@ Written after the runs. The numbers of the design were not changed.
 
 ## Files
 
-`live.py` the reader with floats. `run.py` the runs of the table. `lean.py` one text with `livecheck`. In `theory/`: `Theory/LiveCheck.lean` (the program), `LiveRules.lean` and `LiveMean.lean` (one theorem for each rule), `Live.lean` (the whole), `LiveMain.lean`. `results/` has the numbers; `gru_lost.json` is the look after the run.
+`live.py` the reader with floats. `run.py` the runs of the table. `control.py` the control made again. `lean.py` one text with `livecheck`. In `theory/`: `Theory/LiveCheck.lean` (the program), `LiveRules.lean` and `LiveMean.lean` (one theorem for each rule), `Live.lean` (the whole), `LiveMain.lean`. `results/` has the numbers; `gru_lost.json` is the look after the run.

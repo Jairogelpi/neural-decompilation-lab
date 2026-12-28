@@ -1,0 +1,141 @@
+{
+ "name": "lstm",
+ "copies": 8,
+ "right_copy_passes": true,
+ "near_seen": 0,
+ "near_numbers": 8,
+ "far_seen": 8,
+ "far_numbers": 8,
+ "wrong_far": 8,
+ "seconds": 168.15158987045288,
+ "each": [
+  {
+   "near": {
+    "error": 0.0003440062795192489,
+    "guarantee": 0.03910689678610977,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.11789465013832601,
+    "guarantee": 0.03910689678610977,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00021536291749857384,
+    "guarantee": 0.015671439356645278,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.16952146425836367,
+    "guarantee": 0.015587489198460437,
+    "seen": true,
+    "numbers": true,
+    "by": 8.191
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00018061762883725407,
+    "guarantee": 0.021294190307519063,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.11615588100370222,
+    "guarantee": 0.021294190307519063,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.0001744903386935448,
+    "guarantee": 0.015840463449127862,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.16388897728039797,
+    "guarantee": 0.01564505589056129,
+    "seen": true,
+    "numbers": true,
+    "by": 16.383
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00024183518355425093,
+    "guarantee": 0.014443105350554434,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.11179694404864415,
+    "guarantee": 0.01444211307439104,
+    "seen": true,
+    "numbers": true,
+    "by": 0.511
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.0002463615332413127,
+    "guarantee": 0.028070010004740957,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 2.890101645567639,
+    "guarantee": 0.05499132028960219,
+    "seen": true,
+    "numbers": true,
+    "by": 8.191
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00017228737021635077,
+    "guarantee": 0.020558860787992288,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.12076367704725488,
+    "guarantee": 0.020558860787992288,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00017975101872913513,
+    "guarantee": 0.03733707623149408,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.20792749982811287,
+    "guarantee": 0.03765474965402733,
+    "seen": true,
+    "numbers": true,
+    "by": 8.191
+   },
+   "copy_is_right": true
+  }
+ ]
+}

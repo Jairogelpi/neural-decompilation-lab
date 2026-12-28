@@ -1,0 +1,141 @@
+{
+ "name": "transformer",
+ "copies": 8,
+ "right_copy_passes": true,
+ "near_seen": 0,
+ "near_numbers": 8,
+ "far_seen": 7,
+ "far_numbers": 8,
+ "wrong_far": 7,
+ "seconds": 92.21944379806519,
+ "each": [
+  {
+   "near": {
+    "error": 9.828793291699611e-05,
+    "guarantee": 0.012490582020945225,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.16831037295902473,
+    "guarantee": 0.012490582020945225,
+    "seen": true,
+    "numbers": true,
+    "by": 2.047
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 9.15350328956066e-05,
+    "guarantee": 0.01252902532179957,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 9.15350328956066e-05,
+    "guarantee": 0.01252902532179957,
+    "seen": false,
+    "numbers": true,
+    "by": 1048.575
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00012932713511748517,
+    "guarantee": 0.02310771258597324,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.1917188442777733,
+    "guarantee": 0.02310771258597324,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00013434151635749458,
+    "guarantee": 0.01687077691673239,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.19201409194909225,
+    "guarantee": 0.01687077691673239,
+    "seen": true,
+    "numbers": true,
+    "by": 0.063
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 7.881319432065381e-05,
+    "guarantee": 0.009464225946883145,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.1512294556570637,
+    "guarantee": 0.009308669317964025,
+    "seen": true,
+    "numbers": true,
+    "by": 0.031
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 9.481301150016108e-05,
+    "guarantee": 0.009167002750917141,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.10729988427201387,
+    "guarantee": 0.009167002750917141,
+    "seen": true,
+    "numbers": true,
+    "by": 0.255
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00018065334229611096,
+    "guarantee": 0.021103715767908718,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.1264831853067463,
+    "guarantee": 0.021103715767908718,
+    "seen": true,
+    "numbers": true,
+    "by": 0.063
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 8.380925058082411e-05,
+    "guarantee": 0.010026659319159477,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.1833804232789672,
+    "guarantee": 0.010025989131185315,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  }
+ ]
+}

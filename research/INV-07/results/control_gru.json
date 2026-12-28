@@ -1,0 +1,141 @@
+{
+ "name": "gru",
+ "copies": 8,
+ "right_copy_passes": true,
+ "near_seen": 0,
+ "near_numbers": 8,
+ "far_seen": 8,
+ "far_numbers": 8,
+ "wrong_far": 8,
+ "seconds": 78.31539750099182,
+ "each": [
+  {
+   "near": {
+    "error": 0.00016267682049719845,
+    "guarantee": Infinity,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.11870379080546156,
+    "guarantee": Infinity,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.0001572423835343173,
+    "guarantee": 0.02023608782021347,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.1427825656792765,
+    "guarantee": 0.02021699172027755,
+    "seen": true,
+    "numbers": true,
+    "by": 1.0230000000000001
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00015460097539543582,
+    "guarantee": 0.04518299496420314,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.12701385917726116,
+    "guarantee": 0.04518299496420314,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00015902958351210472,
+    "guarantee": 0.03725048659184558,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.18271265039320128,
+    "guarantee": 0.03670273824313786,
+    "seen": true,
+    "numbers": true,
+    "by": 0.255
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00017107318430209517,
+    "guarantee": 0.02640307446098184,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.11099904372985403,
+    "guarantee": 0.026337883432533758,
+    "seen": true,
+    "numbers": true,
+    "by": 0.511
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00014514356583816834,
+    "guarantee": 0.013422027909632756,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.12711226514040708,
+    "guarantee": 0.013297312124167144,
+    "seen": true,
+    "numbers": true,
+    "by": 0.255
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00015051583196612484,
+    "guarantee": 0.020273864674706227,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.12626923688076053,
+    "guarantee": 0.020273864674706227,
+    "seen": true,
+    "numbers": true,
+    "by": 0.127
+   },
+   "copy_is_right": true
+  },
+  {
+   "near": {
+    "error": 0.00016113261606232054,
+    "guarantee": 0.06101621453421933,
+    "seen": false,
+    "numbers": true
+   },
+   "far": {
+    "error": 0.12741589069007553,
+    "guarantee": 0.06213541912090603,
+    "seen": true,
+    "numbers": true,
+    "by": 0.255
+   },
+   "copy_is_right": true
+  }
+ ]
+}
