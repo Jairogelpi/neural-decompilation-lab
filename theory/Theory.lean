@@ -28,3 +28,16 @@ import Theory.Small
 import Theory.Trained
 import Theory.Live
 import Theory.Rate
+import Theory.Rounds
+import Theory.Universal
+import Theory.Lengths
+import Theory.Sizes
+import Theory.Nest
+import Theory.Chain
+import Theory.Noise
+import Theory.TwoAnswers
+import Theory.Fastest
+import Theory.Wall
+import Theory.Sampled
+import Theory.Recent
+import Theory.Cover

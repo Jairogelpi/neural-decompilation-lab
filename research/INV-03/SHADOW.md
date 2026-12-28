@@ -146,7 +146,7 @@ Only version 4 is kept in a file ([shadow_dev.json](results/shadow_dev.json)). F
 
 **Two notes about the run.** (1) The first round ([kept](results/restart_dev_before_fix.json)) had an error in the bound of the output: a value could be used as an upper bound when it was not. It was found by reading the code, fixed, and given a test; everything was run again. All that had been proved was proved again. (2) Three long choices had been taken out before the first round to save time. They were put back, because only the long ones come near in Average C. They change nothing.
 
-**Decision.** The proof stays as in section 3, for arms A and B. **Wide networks with spare memory are a declared limit.** This is a limit of our methods with this time, not a proof that they cannot be verified.
+**Decision.** The proof stays as in section 3, for arms A and B. **Wide networks with spare memory are a declared limit.** This is a limit of our methods with this time, not a proof that they cannot be verified. *Note of 2026-12-26: another wide network (16 numbers of memory, a law that forgets in one step) has been proved with other coordinates, [WIDE_NIGHT.md](../../theory/WIDE_NIGHT.md). Those of this section have not been tried again.*
 
 ## 10. After closing it, one more idea: measure the rest by the future. Mostly negative
 

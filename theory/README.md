@@ -46,9 +46,30 @@ They assume nothing of the network or of the program: only a pair of states, a s
 | `cells_prove` | If the program is still right when each step is moved by θ + η, cells of size η with bounds that go θ too far prove it |
 | `cells_prove_forgetting` | If one step brings states nearer, how small the cells must be |
 
+In [Rounds.lean](Theory/Rounds.lean), for the wide networks ([WIDE_NIGHT.md](WIDE_NIGHT.md)):
+
+| Name | What it says |
+|---|---|
+| `begin_then_rounds`, `near_after_steps` | If the first j inputs enter a relation that comes back every k steps, and the outputs are near after each step, the program is right for every length |
+| `relu_band` | A ReLU is a line of any slope between 0 and 1, plus something between 0 and its value at one end |
+| `product_in_cell` | The product of two inputs in their cells is a straight function, but for (half width)² |
+
 These are known facts of simulation relations and invariant sets, written for our case. They are not new.
 
 Those of [Decompile.lean](Theory/Decompile.lean), [Extract.lean](Theory/Extract.lean), [Shortest.lean](Theory/Shortest.lean), [Exact.lean](Theory/Exact.lean), [General.lean](Theory/General.lean) and [Folds.lean](Theory/Folds.lean) are in [DECOMPILE.md](DECOMPILE.md), with what was known, and those of [Mechanism.lean](Theory/Mechanism.lean) in [MECHANISM.md](MECHANISM.md).
+
+For any kind of network ([UNIVERSAL.md](UNIVERSAL.md)):
+
+| Name | File | What it says |
+|---|---|---|
+| `table_of_a_network_that_forgets` | [Universal](Theory/Universal.lean) | A network whose answers forget is a finite table, for every length |
+| `tube_holds`, `links` | [Universal](Theory/Universal.lean) | Network near table and table near program: network near program |
+| `every_network_to_a_length` | [Lengths](Theory/Lengths.lean) | Any network with continuous steps, up to a chosen length, is a finite table. Compactness, not new |
+| `a_program_or_few_sequences` | [Sizes](Theory/Sizes.lean) | One program of a closed form is right for every sequence, or finitely many sequences kill them all |
+| `nest_holds` | [Nest](Theory/Nest.lean) | If n inputs take a set into itself, and the network is in it in its first n moments, it is in it for ever |
+| `ladder` | [Nest](Theory/Nest.lean) | What n inputs do from a proved nest is true of the network at every later moment: a smaller nest, or an output near the table |
+
+What all kinds of network have in common, one certificate for all the smooth ones, and a search with two answers for every network, also those that never forget: [COMMON.md](COMMON.md), sections 12 to 19 ([Noise.lean](Theory/Noise.lean), [TwoAnswers.lean](Theory/TwoAnswers.lean), [Fastest.lean](Theory/Fastest.lean), [Wall.lean](Theory/Wall.lean), [Sampled.lean](Theory/Sampled.lean), [Recent.lean](Theory/Recent.lean), [Cover.lean](Theory/Cover.lean), [Chain.lean](Theory/Chain.lean)).
 
 ## Refuted
 
@@ -56,6 +77,7 @@ Those of [Decompile.lean](Theory/Decompile.lean), [Extract.lean](Theory/Extract.
 |---|---|
 | Another shape of the rest (ellipse, polygon, zones) is enough in *variance 0.6* | SHARP.md, section 14 |
 | In 1202 and 1205 no single shape can exist | We predicted it, and no state was found that shows it. SHARP.md, section 15 |
+| The relu networks whose nests do not close are unstable | All are stable over 600 inputs. UNIVERSAL.md, section 3 |
 | In 207 a single shape exists, with that region and that E | A state and 12 inputs. SHARP.md, section 15 |
 | An exchange inside the memory that passes in both directions shows that the network uses what is read | Lean, `Decoy.passes` and `Decoy.copy_unused`, [Mechanism.lean](Theory/Mechanism.lean) |
 | The operations inside a step can never be recovered | Too strong. For ReLU steps, Lean, `operations_seen` |
@@ -76,7 +98,14 @@ Those of [Decompile.lean](Theory/Decompile.lean), [Extract.lean](Theory/Extract.
 
 - Does a relation without a shape reach where the shapes do not? In the 6 networks of *variance 0.6* that had been left, yes: the cells reached from the real start prove the 6, and the shapes proved 2. SHARP.md, section 17. In 20 more, of four laws, it proves 17; the 3 left are of *damped swing* and have almost no room. Section 19. With the inputs in ±0.9 the 3 are proved too: the program was the rule, and the network failed in a corner. Section 20
 
+- Can a network with 16 numbers of memory be proved, with all the inputs? **One, yes:** *lag* seed 0, with the last two inputs as coordinates. How often, and for laws that forget slowly, is open. [WIDE_NIGHT.md](WIDE_NIGHT.md)
+
+- Does one finite search extract and prove programs of new networks? Of those that never forget, **yes for 9 of 16**, asked 8. Of seven kinds, **not enough:** 12 of 70, asked 22. [COMMON.md](COMMON.md), section 13
+- Does the proof by links give programs for new networks of four kinds? **Not enough:** 18 of 48, asked 24, and 2 of 12 with real series, asked 4. [UNIVERSAL.md](UNIVERSAL.md), section 5
+
 ## Literature read for this
+
+The literature on bounds of recurrent networks is in [WIDE_NIGHT.md](WIDE_NIGHT.md).
 
 | Work | What it gives | What it does not |
 |---|---|---|

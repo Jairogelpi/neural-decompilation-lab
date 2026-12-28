@@ -960,3 +960,363 @@ def test_an_ordinary_network_with_16_numbers_stays_near_its_program_of_one_or_tw
             return top
         assert len(h0) == 16 and far(C) < q["eps"] < .15
         assert far(C + 3 * q["eps"] * (abs(C) == abs(C).max())) > q["eps"]
+
+
+def test_window_bounds_hold_every_real_sequence_of_their_cell():
+    pytest.importorskip("numba")
+    import window as D
+    rng, n, j, k = np.random.default_rng(3), 4, 2, 2
+    net = D.network("lag", 0)
+    out, found = D.prove(net, j, k, n, 1, rounds=1, say=lambda s: None)
+    grid, a, A, B, r, most, _ = found
+    cells = rng.integers(0, n, (4000, j + k))
+    e, s = (rng.choice([-1., 1., .3], (4000, q)) for q in (j + k, 16))
+    x, c = grid[cells] + e / n, cells[:, 0] * n + cells[:, 1]
+    h = a[c] + np.einsum("cia,ca->ci", A[c], e[:, :j]) + (r[c] * s) @ B.T
+    y = D.play(net, h, x[:, j:])[1]
+    far = abs(y - x[:, j:] * x[:, j - 1:-1])
+    assert (far <= most[np.ravel_multi_index(cells.T, (n,) * 4)][:, j:]).all()
+    assert abs(float(D.exact(net, x[0], 1, 1.)) - abs(D.play(net, net[-1][None], x[:1])[1] - np.r_[0, x[0, 1:] * x[0, :-1]]).max()) < 1e-12
+
+
+def test_the_checker_with_whole_numbers_holds_the_points_of_the_sets_and_sees_a_small_change():
+    pytest.importorskip("numba")
+    import window as D
+    import window_check as K
+    path = Path(D.RESULTS) / "window_lag_0.json"
+    certificate = json.loads(path.read_text(encoding="utf8"))
+    net = next(r["net"] for r in json.loads((path.parent / "hidden_train.json").read_text(encoding="utf8")) if (r["task"], r["seed"]) == ("lag", 0))
+    check, rng, u = K.Check(certificate, net), np.random.default_rng(4), 2. ** -30
+    n = check.n
+    for cells in [(0, 0, 0, 0), (15, 0, 15, 0), (3, 9, 8, 7)]:
+        rest, out = check.block(cells)
+        assert rest <= 1 and out <= K.Fraction(3, 20)
+        old, to = cells[0] * n + cells[1], cells[2] * n + cells[3]
+        e, s = (rng.choice([-1., 1., .2], (3000, q)) for q in (4, 16))
+        a, A, B, r = (np.array(v, float) * u for v in (check.a, check.A, check.B, check.size))
+        h = a[old] + e[:, :2] @ A[old].T + (r[old] * s) @ B.T
+        x = (2 * np.array(cells) + 1 + e) / n - 1
+        h, y = D.play(D.network("lag", 0), h, x[:, 2:])
+        assert abs(y - x[:, 2:] * x[:, 1:-1]).max() <= out
+        assert (abs((h - a[to] - e[:, 2:] @ A[to].T) @ np.linalg.inv(B).T) / r[to]).max() <= rest
+    certificate["r"][50][3] //= 100
+    assert max(K.Check(certificate, net).block((i, 0, 3, 2))[0] for i in range(0, 16, 5)) > 1
+
+
+def test_sets_of_every_kind_of_network_hold_the_real_points():
+    pytest.importorskip("numba")
+    import gates
+    rng = np.random.default_rng(0)
+    assert max(gates.check(kind, rng, points=500)[0] for kind in (1, 2, 3) for _ in range(15)) <= 0
+
+
+def test_a_table_is_proved_and_a_program_through_it_and_a_false_one_is_not():
+    """A small tanh network that says nearly its input before: 2 tanh(tanh(x / 2))."""
+    pytest.importorskip("numba")
+    import tube as T
+    net = np.array([[0., 0.], [1., 0.]]), np.array([.5, 0.]), np.zeros(2), np.eye(2), np.zeros(2), np.array([0., 2.]), 0., np.zeros(2), 1
+    table = T.Tube(net, None, 2, 2, runs=20000)
+    out, cert = table.prove([8, 8], 4)
+    seen = T.replay(table, [8, 8], cert, np.random.default_rng(1), runs=2000)
+    assert out["proved"] and seen <= out["output"] < .05
+    law = np.zeros((6, 2))                                                # terms 1, a, x, a a, a x, x x; columns a next, output
+    law[2, 0], law[1, 1] = 1, .9
+    bound = T.link(table, [8, 8], cert, law)
+    assert T.far_from(net, law, np.random.default_rng(2), 5000)[0] <= bound <= T.EPS
+    for name, bad in T.wrong(net, law, np.random.default_rng(3)):
+        assert T.far_from(net, bad, np.random.default_rng(4), 5000)[0] > T.EPS < T.link(table, [8, 8], cert, bad), name
+
+
+def test_random_laws_are_the_same_for_the_same_seed_and_always_0_is_wrong():
+    import sealed
+    rules = [rule for kind, rule, _ in sealed.jobs(5, 10, 3)[::4]]
+    assert rules == [rule for kind, rule, _ in sealed.jobs(5, 10, 3)[::4]] and [bool(r["odd"]) for r in rules] == [False] * 10 + [True] * 3
+    x = np.random.default_rng(0).uniform(-1.5, 1.5, (4000, 20)).clip(-1, 1)
+    assert min(abs(sealed.follow(rule, x)).max() for rule in rules) > .3
+
+
+def test_sets_with_products_hold_every_real_memory():
+    """All kinds, pieces of every size: the memory after some inputs is never out of its set, and the degree 2 part is evaluated right."""
+    import curved
+    from gates import play1
+    rng = np.random.default_rng(5)
+    for run in range(160):
+        kind, m = run % 4, 4
+        units = {0: 7, 1: 7, 2: 3 * m, 3: 2 * m}[kind]
+        size = rng.choice([.3, 1, 3])
+        V = rng.normal(size=(m, units)) / 3
+        net = (size * rng.normal(size=(units, m)), size * rng.normal(size=units), rng.normal(size=units), V, rng.normal(size=m) / 5, rng.normal(size=m), .1, np.zeros(m), kind)
+        n, k = 1 + run % 3, 3
+        mid, half = rng.uniform(-.5, .5, n), rng.uniform(0, .5, n) * rng.choice([.01, .3, 1])
+        h0, G0, act = rng.normal(size=m) / 2, rng.normal(size=(m, k)) * rng.choice([.001, .1, .5]), rng.integers(1, n + k + 1)
+        S, no = n + k, np.zeros((m, 10))
+        h, G, rho, y, Y, slack, _ = curved.follow(net, h0, np.hstack([np.zeros((m, n)), G0]), S, mid, half, act, n, (np.zeros(m), no, no, np.eye(m), np.full(m, np.inf)), np.inf)
+        S, first = n + k, n + k + act * (act + 1) // 2
+        e = rng.uniform(-1.5, 1.5, (300, S)).clip(-1, 1)
+        real = h0 + e[:, n:] @ G0.T
+        for t in range(n):
+            real = play1(net, real, mid[t] + half[t] * e[:, t])
+        for i in range(m):
+            far = np.array([abs(real[q, i] - h[i] - curved.value(G[i], S, act, e[q])) for q in range(300)]).max()
+            assert far <= np.abs(G[i, first:]).sum() + rho[i]
+        far = max(abs(real[q] @ net[5] + net[6] - y - curved.value(Y, S, act, e[q])) for q in range(300))
+        assert far <= np.abs(Y[first:]).sum() + slack
+
+
+def test_a_nest_is_proved_with_its_table_and_a_nest_that_is_left_is_not():
+    """A small tanh network that forgets is proved, and the table is near it on real sequences; one that remembers for ever, and a nest smaller than the real memories, are not."""
+    import nest
+    W, X, V = np.array([[.5, .2], [-.3, .4], [.6, -.1]]), np.array([1., -.7, .4]), np.array([[.5, .3, -.2], [-.2, .4, .5]])
+    net = (W, X, np.array([.1, 0, -.2]), V, np.zeros(2), np.array([1., .7]), 0., np.zeros(2), 1)
+    got = nest.prove(net, seconds=30)
+    assert got["proved"] and got["seen"] <= .15 and got["nest_seen"] <= 1          # `seen` is the written program alone, without the network
+    assert got["distance"] <= .15 and got["wrong_accepted"] == [False, False]
+    keeps = (np.array([[3.], [0.]]), np.array([.5, 1.]), np.zeros(2), np.array([[1., 0.]]), np.zeros(1), np.ones(1), 0., np.zeros(1), 1)
+    assert not nest.prove(keeps, seconds=30)["proved"]
+    box, blank = nest.make(net)
+    small = box[:4] + (box[4] / 3,)
+    nests = nest.stack(small, small, small, loose=np.inf)
+    assert not all(nest.cover(net, nests, blank, n, .15, False, start, 4, 20000)[1] for n, start in ((3, False), (1, True), (2, True)))
+
+
+def test_no_real_run_from_a_piece_of_a_nest_is_out_of_what_is_proved_of_it():
+    """All kinds, with a known part of any shape, held or not in a wider nest: how far the memories go in the last box, and the output, against the real network."""
+    import nest
+    from curved import FAR, value
+    from gates import play1
+    rng, K, m = np.random.default_rng(6), nest.K, 4
+    for run in range(120):
+        kind = run % 4
+        units = {0: 7, 1: 7, 2: 3 * m, 3: 2 * m}[kind]
+        net = (rng.normal(size=(units, m)), rng.normal(size=units), rng.normal(size=units), rng.normal(size=(m, units)) / 3, rng.normal(size=m) / 5, rng.normal(size=m), .1, np.zeros(m), kind)
+        shape = rng.normal(size=m) / 3, rng.normal(size=(m, K)) / 9, rng.normal(size=(m, 10)) / 9, np.linalg.qr(rng.normal(size=(m, m)))[0]
+        box, wide, goal = [shape + (np.full(m, q),) for q in (rng.choice([.01, .3]), 1e3, .5)]
+        n, S = 1 + run % 5, 1 + run % 5 + K + m
+        nests = nest.stack(box, wide, goal, loose=rng.choice([1e-9, np.inf]))
+        mid, half = rng.uniform(-.5, .5, S), rng.uniform(0, .5, S) * rng.choice([.01, .3, 1])
+        e = rng.uniform(-1.5, 1.5, (200, S)).clip(-1, 1)
+        u = mid + half * e
+        old = u[:, n:n + K][:, ::-1]
+        h = shape[0] + nest.lags(old, K, np.zeros(K)) @ np.hstack(shape[1:3]).T + u[:, n + K:] * box[4] @ shape[3].T
+        for t in range(n):
+            h = play1(net, h, u[:, t])
+        worst, _, _, _ = nest.look(net, nests, np.zeros(K), mid, half, n, .15, False)
+        assert nest.outside(h, nest.lags(np.hstack([old, u[:, :n]]), K + n, np.zeros(K)), goal) <= worst
+        doubt, _, y, Y = nest.look(net, nests, np.zeros(K), mid, half, n, .15, True)
+        e[:, n + K:] = 0
+        assert max(abs(a - y - value(Y, S, n + FAR, b)) for a, b in zip(h @ net[5] + net[6], e)) <= doubt * .15
+
+
+def test_a_network_that_is_a_formula_gives_the_formula():
+    """relu units that calculate 0.6 x0 - 0.3 x1, whatever came before: the program is those two terms, for every length."""
+    import nest
+    X, W = np.array([1., -1, 0, 0]), np.array([[0., 0], [0, 0], [1, 0], [-1, 0]])
+    V, out = np.array([[1., -1, 0, 0], [0, 0, 1, -1]]), np.array([.6, -.3])                  # memory: the last input, and the one before
+    got = nest.prove((W, X, np.zeros(4), V, np.zeros(2), out, 0., np.zeros(2), 0), seconds=20)
+    assert got["proved"] and got["pieces"] == 1 and got["seen"] <= .15
+    assert "+0.6 x0" in got["formula"] and "-0.3 x1" in got["formula"]
+
+
+def test_every_operation_of_enough_is_never_farther_than_it_says():
+    """The three kinds of network of kinds.py with random weights: values, slopes and second slopes at random points."""
+    import enough as E
+    import kinds as K
+    rng, M, m0 = np.random.default_rng(0), [12, 12, 12], {"state space": 5, "attention": 4, "ode": 4}
+    for kind in K.NAMES:
+        p = {q: rng.normal(size=s) * (s[1] + 1) ** -.5 for q, s in K.SHAPES[kind].items()}
+        m, step = m0[kind], K.step_of(kind, p)
+        C, B, u = .1 * rng.normal(size=(m, 4, 3)), rng.normal(size=(m, m)) * .5, rng.uniform(-1, 1, (3, 200))
+        v = [E.Near.variable(M, j) for j in range(3)]
+        still = E.Jet(E.Near.constant(np.zeros((m, m, m)), M))
+        F = step(E.Jet(E.poly(C, v[:2]), E.Jet(E.Near.constant(B, M), still)), E.Jet(v[2]))
+        H = np.einsum("rab,ap,bp->rp", C, E.cheb(u[0], 4), E.cheb(u[1], 3))
+        say = lambda N: np.einsum("rabc,ap,bp,cp->rp", E.table(N.V.reshape([-1] + M)), *[E.cheb(u[j], M[j]) for j in range(3)])
+        slope = lambda H: np.stack([step(H + 1e-30j * B[:, i:i + 1], u[2:]).imag / 1e-30 for i in range(m)], 1)
+        second = np.stack([(slope(H + 1e-4 * B[:, i:i + 1]) - slope(H - 1e-4 * B[:, i:i + 1])) / 2e-4 for i in range(m)], 2)
+        for real, N in ((step(H, u[2:]), F.f), (slope(H), F.d.f), (second, F.d.d.f)):
+            assert (abs(real.reshape(-1, 200) - say(N)).max(1) <= N.e.sum(-1).ravel() + 1e-6).all(), kind
+        # with a rest: what is left after the slopes
+        r, y = np.array([.02, .2]), rng.normal(size=(m, 200))
+        y /= np.linalg.norm(y, axis=0)
+        T = step(E.Tube(E.Jet(E.poly(C, v[:2]), E.Jet(E.Near.constant(B, M), still)), np.zeros((m, 2)), r), E.Tube(E.Jet(v[2]), np.zeros((1, 2)), r))
+        for k in range(2):
+            d = r[k] * y
+            told = step(H, u[2:]) + np.einsum("rip,ip->rp", slope(H), d) + np.einsum("rijp,ip,jp->rp", second, d, d) / 2
+            far = step(H + B @ d, u[2:]) - told
+            assert (abs(far).max(1) <= T.left[:, k] + 1e-6).all(), kind
+
+
+def test_a_small_program_is_proved_and_what_is_claimed_of_a_changed_one_is_true():
+    import enough as E
+    import lens
+    W, X = np.array([[.3, .1, 0], [.1, -.2, .1], [0, .1, .1]]), np.array([[.8], [.3], [-.4]])
+    net = (lambda h, x: E.curve("tanh", W @ h + X @ x + np.array([[.1], [0], [-.1]]))), np.zeros(3), np.array([1., .5, .2]), .1
+    p = lens.extract(*net, sizes=((1, 1), (1, 2)), forces=(1e-3,))
+    assert p is not None and p["proof"] <= .15
+    said = lens.attacked(*net, p)
+    assert said["sound"] and all(claimed > .15 for seen, claimed in said["changed"] if seen > .15)
+    forever = (lambda h, x: h + .1 * E.curve("tanh", x)), np.zeros(1), np.ones(1), 0.      # it never forgets
+    assert lens.extract(*forever, sizes=((1, 1),), forces=(1e-3,)) is None
+
+
+def test_the_peak_of_a_norm_is_never_under_a_point_and_is_near_it():
+    import enough as E
+    rng = np.random.default_rng(2)
+    C = rng.normal(size=(3, 4, 4, 4, 4)) / 3. ** np.indices((4, 4, 4, 4)).sum(0)
+    v = rng.uniform(-1, 1, (4, 200000))
+    v[:, ::2] = np.sign(v[:, ::2])
+    B = [E.cheb(q, 4) for q in v]
+    seen = np.linalg.norm(np.einsum("rabcd,ap,bp,cp,dp->rp", C, *B, optimize=True), axis=0).max()
+    top = E.peak(C, 1e-3, lambda q: np.linalg.norm(q, axis=0))[0]
+    assert seen <= top <= seen * 1.1
+
+
+def test_closed_region_only_if_the_program_never_leaves_it():
+    import region as G
+    from lens import at
+    rng = np.random.default_rng(3)
+    z = rng.uniform(-.6, .6, (1, 4000))
+    region = G.Region(np.vstack([z, .3 * z ** 2 + rng.uniform(-.1, .1, (1, 4000))]), .1)
+    law = np.zeros((2, 2, 2, 2))                                             # a' = .3 a + .2 x, b' = .1 b
+    law[0, 1, 0, 0], law[0, 0, 0, 1], law[1, 0, 1, 0] = .3, .2, .1
+    out = law.copy()
+    out[1, 0, 0, 1] = .5                                                     # now the input throws b out
+    p = np.vstack([region.points(rng, 5000), np.sign(rng.uniform(-1, 1, (1, 5000)))])
+    far = lambda law: region.out([at(law, p)[j:j + 1] for j in range(2)]).max()
+    assert region.stays(law) and far(law) <= 0 and not region.stays(out) and far(out) > 0
+
+
+def test_a_proof_with_chains_of_norms_is_true_and_better_than_with_one_norm():
+    import enough as E
+    import lens
+    import region as G
+    W, X = np.array([[.3, .1, 0], [.1, -.2, .1], [0, .1, .1]]), np.array([[.8], [.3], [-.4]])
+    net = (lambda h, x: E.curve("tanh", W @ h + X @ x + np.array([[.1], [0], [-.1]]))), np.zeros(3), np.array([1., .5, .2]), .1
+    p = G.extract(*net, limit=.4, sizes=((1, 1),))
+    assert p is not None and p.get("links") and lens.attacked(*net, p)["sound"]
+    one = lens.certificate(*net, p["law"], p["chain"], p["u"], p["L"], p["out"], p["region"])
+    assert p["proof"] < one.get("proof", 9)
+    wrong = p["links"][0][1:], p["links"][1]                                 # norms that are not a chain can only make the bound larger, never false
+    said = lens.certificate(*net, p["law"], p["chain"], p["u"], p["L"], p["out"], p["region"], ([p["links"][0][0]] + [.1 * F[::-1] for F in wrong[0]], wrong[1][:-1] + [.1 * wrong[0][-1][::-1]]))
+    assert said.get("proof", 9) >= max(lens.distances(*net, p["law"], p["out"], said.get("z0", p["z0"]))[3:])
+
+
+def test_what_has_to_be_remembered_does_not_depend_on_the_coordinates_or_on_useless_memory():
+    from past_future import hankel
+    law = lambda h, x: np.stack([.5 * h[0] + .4 * x[0], h[0] * x[0]])
+    curved = lambda h, x: np.vstack([np.arcsinh(law(np.stack([np.sinh(h[0]), h[1]]), x)[:1]), law(np.stack([np.sinh(h[0]), h[1]]), x)[1:], .9 * h[2:] + x])   # the same in a curved memory, with a number that nobody reads
+    a, b = hankel(law, np.zeros(2), np.array([0, 1.]), True), hankel(curved, np.zeros(3), np.array([0, 1., 0]), True)
+    assert np.allclose(a, b, atol=2e-5) and a[0] > .1 and a[1] < 1e-4
+
+
+def test_a_network_that_never_forgets_is_proved_and_wrong_programs_are_not():
+    """Word 1 changes the mode for ever, and the mode changes the sign of the answer. The table of modes is found and not given."""
+    pytest.importorskip("torch")                                                           # only to propose the program
+    import two as T
+    W, X = np.array([[8., 0], [0, .5]]), np.array([[0, 16., -16.], [.4, 0, 0]])           # one number keeps the mode (word 1 up, word 2 down), the other one follows the input
+    step = T.step_of("tanh", dict(W=W, X=X, b=np.zeros((2, 1)), V=np.array([[1., 0], [0, 1]]), o=np.zeros((2, 1))))
+
+    def net(h, x, w):
+        x = T.E.join(x, *[0. * x + float(w == k) for k in (1, 2)]) if isinstance(x, T.Range) else T.told(x, w, 3)
+        g = step(h[:2], x)
+        return T.E.join(g, g[:1] * g[1:])
+    net = net, np.array([.99933, 0, 0]), np.array([0, 0, 1.]), 0., 3
+    p, said = T.extract(net, limit=.15, sizes=(.02, .01))
+    assert said["proved"] and p["go"].shape == (3, 2) and (p["go"][0] == [0, 1]).all()
+    assert T.attacked(net, p, said)["sound"]
+    assert said["distance"] >= T.seen_far(net, p)
+    k = (0, 0)
+    wrong = p | dict(outs=p["outs"] | {k: p["outs"][k] + np.eye(1, len(p["outs"][k]))[0] * .4})
+    refused = T.searched(net, wrong, .15, said["size"], said["way"])
+    assert not refused["proved"] and refused["really"] > .15                               # with the inputs that show it
+
+
+def test_ranges_hold_what_happens_inside_them():
+    import two as T
+    rng = np.random.default_rng(4)
+    W = rng.normal(size=(3, 4))
+    f = lambda v: T.E.curve("tanh", W @ v) * T.E.curve("relu", v[:3]) + T.E.curve("logistic", v[1:]) - T.E.curve("softmax", v)[:3]
+    mid, half = rng.normal(size=(4, 50)), rng.uniform(.01, .4, (4, 50))
+    r = f(T.variables(mid, half))
+    for _ in range(200):
+        assert (abs(f(mid + half * rng.uniform(-1, 1, mid.shape).round(rng.integers(0, 3))) - r.v) <= r.reach(half)).all()
+
+
+def test_a_program_comes_out_of_answers_alone():
+    """Nothing is given but a function that answers. The law is found, the streams say how near it is, and a changed program is seen to be far."""
+    pytest.importorskip("torch")
+    import ask
+
+    def answers(x, w):
+        z, y = np.zeros(len(x)), []
+        for t in range(x.shape[1]):
+            z = .5 * z + .5 * x[:, t]
+            y.append(.8 * z)
+        return np.array(y).T
+    p, far = ask.extract(answers, 1)
+    assert p["numbers"] == 1 and ask.size(p) <= 6
+    said, worst = ask.sampled(answers, p, 1, 3, part=1e-3)
+    assert said["worst"] == worst.max() < .05 and said["streams"] == 20713
+    assert ask.sampled(answers, p | dict(laws=-p["laws"]), 1, 3, part=1e-2)[0]["worst"] > .3
+    x, w = ask.streams(np.random.default_rng(0), 5, 7, 3)
+    assert x.shape == w.shape == (5, 7) and abs(x).max() <= 1 and set(w.ravel()) <= {0, 1, 2}
+
+
+def test_balls_prove_a_near_program_for_every_stream_and_refuse_a_wrong_one():
+    pytest.importorskip("numba")
+    import cover
+    import enough as E
+
+    class Toy:
+        """A network of one tanh and one relu, and a formula that is near, or that is not."""
+        start = np.zeros(3)
+
+        def __init__(self, a, b):
+            self.a, self.b = a, b
+
+        def step(self, s, x):
+            u = .6 * s[:1] + .5 * x
+            z = self.a * (.6 * s[2:3] + .5 * x)
+            return E.join(E.curve("tanh", u), E.curve("relu", .3 * s[1:2] + .4 * x + .1), cover.clip(z + self.b * z * z * z))
+
+        def apart(self, s, x):
+            return s[:1] - s[2:3] + .1 * s[1:2] - .02
+
+    class Bent(cover.Ruler):
+        """A ruler that changes with the state, written by hand."""
+        def __init__(self):
+            self.middle, self.width, self.P = np.zeros(3), np.array([.4, .3, .4]), np.diag([1., .3, 1.])
+            self.B = np.random.default_rng(3).uniform(-.08, .08, (3, 3, 3))
+
+    ruler = Bent()
+    good, bad = cover.cover(Toy(.97, -.22), ruler, .05, limit=.2), cover.cover(Toy(-.97, .22), ruler, .05, limit=.2)
+    assert good["proved"] and not bad["proved"] and bad["why"] == "answers" and bad["replayed"] > .2      # refused with a list of inputs that really fails
+    rng = np.random.default_rng(0)
+    s, most = np.zeros((3, 5000)), 0
+    for _ in range(60):
+        x = rng.choice([-1., 1., 0.], (1, 5000)) * rng.random((1, 5000)) ** .2
+        most, s = max(most, abs(Toy(.97, -.22).apart(s, x)).max()), Toy(.97, -.22).step(s, x)
+    assert .05 < most <= good["distance"] <= .2
+    c, r, a, h = rng.uniform(-.8, .8, (3, 40)), .2, rng.uniform(-.9, .9, 40), np.full(40, .1)       # and each look: no point of the ball goes farther than what is said
+    _, far, U, there, still, moved, V, corners = cover.look(Toy(.97, -.22), ruler, c.T, np.full(40, r), a, h)
+    for i in range(40):
+        d = rng.normal(size=(3, 2000))
+        inside, x = c[:, [i]] + np.linalg.inv(ruler(c.T[[i]])[0]) @ (r * d / np.linalg.norm(d, axis=0)), a[i] + h[i] * rng.uniform(-1, 1, (1, 2000))
+        gone = np.linalg.norm(there[i] @ (Toy(.97, -.22).step(inside, x) - U.v[:, [i]]), axis=0).max()
+        assert gone <= still[i] + moved[i] and abs(Toy(.97, -.22).apart(inside, x)).max() <= far[i]
+        if not corners[i]:                                                                    # and the same in a part of the piece, that is not looked at again
+            z, less, more = cover.finer(V, np.array([i]), np.array([.5]), np.array([.25]))
+            part = a[i] + h[i] * (.5 + .25 * (x - a[i]) / h[i])
+            assert np.linalg.norm(there[i] @ Toy(.97, -.22).step(inside, part) - z.T, axis=0).max() <= less[0] + more[0]
+
+
+def test_the_printed_program_is_the_one_that_is_tested():
+    pytest.importorskip("torch"), pytest.importorskip("numba")
+    import ask
+    import loop
+    rng, es = np.random.default_rng(0), ask.powers(2, 3)
+    p = ask.rounded(dict(go=np.zeros((1, 1), int), k0=0, z0=rng.normal(size=2) / 9, laws=rng.normal(size=(1, 2, len(es))) * .123456789, outs=rng.normal(size=(1, len(es))) * 1e-3, degree=3, numbers=2))
+    p["laws"][0, 1, 3:9] = 0
+    x, w = ask.streams(rng, 50, 40, 1)
+    again = loop.back(ask.text(p))
+    assert ask.text(again) == ask.text(p) and np.allclose(ask.run(again, x, w), ask.run(p, x, w), atol=1e-12)
