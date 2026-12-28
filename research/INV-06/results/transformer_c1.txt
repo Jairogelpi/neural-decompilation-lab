@@ -1,0 +1,17 @@
+23904 numbers
+0 train 4.644 loop 0 0s
+500 train 2.211 loop 0 16s
+1000 train 1.961 loop 0 30s
+1500 train 1.875 loop 0 45s
+2000 train 1.841 loop 0 59s
+2500 train 1.822 loop 0 69s
+3000 train 1.812 loop 0 80s
+3500 train 1.708 loop 0 90s
+4000 train 1.774 loop 0 100s
+4500 train 1.752 loop 0 110s
+5000 train 1.759 loop 0 121s
+5500 train 1.668 loop 0 131s
+{'out': '/home/User/ndl/research/INV-06/results/transformer_c1.json', 'kind': 'transformer', 'n': 32, 'steps': 6000, 'threads': 1, 'c': 1.0, 'numbers': 23904, 'seconds': 140.55028581619263, 'test': 2.1228712892953236}
+as PyTorch within 2.3092638912203256e-14
+{"name": "16 letters", "operations": 31776, "terms": 409088, "digits": null}
+exit 0

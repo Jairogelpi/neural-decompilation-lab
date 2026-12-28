@@ -1,0 +1,20 @@
+296544 numbers
+0 train 4.574 loop 40.1 0s
+500 train 2.347 loop 0.726 65s
+1000 train 1.977 loop 0.73 137s
+1500 train 1.898 loop 0.812 187s
+2000 train 1.783 loop 0.836 233s
+2500 train 1.584 loop 0.723 279s
+3000 train 1.700 loop 0.723 325s
+3500 train 1.579 loop 0.777 370s
+4000 train 1.727 loop 0.767 416s
+4500 train 1.673 loop 0.774 459s
+5000 train 1.539 loop 0.815 504s
+5500 train 1.592 loop 0.787 551s
+/home/User/ndl/research/INV-06/nets.py:194: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  if kind == "gru": q["loop"] = float(loop(net.g.weight_hh_l0, net.g.bias_hh_l0, torch))
+{'out': '/home/User/ndl/research/INV-06/results/gru_closed.json', 'kind': 'gru', 'n': 256, 'steps': 6000, 'threads': 3, 'price': 1.0, 'numbers': 296544, 'seconds': 595.6133823394775, 'test': 2.840205209391251, 'loop': 0.7940153661281286}
+as PyTorch within 1.2434497875801753e-14
+{"name": "every length", "operations": 2912, "terms": 222208, "digits": 8, "eps": 0.023951753347458454, "lean": true, "seconds": 5.276529312133789, "said": "memory 256 operations 2912 eps 23952 / 1000000 : yes", "bits": 19.214037411024666, "seen": 2.6324297053292867e-07, "wrong_accepted": 0, "wrong": 8}
+exit 0

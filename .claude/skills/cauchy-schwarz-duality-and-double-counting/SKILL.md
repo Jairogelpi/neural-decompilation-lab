@@ -1,0 +1,72 @@
+---
+name: cauchy-schwarz-duality-and-double-counting
+description: Cauchy-Schwarz, van der Corput differencing, duality, double counting. Use when a sum has unknown sign or phase, when a bound must hold uniformly over a family, when two crude bounds want interpolating, or when a linear estimate should become a bilinear one.
+---
+
+# Cauchy-Schwarz, duality and double counting
+
+Cauchy-Schwarz is the workhorse that trades a linear expression whose phases you cannot control for a quadratic expression in which the phases cancel and only *correlations* remain. Its companions are the same move in other clothes: van der Corput/Weyl differencing (square and shift, so the phase $f(n)$ becomes $f(n+h)-f(n)$ of lower complexity), $TT^*$ and Hahn-Banach duality (replace "bounded for all test inputs" by a single dual object), and double counting (compute $\sum \nu$ and $\sum \nu^2$ and compare). Tao remarks, in an exercise comparing the two, that "the Cauchy-Schwarz inequality can be viewed as a quantitative strengthening of the pigeonhole principle" (`posts/2008-01-30-254a-lecture-8-the-mean-ergodic-theorem.md`); the price is that squaring degrades your savings, so you must budget the applications.
+
+## When to reach for it
+
+- A sum, integral or inner product has an unknown or oscillating sign/phase, and the triangle inequality loses everything.
+- You must prove a bound valid *for all* elements of a class (all test functions, all indices in a family, all unit vectors): dualise and produce one extremal object instead.
+- The object is a bilinear/convolution form with one factor "rough" (no usable internal structure): square to eliminate the rough factor.
+- You know a trivial bound and a hard-won bound at two different endpoints, and want the intermediate regime.
+- A quantity is naturally counted in two ways (pairs vs. incidences, $\sum_y \nu(y)$ vs. $\sum_y \nu(y)^2$), so equating the two gives an inequality.
+- An oscillating object has a "complexity"/degree that a shift-and-difference should drop by one, *and* the object genuinely oscillates (a lower bound on the relevant derivative or difference is available).
+- You have a family of operators/pieces that are only *almost* orthogonal, not orthogonal.
+- You need to convert a supremum into something computable: bound it by $L^q$ moments and optimise $q$.
+
+## How to run it
+
+1. **Name the enemy.** Write down explicitly which factor or phase you have no control over ("the enemy" is whatever obstructs a direct estimate: unknown signs $\epsilon_i$, a rough coefficient sequence, a wildly oscillating $e(f(n))$). *Done when* you can point to the exact factor you intend to eliminate.
+2. **Choose the move.** Unknown sign/phase in a linear sum $\Rightarrow$ square via Cauchy-Schwarz. Uniform-over-all-inputs bound $\Rightarrow$ dualise. Oscillating object of high degree $\Rightarrow$ difference. Two crude bounds $\Rightarrow$ interpolate. Two natural counts $\Rightarrow$ double count. *Done when* you have written the target inequality in the form the move applies to.
+3. **Apply, keeping the enemy on the "cheap" side.** For a *unit* vector $v$, $|\langle v,\sum_i \epsilon_i u_i\rangle|^2 \le \|\sum_i\epsilon_i u_i\|^2$ discards the enemy $v$; in general the cost is the factor $\|v\|^2$. Expanding the square leaves only $\langle u_i,u_j\rangle$ (`posts/2021-02-27-boosting-the-van-der-corput-inequality-using-the-tensor-power-trick.md`). *Done when* the enemy no longer appears and the new expression is a sum of pairwise correlations.
+4. **Check the differenced object is genuinely easier.** After differencing, verify the new phase has smaller effective size: if $f$ obeys $|f^{(j)}|\asymp T/N^j$, then $f_h(n)=f(n+h)-f(n)$ obeys the same bounds with $T$ replaced by $(h/N)T$, which is what makes iteration terminate at the summation-by-parts regime $T\le N/2A$ (`posts/2015-02-07-254a-notes-5-bounding-exponential-sums-and-the-zeta-function.md`). *Done when* you can name the reduced parameter.
+5. **Split diagonal from off-diagonal.** After squaring you get pairs $(i,j)$ or $(n,n')$; bound the diagonal trivially and extract cancellation off-diagonal (`posts/2013-06-22-bounding-short-exponential-sums-on-smooth-moduli-via-weyl-differencing.md`). *Done when* both pieces are separately bounded and you know which one dominates.
+6. **Audit the loss.** Count how many times you have squared, and check the surviving saving still beats the trivial bound. Calibrate against the benchmark you expect: for exponential sums, pseudorandomness heuristics predict $O_\varepsilon(N^{-1/2+\varepsilon})$ (the exponent pair hypothesis), which would imply Lindelof (`posts/2015-02-07-254a-notes-5-bounding-exponential-sums-and-the-zeta-function.md`). *Done when* you have an explicit inequality between exponents you can check.
+7. **Recover the loss if possible.** Amplify by tensor powers, average over an extra parameter, exploit smoothness/factorisation of a modulus, or Cauchy-Schwarz in fewer variables to suppress a diagonal term (Polymath8 Type II) (`posts/2013-06-30-bounded-gaps-between-primes-polymath8-a-progress-report.md`). *Done when* the final exponent is at least as good as before the loss, or you have accepted the loss consciously.
+8. **Convert back.** From a large total sum, extract many large summands by discarding the small contributions (an averaging/counting step); from a dual bound, recover the primal statement by density. *Done when* the conclusion is stated in the original variables with an explicit quantitative constant.
+
+## Pitfalls
+
+- **Budget the squarings before you start.** As a general heuristic (not drawn from the sources), Cauchy-Schwarz squares the target, so a power saving typically halves; it is lossless only when the square is itself estimated with full cancellation.
+- **Square in as few variables as the diagonal allows.** After Cauchy-Schwarz in too many variables the diagonal term can become unmanageable; a narrower Cauchy-Schwarz (in $n$ only, rather than in $n$ and $q_1$) reduces the influence of the diagonal at the cost of slightly worse off-diagonal terms (`posts/2013-06-30-bounded-gaps-between-primes-polymath8-a-progress-report.md`).
+- **Stop differencing once the saving decays faster than the alternative.** When $T\sim N^K$, the saving over the trivial bound from van der Corput is only $N^{-c/2^{cK}}$, whereas Vinogradov gives $N^{-c/K^2}$ (`posts/2015-02-07-254a-notes-5-bounding-exponential-sums-and-the-zeta-function.md`).
+- **Truncate the test object when dualising, then take limits.** Proving $g\in L^{p'}$ by testing against $g^{p'-1}$ assumes the finiteness you want; truncate at level $N$ and pass to the limit by monotone convergence (`posts/2009-01-10-245b-notes-3-lp-spaces.md`).
+- **Dualise from a quantitative lower bound, not from injectivity.** The transpose $T^*$ is surjective when $T$ is bounded from below; this fails if $T$ is merely injective (`posts/2009-01-26-245b-notes-6-duality-and-the-hahn-banach-theorem.md`).
+- **Check reflexivity at the endpoint.** $\ell^1$ is not reflexive: Hahn-Banach produces generalised limit functionals annihilating $c_0$, so $(\ell^\infty)^*$ is strictly larger than $\ell^1$; Hahn-Banach also needs the axiom of choice, so it is non-constructive (`posts/2009-01-26-245b-notes-6-duality-and-the-hahn-banach-theorem.md`).
+- **Keep the openness hypothesis in infinite-dimensional separation.** In finite dimensions one can drop algebraic openness if the conclusion $\lambda<c$ is weakened to $\lambda\le c$; in infinite dimensions even this fails - in $c_c(\mathbf{N})$, the set of sequences whose last nonzero entry is strictly positive and its negative cannot be separated by any hyperplane (`posts/2009-01-26-245b-notes-6-duality-and-the-hahn-banach-theorem.md`).
+- **Amplify when simultaneity is needed.** Getting simultaneous correlation across $K$ families "is surprisingly difficult" without the tensor power trick; even the regularity lemma appears insufficient (`posts/2021-02-27-boosting-the-van-der-corput-inequality-using-the-tensor-power-trick.md`).
+- **Use almost-orthogonality instead of the triangle inequality when pieces nearly decouple.** Summing $n$ pieces naively costs a factor $n$; almost-orthogonality removes it, and the tensor power trick converts the inefficient $nM$ bound into $M$ (`posts/2011-05-25-the-cotlar-stein-lemma.md`).
+
+## Going deeper
+
+- Variants of the technique in other fields, and worked examples with their sources: [REFERENCE.md](REFERENCE.md). Open it when a step above needs a concrete instance, or when the problem resembles one of the examples.
+
+## Related skills
+- `symmetry-amplification-and-tensor-power-trick`: when a Cauchy-Schwarz step loses a factor $n$, tensor up and take roots to erase it.
+- `dyadic-decomposition-and-induction-on-scales`: split into scales *before* squaring, so the Cauchy-Schwarz is applied where it gains most.
+- `structure-and-randomness`: the correlations exposed by Cauchy-Schwarz are exactly the structured part; the uncorrelated part is discarded.
+- `entropy-methods`: when the inequality is about cardinalities or sumsets and an entropy version (submodularity, conditioning) is cleaner than repeated Cauchy-Schwarz.
+- `probabilistic-method-and-moments`: use when the natural move is second moment / moment optimisation rather than a fixed pairing.
+- `heuristics-scaling-and-calibration`: compare the surviving saving against the heuristic square-root-cancellation benchmark before accepting it.
+- `mathematical-problem-solving`: router for choosing among these moves.
+
+## Sources
+- `posts/2021-02-27-boosting-the-van-der-corput-inequality-using-the-tensor-power-trick.md` — Boosting the van der Corput inequality using the tensor power trick — Hilbert-space van der Corput inequality, statistical transitivity, tensor-power and Schur-product boosts. — https://terrytao.wordpress.com/2021/02/27/boosting-the-van-der-corput-inequality-using-the-tensor-power-trick/
+- `posts/2023-12-11-a-generalized-cauchy-schwarz-inequality-via-the-gibbs-variational-formula.md` — A generalized Cauchy-Schwarz inequality via the Gibbs variational formula — entropy/Donsker-Varadhan duality proving Carbery's generalised Cauchy-Schwarz. — https://terrytao.wordpress.com/2023/12/10/a-generalized-cauchy-schwarz-inequality-via-the-gibbs-variational-formula/
+- `posts/2008-06-14-the-van-der-corputs-trick-and-equidistribution-on-nilmanifolds.md` — The van der Corput trick, and equidistribution on nilmanifolds — the differencing inequality with $O(H/N)$ error and its use to reduce equidistribution to differenced sequences. — https://terrytao.wordpress.com/2008/06/14/the-van-der-corputs-trick-and-equidistribution-on-nilmanifolds/
+- `posts/2009-01-26-245b-notes-6-duality-and-the-hahn-banach-theorem.md` — 245B, Notes 6: Duality and the Hahn-Banach theorem — dual spaces, transposes, norming functionals, geometric separation, reflexivity failures. — https://terrytao.wordpress.com/2009/01/26/245b-notes-6-duality-and-the-hahn-banach-theorem/
+- `posts/2009-01-10-245b-notes-3-lp-spaces.md` — 245B, notes 3: L^p spaces — Hölder, Minkowski, log-convexity/interpolation, and the $L^p$ duality theorem via Radon-Nikodym plus truncated test functions. — https://terrytao.wordpress.com/2009/01/09/245b-notes-3-lp-spaces/
+- `posts/2015-02-07-254a-notes-5-bounding-exponential-sums-and-the-zeta-function.md` — 254A, Notes 5: Bounding exponential sums and the zeta function — van der Corput differencing, summation by parts, Hölder, double counting for the Vinogradov mean value theorem. — https://terrytao.wordpress.com/2015/02/07/254a-notes-5-bounding-exponential-sums-and-the-zeta-function/
+- `posts/2013-06-22-bounding-short-exponential-sums-on-smooth-moduli-via-weyl-differencing.md` — Bounding short exponential sums on smooth moduli via Weyl differencing — Weyl differencing plus completion and Weil bounds; diagonal/off-diagonal splitting. — https://terrytao.wordpress.com/2013/06/22/bounding-short-exponential-sums-on-smooth-moduli-via-weyl-differencing/
+- `posts/2011-05-25-the-cotlar-stein-lemma.md` — The Cotlar-Stein lemma — the $TT^*$ identity, Schur test, almost orthogonality, and the tensor power trick removing the factor $n$. — https://terrytao.wordpress.com/2011/05/25/the-cotlar-stein-lemma/
+- `posts/2011-04-22-the-limiting-absorption-principle.md` — The limiting absorption principle — $TT^*$ dualisation of local smoothing; the left-hand weight is optimal by the asymptotic (7), and duality gives optimality of the right-hand weight (argument only sketched). — https://terrytao.wordpress.com/2011/04/21/the-limiting-absorption-principle/
+- `posts/2008-01-30-254a-lecture-8-the-mean-ergodic-theorem.md` — 254A, Lecture 8: The mean ergodic theorem — Cauchy-Schwarz as quantitative pigeonhole; the dual-function and energy-decrement proofs of the mean ergodic theorem. — https://terrytao.wordpress.com/2008/01/30/254a-lecture-8-the-mean-ergodic-theorem/
+- `posts/2013-06-12-further-analysis-of-the-truncated-gpy-sieve.md` — Further analysis of the truncated GPY sieve — Cauchy-Schwarz combined with monotonicity bounds on the sieve weights. — https://terrytao.wordpress.com/2013/06/11/further-analysis-of-the-truncated-gpy-sieve/
+- `posts/2013-06-10-a-combinatorial-subset-sum-problem-associated-with-bounded-prime-gaps.md` — A combinatorial subset sum problem associated with bounded prime gaps — Cauchy-Schwarz to remove a weight; Cauchy-Schwarz on thin boundary support. — https://terrytao.wordpress.com/2013/06/10/a-combinatorial-subset-sum-problem-associated-with-bounded-prime-gaps/
+- `posts/2013-06-30-bounded-gaps-between-primes-polymath8-a-progress-report.md` — Bounded gaps between primes (Polymath8) — a progress report — dispersion method, narrow vs. wide Cauchy-Schwarz, smooth factorisation before dispersion. — https://terrytao.wordpress.com/2013/06/30/bounded-gaps-between-primes-polymath8-a-progress-report/
+- `posts/2014-09-05-narrow-progressions-in-the-primes.md` — Narrow progressions in the primes — densification: iterated Cauchy-Schwarz to replace sparse factors by bounded ones. — https://terrytao.wordpress.com/2014/09/04/narrow-progressions-in-the-primes/
+- `posts/2023-06-16-a-note-on-the-mean-value-of-the-hooley-delta-function.md` — An upper bound on the mean value of the Erdos-Hooley delta function — moment method bounding a supremum, with Hölder and Markov closing the induction. — https://terrytao.wordpress.com/2023/06/16/a-note-on-the-mean-value-of-the-hooley-delta-function/

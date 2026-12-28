@@ -1,0 +1,28 @@
+{
+"out": "results/tiny.json",
+"kind": "gru",
+"n": 4,
+"steps": 3000,
+"threads": 2,
+"price": 1.0,
+"numbers": 1704,
+"seconds": 75.33695840835571,
+"test": 3.429346254317289,
+"copies": [
+{
+"name": "every length",
+"operations": 140,
+"terms": 448,
+"digits": 4,
+"eps": 0.03652188584841639,
+"lean": true,
+"seconds": 0.058606863021850586,
+"said": "memory 4 operations 140 eps 36522 / 1000000 : yes",
+"bits": 13.717404129793511,
+"seen": 0.0002968112277885737,
+"wrong_accepted": 0,
+"wrong": 8
+}
+],
+"loop": 0.7994053881805991
+}

@@ -1,0 +1,41 @@
+{
+"units": 512,
+"left_out": {
+"layer 1 drives": [
+0.83,
+1.11
+],
+"layer 1 gates": [
+1.91,
+2.51
+],
+"layer 2 drives": [
+46.69,
+67.4
+],
+"layer 2 gates": [
+121.85,
+151.96
+]
+},
+"proved": 0,
+"eps": 0.0,
+"lean": true,
+"cheapest": [
+Infinity,
+Infinity,
+Infinity,
+Infinity,
+Infinity,
+Infinity,
+Infinity,
+Infinity
+],
+"units_read": [],
+"proved_control": 0,
+"measured": 15,
+"measured_first_layer": 0,
+"measured_control": 13,
+"measured_control_first_layer": 0,
+"loss": 1.524832576317823
+}

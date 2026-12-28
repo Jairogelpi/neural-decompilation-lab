@@ -1,0 +1,12 @@
+{
+"kind": "gru",
+"price": 0,
+"steps": 6000,
+"threads": 4,
+"out": "text_gru_0.json",
+"numbers": 296544,
+"seconds": 670.3072233200073,
+"valid": 1.1403164395370258,
+"test": 1.427583096097523,
+"copies": []
+}

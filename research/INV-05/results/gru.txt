@@ -1,0 +1,15 @@
+10512817 1001949 344780 letters; 296544 numbers
+0 train 4.574 price 0 0s
+500 train 1.954 price 0 67s
+1000 train 1.497 price 0 133s
+1500 train 1.414 price 0 193s
+2000 train 1.360 price 0 250s
+2500 train 1.134 price 0 303s
+3000 train 1.273 price 0 363s
+3500 train 1.165 price 0 417s
+4000 train 1.298 price 0 549s
+4500 train 1.281 price 0 604s
+5000 train 1.098 price 0 657s
+5500 train 1.188 price 0 710s
+valid 1.1406 test 1.4276 nats a letter
+loop of the GRU: 367, without its gates 29

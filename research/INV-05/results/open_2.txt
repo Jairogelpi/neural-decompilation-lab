@@ -1,0 +1,5 @@
+digits 5 | old bound 97.3 | new bound 0.8885685440606164 | seen 0.00021
+digits 6 | old bound 97.3 | new bound 0.08863394018371729 | seen 1.9e-05
+Lean: letters 96 units 512 eps 88633 / 1000000 : yes | 2.9s
+wrong copies accepted: 0 of 8
+exit 0

@@ -1,0 +1,21 @@
+37344 numbers
+0 train 4.509 loop 15.9 0s
+500 train 2.348 loop 47.5 31s
+1000 train 1.918 loop 68.6 62s
+1500 train 1.873 loop 79.9 94s
+2000 train 1.813 loop 84.9 125s
+2500 train 1.595 loop 86.7 145s
+/home/User/ndl/research/INV-06/nets.py:194: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  if kind == "gru": q["loop"] = float(loop(net.g.weight_hh_l0, net.g.bias_hh_l0, torch))
+{'out': '/home/User/ndl/research/INV-06/results/gru.json', 'kind': 'gru', 'n': 64, 'steps': 3000, 'threads': 1, 'numbers': 37344, 'seconds': 164.05378913879395, 'test': 2.9689551075891223, 'loop': 87.06251519134587}
+as PyTorch within 1.3322676295501878e-15
+{"name": "1 letters", "operations": 864, "terms": 18688, "digits": 3, "eps": 0.09043678200819083, "lean": true, "seconds": 0.233154296875, "said": "memory 0 operations 864 eps 90437 / 1000000 : yes", "bits": 9.18639053254438, "seen": 0.00424374605079203, "wrong_accepted": 0, "wrong": 0}
+as PyTorch within 3.552713678800501e-15
+{"name": "2 letters", "operations": 1664, "terms": 37376, "digits": null}
+as PyTorch within 3.552713678800501e-15
+{"name": "4 letters", "operations": 3264, "terms": 74752, "digits": null}
+as PyTorch within 5.329070518200751e-15
+{"name": "8 letters", "operations": 6464, "terms": 149504, "digits": null}
+{"name": "every length", "operations": 800, "terms": 18688, "digits": null}
+exit 0

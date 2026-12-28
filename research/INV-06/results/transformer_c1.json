@@ -1,0 +1,43 @@
+{
+"out": "/home/User/ndl/research/INV-06/results/transformer_c1.json",
+"kind": "transformer",
+"n": 32,
+"steps": 6000,
+"threads": 1,
+"c": 1.0,
+"numbers": 23904,
+"seconds": 140.55028581619263,
+"test": 2.1228712892953236,
+"copies": [
+{
+"name": "16 letters",
+"operations": 31776,
+"terms": 409088,
+"digits": null
+}
+],
+"after": [
+{
+"name": "16 letters, chip 1e-12",
+"operations": 31776,
+"terms": 409088,
+"digits": null,
+"chip": 1e-12
+},
+{
+"name": "16 letters, chip 0.0",
+"operations": 31776,
+"terms": 409088,
+"digits": 25,
+"eps": 0.009535396238398473,
+"lean": true,
+"seconds": 8.257435083389282,
+"said": "memory 0 operations 31776 eps 9536 / 1000000 : yes",
+"bits": 81.46924204139164,
+"seen": 0.0,
+"wrong_accepted": 0,
+"wrong": 8,
+"chip": 0.0
+}
+]
+}

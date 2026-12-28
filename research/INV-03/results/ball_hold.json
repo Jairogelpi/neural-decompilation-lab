@@ -1,0 +1,1301 @@
+{
+"what": "two pasts, then the same 1, 3 and 6 inputs: largest distance seen between the answers, over half the range of the answers",
+"rows": [
+{
+"evaluation": "first",
+"network": 0,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.829,
+0.532,
+0.081
+],
+"same program state, 1 numbers": [
+0.023,
+0.01,
+0.002
+],
+"same program state, 2 numbers": [
+0.025,
+0.007,
+0.002
+],
+"same program state, 3 numbers": [
+0.025,
+0.006,
+0.001
+]
+}
+},
+{
+"evaluation": "first",
+"network": 1,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.825,
+0.046,
+0.001
+],
+"same program state, 1 numbers": [
+0.015,
+0.005,
+0.0
+],
+"same program state, 2 numbers": [
+0.014,
+0.004,
+0.0
+],
+"same program state, 3 numbers": [
+0.015,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 2,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.646,
+0.074,
+0.003
+],
+"same program state, 1 numbers": [
+0.02,
+0.003,
+0.0
+],
+"same program state, 2 numbers": [
+0.017,
+0.003,
+0.0
+],
+"same program state, 3 numbers": [
+0.032,
+0.003,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 3,
+"proved": true,
+"apart": {
+"two pasts at random": [
+2.0,
+0.152,
+0.005
+],
+"same program state, 1 numbers": [
+0.024,
+0.012,
+0.0
+],
+"same program state, 2 numbers": [
+0.025,
+0.011,
+0.0
+],
+"same program state, 3 numbers": [
+0.026,
+0.007,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 4,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.235,
+0.243,
+0.024
+],
+"same program state, 1 numbers": [
+0.092,
+0.015,
+0.002
+],
+"same program state, 2 numbers": [
+0.083,
+0.017,
+0.001
+],
+"same program state, 3 numbers": [
+0.09,
+0.012,
+0.001
+]
+}
+},
+{
+"evaluation": "first",
+"network": 5,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.963,
+1.729,
+0.982
+],
+"same program state, 1 numbers": [
+1.029,
+1.026,
+0.647
+],
+"same program state, 2 numbers": [
+0.723,
+0.453,
+0.093
+],
+"same program state, 3 numbers": [
+0.052,
+0.036,
+0.009
+]
+}
+},
+{
+"evaluation": "first",
+"network": 6,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.959,
+0.7,
+0.127
+],
+"same program state, 1 numbers": [
+0.695,
+0.634,
+0.078
+],
+"same program state, 2 numbers": [
+0.244,
+0.141,
+0.01
+],
+"same program state, 3 numbers": [
+0.049,
+0.009,
+0.001
+]
+}
+},
+{
+"evaluation": "first",
+"network": 7,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.58,
+0.048,
+0.001
+],
+"same program state, 1 numbers": [
+0.008,
+0.003,
+0.0
+],
+"same program state, 2 numbers": [
+0.009,
+0.002,
+0.0
+],
+"same program state, 3 numbers": [
+0.016,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 8,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.307,
+0.013,
+0.001
+],
+"same program state, 1 numbers": [
+0.034,
+0.004,
+0.0
+],
+"same program state, 2 numbers": [
+0.014,
+0.003,
+0.0
+],
+"same program state, 3 numbers": [
+0.014,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 9,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.764,
+0.123,
+0.012
+],
+"same program state, 1 numbers": [
+0.202,
+0.041,
+0.005
+],
+"same program state, 2 numbers": [
+0.039,
+0.009,
+0.001
+],
+"same program state, 3 numbers": [
+0.048,
+0.009,
+0.001
+]
+}
+},
+{
+"evaluation": "first",
+"network": 10,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.573,
+0.838,
+0.151
+],
+"same program state, 1 numbers": [
+0.445,
+0.324,
+0.062
+],
+"same program state, 2 numbers": [
+0.031,
+0.024,
+0.008
+],
+"same program state, 3 numbers": [
+0.036,
+0.03,
+0.004
+]
+}
+},
+{
+"evaluation": "first",
+"network": 11,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.087,
+0.199,
+0.013
+],
+"same program state, 1 numbers": [
+0.084,
+0.025,
+0.001
+],
+"same program state, 2 numbers": [
+0.092,
+0.02,
+0.001
+],
+"same program state, 3 numbers": [
+0.05,
+0.009,
+0.001
+]
+}
+},
+{
+"evaluation": "first",
+"network": 12,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.602,
+0.17,
+0.007
+],
+"same program state, 1 numbers": [
+0.031,
+0.02,
+0.0
+],
+"same program state, 2 numbers": [
+0.022,
+0.011,
+0.0
+],
+"same program state, 3 numbers": [
+0.022,
+0.007,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 13,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.153,
+0.015,
+0.0
+],
+"same program state, 1 numbers": [
+0.025,
+0.007,
+0.0
+],
+"same program state, 2 numbers": [
+0.022,
+0.007,
+0.0
+],
+"same program state, 3 numbers": [
+0.021,
+0.008,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 14,
+"proved": false,
+"apart": {
+"two pasts at random": [
+2.0,
+0.108,
+0.004
+],
+"same program state, 1 numbers": [
+0.036,
+0.016,
+0.001
+],
+"same program state, 2 numbers": [
+0.03,
+0.009,
+0.0
+],
+"same program state, 3 numbers": [
+0.054,
+0.006,
+0.0
+]
+}
+},
+{
+"evaluation": "first",
+"network": 15,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.997,
+0.83,
+0.057
+],
+"same program state, 1 numbers": [
+1.803,
+0.748,
+0.049
+],
+"same program state, 2 numbers": [
+0.504,
+0.048,
+0.005
+],
+"same program state, 3 numbers": [
+0.078,
+0.038,
+0.003
+]
+}
+},
+{
+"evaluation": "second",
+"network": 0,
+"proved": false,
+"apart": {
+"two pasts at random": [
+2.0,
+0.084,
+0.006
+],
+"same program state, 1 numbers": [
+0.054,
+0.056,
+0.004
+],
+"same program state, 2 numbers": [
+0.034,
+0.013,
+0.0
+],
+"same program state, 3 numbers": [
+0.048,
+0.01,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 1,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.999,
+0.491,
+0.033
+],
+"same program state, 1 numbers": [
+0.1,
+0.045,
+0.004
+],
+"same program state, 2 numbers": [
+0.031,
+0.004,
+0.0
+],
+"same program state, 3 numbers": [
+0.031,
+0.006,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 2,
+"proved": true,
+"apart": {
+"two pasts at random": [
+1.242,
+0.039,
+0.001
+],
+"same program state, 1 numbers": [
+0.031,
+0.008,
+0.0
+],
+"same program state, 2 numbers": [
+0.026,
+0.009,
+0.0
+],
+"same program state, 3 numbers": [
+0.04,
+0.008,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 3,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.03,
+0.008,
+0.0
+],
+"same program state, 1 numbers": [
+0.023,
+0.009,
+0.0
+],
+"same program state, 2 numbers": [
+0.02,
+0.007,
+0.0
+],
+"same program state, 3 numbers": [
+0.02,
+0.005,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 4,
+"proved": true,
+"apart": {
+"two pasts at random": [
+1.022,
+0.018,
+0.001
+],
+"same program state, 1 numbers": [
+0.026,
+0.006,
+0.0
+],
+"same program state, 2 numbers": [
+0.027,
+0.005,
+0.0
+],
+"same program state, 3 numbers": [
+0.028,
+0.004,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 5,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.291,
+0.849,
+0.322
+],
+"same program state, 1 numbers": [
+0.508,
+0.087,
+0.045
+],
+"same program state, 2 numbers": [
+0.075,
+0.032,
+0.008
+],
+"same program state, 3 numbers": [
+0.043,
+0.013,
+0.006
+]
+}
+},
+{
+"evaluation": "second",
+"network": 6,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.94,
+1.925,
+0.806
+],
+"same program state, 1 numbers": [
+1.41,
+1.551,
+0.598
+],
+"same program state, 2 numbers": [
+0.067,
+0.026,
+0.011
+],
+"same program state, 3 numbers": [
+0.08,
+0.066,
+0.006
+]
+}
+},
+{
+"evaluation": "second",
+"network": 7,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.065,
+0.363,
+0.066
+],
+"same program state, 1 numbers": [
+0.104,
+0.17,
+0.073
+],
+"same program state, 2 numbers": [
+0.035,
+0.012,
+0.002
+],
+"same program state, 3 numbers": [
+0.062,
+0.014,
+0.004
+]
+}
+},
+{
+"evaluation": "second",
+"network": 8,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.991,
+0.68,
+0.076
+],
+"same program state, 1 numbers": [
+0.43,
+0.043,
+0.004
+],
+"same program state, 2 numbers": [
+0.07,
+0.019,
+0.002
+],
+"same program state, 3 numbers": [
+0.047,
+0.013,
+0.002
+]
+}
+},
+{
+"evaluation": "second",
+"network": 9,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.009,
+0.004,
+0.0
+],
+"same program state, 1 numbers": [
+0.006,
+0.004,
+0.0
+],
+"same program state, 2 numbers": [
+0.008,
+0.003,
+0.0
+],
+"same program state, 3 numbers": [
+0.004,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 10,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.38,
+0.028,
+0.001
+],
+"same program state, 1 numbers": [
+0.088,
+0.01,
+0.0
+],
+"same program state, 2 numbers": [
+0.021,
+0.004,
+0.0
+],
+"same program state, 3 numbers": [
+0.02,
+0.003,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 11,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.566,
+0.013,
+0.001
+],
+"same program state, 1 numbers": [
+0.017,
+0.003,
+0.0
+],
+"same program state, 2 numbers": [
+0.012,
+0.003,
+0.0
+],
+"same program state, 3 numbers": [
+0.023,
+0.004,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 12,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.904,
+0.091,
+0.004
+],
+"same program state, 1 numbers": [
+0.091,
+0.016,
+0.0
+],
+"same program state, 2 numbers": [
+0.053,
+0.01,
+0.0
+],
+"same program state, 3 numbers": [
+0.062,
+0.007,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 13,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.027,
+0.009,
+0.0
+],
+"same program state, 1 numbers": [
+0.022,
+0.008,
+0.0
+],
+"same program state, 2 numbers": [
+0.02,
+0.005,
+0.0
+],
+"same program state, 3 numbers": [
+0.021,
+0.004,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 14,
+"proved": false,
+"apart": {
+"two pasts at random": [
+2.0,
+0.029,
+0.001
+],
+"same program state, 1 numbers": [
+0.028,
+0.011,
+0.0
+],
+"same program state, 2 numbers": [
+0.046,
+0.011,
+0.0
+],
+"same program state, 3 numbers": [
+0.062,
+0.009,
+0.0
+]
+}
+},
+{
+"evaluation": "second",
+"network": 15,
+"proved": true,
+"apart": {
+"two pasts at random": [
+1.224,
+0.031,
+0.001
+],
+"same program state, 1 numbers": [
+0.021,
+0.006,
+0.0
+],
+"same program state, 2 numbers": [
+0.017,
+0.005,
+0.0
+],
+"same program state, 3 numbers": [
+0.047,
+0.005,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 0,
+"proved": false,
+"apart": {
+"two pasts at random": [
+2.0,
+0.037,
+0.001
+],
+"same program state, 1 numbers": [
+0.025,
+0.006,
+0.0
+],
+"same program state, 2 numbers": [
+0.023,
+0.007,
+0.0
+],
+"same program state, 3 numbers": [
+0.079,
+0.005,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 1,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.995,
+1.212,
+0.076
+],
+"same program state, 1 numbers": [
+0.704,
+1.096,
+0.068
+],
+"same program state, 2 numbers": [
+0.133,
+0.032,
+0.003
+],
+"same program state, 3 numbers": [
+0.061,
+0.021,
+0.002
+]
+}
+},
+{
+"evaluation": "third",
+"network": 2,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.999,
+0.565,
+0.127
+],
+"same program state, 1 numbers": [
+0.049,
+0.095,
+0.026
+],
+"same program state, 2 numbers": [
+0.044,
+0.01,
+0.001
+],
+"same program state, 3 numbers": [
+0.068,
+0.011,
+0.001
+]
+}
+},
+{
+"evaluation": "third",
+"network": 3,
+"proved": true,
+"apart": {
+"two pasts at random": [
+1.809,
+0.024,
+0.001
+],
+"same program state, 1 numbers": [
+0.038,
+0.007,
+0.0
+],
+"same program state, 2 numbers": [
+0.035,
+0.01,
+0.0
+],
+"same program state, 3 numbers": [
+0.056,
+0.006,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 4,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.999,
+1.042,
+0.131
+],
+"same program state, 1 numbers": [
+0.738,
+0.844,
+0.102
+],
+"same program state, 2 numbers": [
+0.241,
+0.038,
+0.002
+],
+"same program state, 3 numbers": [
+0.063,
+0.026,
+0.002
+]
+}
+},
+{
+"evaluation": "third",
+"network": 5,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.783,
+0.022,
+0.001
+],
+"same program state, 1 numbers": [
+0.024,
+0.004,
+0.0
+],
+"same program state, 2 numbers": [
+0.021,
+0.004,
+0.0
+],
+"same program state, 3 numbers": [
+0.025,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 6,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.4,
+0.019,
+0.0
+],
+"same program state, 1 numbers": [
+0.007,
+0.001,
+0.0
+],
+"same program state, 2 numbers": [
+0.01,
+0.001,
+0.0
+],
+"same program state, 3 numbers": [
+0.044,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 7,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.989,
+0.766,
+0.177
+],
+"same program state, 1 numbers": [
+0.024,
+0.022,
+0.004
+],
+"same program state, 2 numbers": [
+0.024,
+0.009,
+0.001
+],
+"same program state, 3 numbers": [
+0.035,
+0.011,
+0.001
+]
+}
+},
+{
+"evaluation": "third",
+"network": 8,
+"proved": true,
+"apart": {
+"two pasts at random": [
+0.104,
+0.006,
+0.0
+],
+"same program state, 1 numbers": [
+0.007,
+0.002,
+0.0
+],
+"same program state, 2 numbers": [
+0.007,
+0.002,
+0.0
+],
+"same program state, 3 numbers": [
+0.007,
+0.002,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 9,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.78,
+0.159,
+0.015
+],
+"same program state, 1 numbers": [
+0.014,
+0.006,
+0.001
+],
+"same program state, 2 numbers": [
+0.045,
+0.01,
+0.001
+],
+"same program state, 3 numbers": [
+0.053,
+0.011,
+0.001
+]
+}
+},
+{
+"evaluation": "third",
+"network": 10,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.86,
+0.406,
+0.031
+],
+"same program state, 1 numbers": [
+0.03,
+0.013,
+0.001
+],
+"same program state, 2 numbers": [
+0.029,
+0.01,
+0.001
+],
+"same program state, 3 numbers": [
+0.03,
+0.011,
+0.001
+]
+}
+},
+{
+"evaluation": "third",
+"network": 11,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.995,
+1.124,
+0.526
+],
+"same program state, 1 numbers": [
+0.027,
+0.024,
+0.008
+],
+"same program state, 2 numbers": [
+0.019,
+0.011,
+0.005
+],
+"same program state, 3 numbers": [
+0.031,
+0.01,
+0.002
+]
+}
+},
+{
+"evaluation": "third",
+"network": 12,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.992,
+0.921,
+0.175
+],
+"same program state, 1 numbers": [
+0.113,
+0.162,
+0.087
+],
+"same program state, 2 numbers": [
+0.075,
+0.139,
+0.014
+],
+"same program state, 3 numbers": [
+0.079,
+0.037,
+0.002
+]
+}
+},
+{
+"evaluation": "third",
+"network": 13,
+"proved": false,
+"apart": {
+"two pasts at random": [
+0.976,
+0.322,
+0.066
+],
+"same program state, 1 numbers": [
+0.089,
+0.094,
+0.033
+],
+"same program state, 2 numbers": [
+0.051,
+0.018,
+0.004
+],
+"same program state, 3 numbers": [
+0.054,
+0.018,
+0.003
+]
+}
+},
+{
+"evaluation": "third",
+"network": 14,
+"proved": false,
+"apart": {
+"two pasts at random": [
+1.889,
+0.273,
+0.018
+],
+"same program state, 1 numbers": [
+0.031,
+0.02,
+0.002
+],
+"same program state, 2 numbers": [
+0.031,
+0.009,
+0.0
+],
+"same program state, 3 numbers": [
+0.053,
+0.01,
+0.0
+]
+}
+},
+{
+"evaluation": "third",
+"network": 15,
+"proved": false,
+"apart": {
+"two pasts at random": [
+2.0,
+0.091,
+0.006
+],
+"same program state, 1 numbers": [
+0.023,
+0.02,
+0.001
+],
+"same program state, 2 numbers": [
+0.067,
+0.008,
+0.0
+],
+"same program state, 3 numbers": [
+0.079,
+0.003,
+0.0
+]
+}
+}
+]
+}

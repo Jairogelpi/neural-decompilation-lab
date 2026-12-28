@@ -1,0 +1,92 @@
+---
+name: heuristics-scaling-and-calibration
+description: Calibrate before proving - extremisers, dimensional analysis and criticality, random models, barriers. Use when guessing an exponent or constant, judging whether a conjecture or lemma is plausible, locating the saturating example, or sanity-checking a claim that looks too good.
+---
+
+# Heuristics, scaling, and calibration
+
+Before proving anything, decide what is likely true and what shape the answer has. Tao's pre-rigorous toolkit does this three ways: plug *basic examples* into an estimate and match the parameter dependence on both sides; run *dimensional analysis* / scaling to classify a problem as subcritical, critical, or supercritical; and replace a deterministic object by a *random model* and compute expected counts. These give quick, checkable predictions, identify the saturating examples that any proof must handle efficiently, and rule out whole strategies before you invest in them.
+
+## When to reach for it
+
+- You have an inequality or identity with an unknown exponent, degree, or normalising constant and want it fast without a line-by-line derivation `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- You want to know whether a claimed estimate is even *possible* (necessary conditions), or whether a method has a chance of being efficient on the saturating example `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- The problem has a scaling symmetry and you must decide whether the available conserved/controlled quantities are strong enough at fine scales `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md`.
+- You are asked whether a counting problem should have finitely or infinitely many solutions `posts/2012-09-18-the-probabilistic-heuristic-justification-of-the-abc-conjecture.md`.
+- You want to gauge the strength of a result ("unsurprising" vs "way too good to be true") or scan a claim for errors by comparing its main and error terms to a model's prediction `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md`.
+- A method keeps stalling and you suspect a structural barrier - an invariant of the problem that no available bound controls - rather than a technical gap `posts/2012-05-20-heuristic-limitations-of-the-circle-method.md`, `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md`.
+- You are writing up a rapid prototype and want a cheap checksum against which the eventual line-by-line derivation can be compared `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- You are recording work in progress and need to mark clearly which statements are heuristic and which are proved `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md`.
+
+## How to run it
+
+1. **State the target with all free parameters visible.** Write the estimate/identity as an ansatz with unknown exponents and coefficients (e.g. "the count is $\asymp \delta^p N^q$", "the RHS is a polynomial $\frac13 n^3 + an^2 + bn + c$"). Done when every unknown you intend to pin down appears explicitly.
+
+2. **Enumerate test objects from the zoo (table in REFERENCE.md).** Pick objects that are "barely non-trivial": trivial in every aspect except the one parameter you are calibrating. Tao's advice is to start with the most basic cases first ($n\to\infty$, $n=0$, $n=-1$) before less trivial ones `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`. Done when you have at least one test object per unknown.
+
+3. **For an inequality, pick an example expected to saturate it.** Otherwise you only get partial (one-sided) information on the exponent. Record the saturating example: the configuration any proof must handle efficiently, since a technique inefficient on the saturating example is unlikely to be strong enough to prove the estimate in general `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`. Done when you can state which example you believe is extremal and why.
+
+4. **Compute both sides on each test object and match the parameter dependence.** Equate powers of the large/small parameter. Note that one test object typically yields only *one* necessary condition; further conditions (e.g. $1<p,q<\infty$ in Sobolev embedding) need more complicated test examples `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`. Done when each unknown exponent is determined, or you have recorded which are not determinable this way (coefficients generally are not).
+
+5. **Cross-check with dimensional analysis.** Assign units (amplitude $A$, length $L$, time $T$, or a structure group for vector quantities) and require both sides to have matching dimensions; this is the shorthand form of the rescaled-bump computation `posts/2012-12-29-a-mathematical-formalisation-of-dimensional-analysis.md`. Done when the two routes agree, or you have located the discrepancy.
+
+6. **Check hybrid dimensions.** For positive quantities that are sums of terms, an inequality $x\le y$ requires the convex hull of the LHS exponent vectors to be contained in the convex hull of the RHS ones (and an identity $x=y$ requires the two exponent sets to agree); consequently, in a chain of estimates between two positive quantities of the same single dimension, no intermediate quantity may be hybrid `posts/2012-12-29-a-mathematical-formalisation-of-dimensional-analysis.md`. Done when every step of your intended chain is dimensionally admissible.
+
+7. **Exploit each generating symmetry separately.** Scaling, translation, phase rotation, modulation, Galilean, gauge: apply one at a time; each pins down one structural constraint (e.g. phase rotation forces the quantity (#$u$ factors $-$ #$\bar u$ factors) to be the same in every term) `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`. Done when no further constraint is extracted.
+
+8. **If the problem has a scaling symmetry, classify criticality *and* coercivity.** Rescale each globally controlled quantity: does it improve, stay fixed, or degrade at fine scales (subcritical / critical / supercritical)? Separately ask whether it is *coercive* (does control of it confine the solution at all?); a quantity can fail either way `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md`. Done when you can say which side of critical you are on, whether the quantity is coercive, and what that implies for available methods.
+
+9. **If you need a truth-value rather than an exponent, build a random model.** Assign probabilities to the events; assume independence absent an obvious correlation, conditional independence given a known correlation; then apply heuristic Borel-Cantelli: convergent total expected count means finitely many solutions, divergent means infinitely many `posts/2012-09-18-the-probabilistic-heuristic-justification-of-the-abc-conjecture.md`. Done when the sum is decomposed dyadically and its convergence decided.
+
+10. **Correct the model for known local structure, and pick the right model.** If the naive model makes an absurd prediction (e.g. infinitely many consecutive primes $p,p+1$), rebuild it with the obvious correlations installed - e.g. the modified Cramér model that first sifts residue classes mod all primes $p\le w$, $W=\prod_{p\le w}p$. Its general output is the Hardy-Littlewood singular series $\mathfrak{S}=\prod_p \frac{1-\omega(p)/p}{(1-1/p)^k}$ for an *admissible* tuple $(h_1,\dots,h_k)$ (one where some residue class mod each $p$ avoids all $h_i$), with $\omega(p)$ the number of residue classes the $h_i$ occupy mod $p$. Tao stresses that there is no single unified model: Cramér, Möbius pseudorandomness, equidistribution of residues, and the GUE hypothesis overlap and each is valid only in its own sphere; the Möbius principle itself comes in weak, moderate and strong strengths with error terms $o(x)$, $O_A(x\log^{-A}x)$, $O_\varepsilon(x^{1/2+\varepsilon})$ `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md`. Done when the model no longer predicts anything you know to be false, and you have named which model you are in.
+
+11. **Use the heuristic to choose or veto a strategy.** Ask: does my proposed method see any difference between the true object and a doctored object with the same coarse statistics? Does it lose on the extremiser? Does it require a bound stronger than the criticality of the problem permits? Done when you have either a live strategy or a written-down barrier.
+
+12. **Remember that calibration yields only necessary conditions, and verify.** Dimensional analysis cannot show that a calibrated relation is sufficient (in Sobolev embedding this is a non-trivial separate fact), and a guessed identity must still be proved - e.g. by induction, or by first proving *a priori* that the answer is a polynomial `posts/2012-12-29-a-mathematical-formalisation-of-dimensional-analysis.md`, `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`. Done when the guess is either proved or explicitly labelled unproved.
+
+13. **Record the heuristic/rigorous boundary explicitly.** Label predictions as predictions, tag proofs with which model they used, and flag which quantities remain open. Tao annotates such derivations with tags such as "(Uses naive Cramér model)" or "(Uses modified Cramér model)", and warns that these are closer to scientific theories than to axiomatic mathematics, quoting George Box: "all models are wrong, but some are useful" `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md`. Done when a reader can tell, line by line, what has been proved.
+
+## Pitfalls
+
+- **Calibrate the $N$-dependence on random objects, and the $\delta$-dependence on structured ones.** Random sets predict $\asymp\delta^k N^2$ $k$-APs, but Behrend-type constructions show that for any constant $C$ one can find density-$\delta$ sets with significantly fewer than $\delta^C N^2$ progressions; Varnavides' averaging still gives $\ge c(k,\delta)N^2$, whose order of magnitude in $\delta$ is open `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- **Expect coefficients to stay uncalibrated.** The constant $\alpha$ in the NLS Hamiltonian, and (famously) Einstein's cosmological constant, escape both dimensional analysis and the standard model test cases `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- **Test with a saturating, non-degenerate example.** A non-saturating example gives only one-sided information on the exponent, and a too-degenerate one gives nothing: the empty graph ($\delta=0$) only suggests $p$ should probably be positive `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md`.
+- **Install the known local structure before reading off a prediction.** The naive Cramér model predicts infinitely many consecutive primes $p,p+1$ and infinitely many triplets $p,p+2,p+4$, because it ignores residue structure mod small primes `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md`.
+
+- **Look for hidden algebraic structure before trusting independence.** The naive count for $x^3+y^3=z^3$ is borderline divergent, but the elliptic-curve group law and descent make the true answer finite; Tao explicitly cautions that a similarly subtle correlation could invalidate the ABC heuristic `posts/2012-09-18-the-probabilistic-heuristic-justification-of-the-abc-conjecture.md`.
+
+- **Upgrade the topology, not the vocabulary, when supercritical.** Weak solutions, abstract limits and formal-limit "generalised solutions" disguise but do not resolve the problem; the convergence still has to be upgraded to a critical or subcritical topology `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md`.
+- **Veto supercritical strategies by degree, not absolutely.** Very strong bounds at the *critical* level can still yield global regularity for a *logarithmically* supercritical equation, at the cost of double-exponential rather than polynomial bounds `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md`.
+
+## Going deeper
+
+- Variants of the technique in other fields, and worked examples with their sources: [REFERENCE.md](REFERENCE.md). Open it when a step above needs a concrete instance, or when the problem resembles one of the examples.
+
+## Related skills
+
+- `mathematical-problem-solving`: router; call this skill at the "guess the answer / choose a strategy" stage before committing to a proof.
+- `symmetry-amplification-and-tensor-power-trick`: once you know which symmetries calibrate the estimate, use them to amplify a hybrid inequality into a sharp scale-invariant one.
+- `reformulation-reductions-and-equivalences`: when a barrier suggests the current formulation is the wrong one and an equivalent or weaker formulation may be reachable.
+- `monotonicity-formulas-and-conservation-laws`: once criticality is classified, to find and localise the conserved or monotone quantity that the scaling analysis says could control the problem.
+- `dyadic-decomposition-and-induction-on-scales`: for turning a heuristic scale-by-scale count into an actual argument.
+- `probabilistic-method-and-moments`: when the random model needs to be made rigorous (moment method, Borel-Cantelli, concentration).
+- `structure-and-randomness`: when your model's failure is traced to structure that must be extracted and handled separately.
+- `toy-models-and-transference`: when the barrier suggests moving to a simpler supercritical model or a function-field analogue.
+- `checking-proofs-and-finding-errors`: use the calibrated exponent as a checksum on a completed derivation.
+- `mathematical-writing`: for presenting the heuristic/rigorous boundary honestly in a write-up.
+
+## Sources
+
+- `posts/2008-12-27-tricks-wiki-use-basic-examples-to-calibrate-exponents.md` — Tricks Wiki: Use basic examples to calibrate exponents — the core recipe, the test-object zoo, saturation and extremisers, calibration as a prototyping checksum, and the caveat that random need not be extremal. — https://terrytao.wordpress.com/2008/12/27/tricks-wiki-use-basic-examples-to-calibrate-exponents/
+- `posts/2007-03-19-why-global-regularity-for-navier-stokes-is-hard.md` — Why global regularity for Navier-Stokes is hard — supercriticality vs non-coercivity as barriers; how scaling vetoes entire strategy families; the logarithmically supercritical escape. — https://terrytao.wordpress.com/2007/03/18/why-global-regularity-for-navier-stokes-is-hard/
+- `posts/2015-01-04-254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional.md` — 254A Supplement 4: Probabilistic models and heuristics for the primes — naive vs modified Cramér models, the singular series, the four overlapping models, and the caveat that all models are wrong. — https://terrytao.wordpress.com/2015/01/04/254a-supplement-4-probabilistic-models-and-heuristics-for-the-primes-optional/
+- `posts/2012-09-18-the-probabilistic-heuristic-justification-of-the-abc-conjecture.md` — The probabilistic heuristic justification of the ABC conjecture — the basic/advanced independence heuristic and heuristic Borel-Cantelli via dyadic sums. — https://terrytao.wordpress.com/2012/09/18/the-probabilistic-heuristic-justification-of-the-abc-conjecture/
+- `posts/2012-05-20-heuristic-limitations-of-the-circle-method.md` — Heuristic limitations of the circle method — how to compute the heuristic limit of a method; redacted primes; conspiracies and dueling conspiracies. — https://terrytao.wordpress.com/2012/05/20/heuristic-limitations-of-the-circle-method/
+- `posts/2014-02-04-finite-time-blowup-for-an-averaged-three-dimensional-navier-stokes-equation.md` — Finite time blowup for an averaged three-dimensional Navier-Stokes equation — formalising the supercriticality barrier by a counterexample to the method. — https://terrytao.wordpress.com/2014/02/04/finite-time-blowup-for-an-averaged-three-dimensional-navier-stokes-equation/
+- `papers/fulltext/1108.1165.md` — Localisation and compactness properties of the Navier-Stokes global regularity problem (arXiv:1108.1165) — which formulations of the problem are equivalent and which barriers each faces. — https://arxiv.org/abs/1108.1165
+- `posts/2019-08-26-large-prime-gaps-and-probabilistic-models.md` — Large prime gaps and probabilistic models — comparing competing random models and Pólya's magic cutoff $z(t)\sim t^{1/e^\gamma}$. — https://terrytao.wordpress.com/2019/08/26/large-prime-gaps-and-probabilistic-models/
+- `posts/2012-12-29-a-mathematical-formalisation-of-dimensional-analysis.md` — A mathematical formalisation of dimensional analysis — units, structure groups, the convex-hull rule for hybrid inequalities, and the trade between varying units and dimensionally inconsistent equations. — https://terrytao.wordpress.com/2012/12/29/a-mathematical-formalisation-of-dimensional-analysis/
+- `posts/2016-08-31-heuristic-computation-of-correlations-of-the-divisor-function.md` — Heuristic computation of correlations of the divisor function — local-global product heuristics, mean-value consistency checks, and where naive independence breaks. — https://terrytao.wordpress.com/2016/08/30/heuristic-computation-of-correlations-of-the-divisor-function/
+- `posts/2016-08-31-heuristic-computation-of-correlations-of-higher-order-divisor-functions.md` — Heuristic computation of correlations of higher order divisor functions — local factors multiplied over $p$ to predict higher-order divisor correlations. — https://terrytao.wordpress.com/2016/08/31/heuristic-computation-of-correlations-of-higher-order-divisor-functions/
+- `posts/2026-07-21-a-digestion-of-the-jacobian-conjecture-counterexample.md` — A digestion of the Jacobian conjecture counterexample — spending a scaling symmetry via a resultant normalisation; big-O asymptotics in place of ideal machinery. — https://terrytao.wordpress.com/2026/07/21/a-digestion-of-the-jacobian-conjecture-counterexample/
+- `posts/2010-09-15-a-second-draft-of-a-non-technical-article-on-universality.md` — E pluribus unum: from complexity, universality — universal laws as default expectations, and their documented failure modes. — https://terrytao.wordpress.com/2010/09/14/a-second-draft-of-a-non-technical-article-on-universality/

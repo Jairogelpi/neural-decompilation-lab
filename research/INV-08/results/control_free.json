@@ -1,0 +1,75 @@
+{
+ "name": "free",
+ "digits": 5,
+ "bound": 0.013431365075671664,
+ "right_seen": 0.0001024027112013215,
+ "right_yes": true,
+ "tried": 9,
+ "wrong_accepted": 0,
+ "wrong": [
+  {
+   "layer": 2,
+   "row": 26,
+   "column": 474,
+   "seen": 0.8678792595885554,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 1,
+   "row": 400,
+   "column": 423,
+   "seen": 0.14421416437764223,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 2,
+   "row": 94,
+   "column": 442,
+   "seen": 0.9709046138683108,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 0,
+   "row": 452,
+   "column": 0,
+   "seen": 0.3092879852787025,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 2,
+   "row": 87,
+   "column": 374,
+   "seen": 0.9699155098859569,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 2,
+   "row": 67,
+   "column": 498,
+   "seen": 0.8544434974797805,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 1,
+   "row": 283,
+   "column": 297,
+   "seen": 0.20298973262509312,
+   "yes": false,
+   "yes_limit": false
+  },
+  {
+   "layer": 0,
+   "row": 472,
+   "column": 165,
+   "seen": 0.11183104980340985,
+   "yes": false,
+   "yes_limit": false
+  }
+ ]
+}

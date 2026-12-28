@@ -13,6 +13,22 @@ It joins what the three investigations found. Each part says what it is.
 | **When is there a proof?** | Exactly when the program is right | Lean, `exists_invariant_iff` |
 | **When can it be found?** | When the program is right **with room**. Then cells small enough find it. If it is wrong, a sequence shows it. Only the border is left | Lean, `cells_prove`. The idea is known (see the literature) |
 | **How small?** | κ(θ + η) / (1 - l) at most the room, ε - e | Lean, `cells_prove_forgetting`, if one step brings states nearer. **Our networks do not meet this in one step**, so it is a guide and not a promise for them |
+| **Can a trained network be turned into a program, with a proof?** | Yes, in small ReLU networks: every stream, and every number of changes inside the memory. In general there is always a finite program if the network forgets, but not a short one | Lean, `decompiled`, `every_machine_that_forgets`; [DECOMPILE.md](DECOMPILE.md) |
+| **And if the network was not made for it?** | The program reads its memory and the network is not touched. 16 of 36 new networks with 4 numbers of memory | Lean, `original_as_program`; [READOUT.md](../research/INV-03/READOUT.md) |
+| **And if its memory is large?** | A set of memories for each class of recent inputs. 15 ordinary networks of 16 numbers have a full proof (18,705 classes each, by the compiled checker of Lean, and 150 wrong programs or networks rejected), and 2 of 32 that were trained to forget. As a method it was refuted three times by its own criterion (1, 1 and 0 of 16, 5 were asked): 13 of the 15 came after mending it | Lean, `ball_sound`; [BALL.md](../research/INV-03/BALL.md) |
+| **Which machines have a finite program?** | Exactly those whose answers are decided by the past inputs | Lean, `exactly_those`, `graph_iff_forgets` |
+| **Can a machine find it, always?** | In principle yes, for every network of a wide class (any size; ReLU, tanh, gates, attention over a window): a procedure that ends exactly for those, with a program, its proof, and the proof that no shorter one is right. Too slow to be used | Lean, `every_network`; [DECOMPILE.md](DECOMPILE.md), section 2 |
+| **And if the network is made so that its program and its proof come with it?** | A cascade of units with one number each, where every gate stays under a number less than one. One inequality for each unit proves it for every stream and every change of the memory, with one look at each unit: 100,000 units in 7 seconds. Every such cascade is proved by numbers near enough, and every machine whose past decides its answers has one as near as one wants. Quasi-recurrent networks, made by others, have this form | Lean, `sound`, `every_glass`, `loses_nothing`, `cascade`, `cascade_always`, `mix`, `Qrnn.sound` (a letter model of 410,720 numbers, checked in 3 seconds); [INV-04](../research/INV-04/README.md). The proof gives a network with fewer digits, **not** a shorter rule |
+| **Does a network that remembers for long need its bound to be trained?** | **No.** An open sigmoid gate also lets in little, and its error is a part of what it lets in. The factor `1/(1 - ρ)` was of our bound and not of the network. The gates can read all the old memory: a GRU has this form, and what can fail there is only the loop between its units. Three letter models of 410,720 numbers, trained as usual: bound 96 before, .09 now, with 6 digits. The loop of a trained GRU does not close (367, and it has to be under 1) | Lean, `gate_near`, `convex`, `gru`, `sound_open`, [Gates.lean](Theory/Gates.lean); [INV-05](../research/INV-05/README.md) |
+| **Which trained networks have a copy with few digits, right for ever?** | All those that forget, trained in any way; and all those with a window, as a transformer. How many digits: two rows below | Lean, `every_copy`, `every_windowed` |
+| **Can every network be given a short program?** | **No, in no language.** For each `n` there is a network with `n` numbers and no program under `n` bits, and in that family fewer than 1 in 1,024 have one under `n - 10` bits. To be readable is a property of what was learned, and not of the method | Lean, `some_network_is_its_own_program`, `most_need_their_size`, [Counting.lean](Theory/Counting.lean). The argument is known (Kolmogorov) |
+| **Is there a checker for every kind of network?** | **Yes**: GRU, LSTM, transformers, and mixtures, with the rounding of the chip. One rule for each operation. In networks trained as usual it says yes, but with more digits than the network has, but for short windows: 17 for a GRU and 8 letters, 35 for a transformer and 16 | Lean, `Any.sound`, `mean_near`, [Any.lean](Theory/Any.lean); [INV-06](../research/INV-06/README.md) |
+| **Were those many digits of the network, or of our bound?** | **Of our bound.** It was one number for all texts, and it multiplied sizes without their signs. A copy that reads one text and carries its own guarantee, with signs, needs 5 digits in a GRU and an LSTM (100 letters) and 6 in a transformer (16). It does not use the network, and when it cannot tell it says so. The guarantee is for the text that is read, and not for all at once | Lean, `Live.sound`, [Live.lean](Theory/Live.lean); [INV-07](../research/INV-07/README.md) |
+| **How many digits does a copy need, for all texts at once?** | `digits`, a formula with one look at each operation. For streams of up to `T` inputs, any network; for every length, if it forgets | Lean, `Any.upto`, `every_stream`, [Digits.lean](Theory/Digits.lean) |
+| **Which part can be read?** | A unit has a formula of `k` terms in its own inputs exactly when what is left without `k` terms weighs little. In three letter models of 512 units: none, with 3 terms. A program with 3 terms in each sentence, taught by the network, says less than a plain table of the same size | Lean, `short_iff`, [Short.lean](Theory/Short.lean); INV-06; [INV-08](../research/INV-08/README.md) |
+| **And if a program is not always equal to the network?** | How often, at least, in cases drawn in the same way: the inequality of Hoeffding, known. The size of the network does not appear | Lean, `rate`, [Rate.lean](Theory/Rate.lean); used in [INV-08](../research/INV-08/README.md) |
+| **Can the cost of the general case be avoided?** | Not if P ≠ NP: to know if the program `0` is right for a ReLU network decides any formula of logic. A checker that is fast has to be allowed to say no to right programs, as ours | Lean, `Hard.right_iff`, `decides_sat`, [Hard.lean](Theory/Hard.lean). Known (Katz and others 2017), with another reduction |
+| **Does one have to trust the compiler of Lean?** | Not for small networks: a trained GRU of 1,704 numbers is checked by the kernel alone, with the network written in the file | Lean, [Trained.lean](Theory/Trained.lean), [Small.lean](Theory/Small.lean) |
 | **What does it cost?** | It follows what has to be remembered (variables and output), and not the size of the memory | **Hypothesis**, with one measure for it: 4.9 times more cells when they are half as large, and not 16. SHARP.md, section 18 |
 
 ## Theorems (Lean, [Certificates.lean](Theory/Certificates.lean) and [Cells.lean](Theory/Cells.lean))
@@ -32,6 +48,8 @@ They assume nothing of the network or of the program: only a pair of states, a s
 
 These are known facts of simulation relations and invariant sets, written for our case. They are not new.
 
+Those of [Decompile.lean](Theory/Decompile.lean), [Extract.lean](Theory/Extract.lean), [Shortest.lean](Theory/Shortest.lean), [Exact.lean](Theory/Exact.lean), [General.lean](Theory/General.lean) and [Folds.lean](Theory/Folds.lean) are in [DECOMPILE.md](DECOMPILE.md), with what was known, and those of [Mechanism.lean](Theory/Mechanism.lean) in [MECHANISM.md](MECHANISM.md).
+
 ## Refuted
 
 | Conjecture | How |
@@ -39,10 +57,18 @@ These are known facts of simulation relations and invariant sets, written for ou
 | Another shape of the rest (ellipse, polygon, zones) is enough in *variance 0.6* | SHARP.md, section 14 |
 | In 1202 and 1205 no single shape can exist | We predicted it, and no state was found that shows it. SHARP.md, section 15 |
 | In 207 a single shape exists, with that region and that E | A state and 12 inputs. SHARP.md, section 15 |
+| An exchange inside the memory that passes in both directions shows that the network uses what is read | Lean, `Decoy.passes` and `Decoy.copy_unused`, [Mechanism.lean](Theory/Mechanism.lean) |
+| The operations inside a step can never be recovered | Too strong. For ReLU steps, Lean, `operations_seen` |
+| A box for the rest cannot be had in ordinary networks | True for the network as it is (1 of 34 near enough). Moved a little, about half: MOVED.md |
+| If the task has a short program, it can always be found and proved at a cost that follows the program | It would give P = NP. On paper, [MECHANISM.md](MECHANISM.md), section 4 |
+| The bound of a network that remembers for long has to be trained, and that costs accuracy (INV-04, TEXT.md) | It was the bound: `gate_near`, `convex` |
+| Some method will open every trained network as a short program | Lean, `some_network_is_its_own_program` |
+| A letter model can be read unit by unit, as formulas of 3 terms in the inputs of each unit | 0 of 512 in three networks, with an exact condition; and terms drawn by chance do as well as chosen ones. INV-06 |
 
 ## Open
 
-- What can be recovered of the network when two programs are equally near?
+- What part of the units of a trained network can be changed for a short formula, with the rest left as it is? `convex` lets each gate and drive be **any** function, so a program can be in part readable and all of it proved. It would give a number where today there is a yes or no.
+- What can be recovered of the network when two programs are equally near? **Answered in part** in [MECHANISM.md](MECHANISM.md) (2026-12-27): the law yes, within 2ε; the place in the memory only with what is reached and what is felt. The operations inside a step: we had said no. In ReLU steps they can be seen by their folds, up to order, scale and side (`operations_seen`, and `units.py` in MOVED.md).
 - Does the cost of a proof follow the variables and not the memory? SHARP.md, section 18, says what would refute it.
 - Is there a lower limit of the same kind: do so many pasts that have to be told apart need as many cells?
 

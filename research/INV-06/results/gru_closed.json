@@ -1,0 +1,60 @@
+{
+"out": "/home/User/ndl/research/INV-06/results/gru_closed.json",
+"kind": "gru",
+"n": 256,
+"steps": 6000,
+"threads": 3,
+"price": 1.0,
+"numbers": 296544,
+"seconds": 595.6133823394775,
+"test": 2.840205209391251,
+"copies": [
+{
+"name": "every length",
+"operations": 2912,
+"terms": 222208,
+"digits": 8,
+"eps": 0.023951753347458454,
+"lean": true,
+"seconds": 5.276529312133789,
+"said": "memory 256 operations 2912 eps 23952 / 1000000 : yes",
+"bits": 19.214037411024666,
+"seen": 2.6324297053292867e-07,
+"wrong_accepted": 0,
+"wrong": 8
+}
+],
+"loop": 0.7940153661281286,
+"after": [
+{
+"name": "every letters, chip 1e-12",
+"operations": 2912,
+"terms": 222208,
+"digits": 8,
+"eps": 0.023951753347458454,
+"lean": true,
+"seconds": 3.6779966354370117,
+"said": "memory 256 operations 2912 eps 23952 / 1000000 : yes",
+"bits": 19.214037411024666,
+"seen": 1.8238672825493518e-07,
+"wrong_accepted": 0,
+"wrong": 8,
+"chip": 1e-12
+},
+{
+"name": "every letters, chip 0.0",
+"operations": 2912,
+"terms": 222208,
+"digits": 8,
+"eps": 0.023950141773920013,
+"lean": true,
+"seconds": 3.268667221069336,
+"said": "memory 256 operations 2912 eps 23951 / 1000000 : yes",
+"bits": 19.214037411024666,
+"seen": 1.8238672825493518e-07,
+"wrong_accepted": 0,
+"wrong": 8,
+"chip": 0.0
+}
+]
+}

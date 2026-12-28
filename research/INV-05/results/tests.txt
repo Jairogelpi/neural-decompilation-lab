@@ -1,0 +1,4 @@
+............s                                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_inv04.py:48: could not import 'qrnn': No module named 'sealed'
+12 passed, 1 skipped in 2.43s

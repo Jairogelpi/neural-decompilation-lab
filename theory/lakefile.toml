@@ -8,3 +8,23 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Theory"
+
+[[lean_exe]]
+name = "ballcheck"
+root = "BallMain"
+
+[[lean_exe]]
+name = "glasscheck"
+root = "GlassMain"
+
+[[lean_exe]]
+name = "qrnncheck"
+root = "QrnnMain"
+
+[[lean_exe]]
+name = "anycheck"
+root = "AnyMain"
+
+[[lean_exe]]
+name = "livecheck"
+root = "LiveMain"

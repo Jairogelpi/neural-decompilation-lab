@@ -1,0 +1,54 @@
+series:sunspots 1 no | test 0.2933 of 0.555
+series:nile 1 no | test 0.3254 of 0.268
+series:jobless 0 LEAN YES eps 0.0033 seen 0.0009 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0936 of 0.343
+series:jobless 2 LEAN YES eps 0.0050 seen 0.0010 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0931 of 0.343
+series:inflation 0 no | test 0.2383 of 0.238
+series:interest 0 no | test 0.2075 of 0.241
+series:nile 0 LEAN YES eps 0.0058 seen 0.0008 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.2934 of 0.268
+series:inflation 2 no | test 0.2944 of 0.238
+series:sunspots 0 no | test 0.2952 of 0.555
+series:sunspots 2 LEAN YES eps 0.0534 seen 0.0017 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.2362 of 0.555
+series:nile 2 no | test 0.2943 of 0.268
+series:interest 1 no | test 0.0991 of 0.241
+series:interest 2 no | test 0.2584 of 0.241
+series:jobless 1 LEAN YES eps 0.0049 seen 0.0012 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0946 of 0.343
+series:inflation 1 no | test 0.2606 of 0.238
+series:co2 2 LEAN YES eps 0.0025 seen 0.0007 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.1524 of 0.160
+law:2026122804:1 2 LEAN YES eps 0.0062 seen 0.0014 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0727 of 0.354
+law:2026122804:1 1 LEAN YES eps 0.0056 seen 0.0011 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0165 of 0.353
+law:2026122804:2 0 LEAN YES eps 0.0326 seen 0.0099 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.06s | test 0.0076 of 0.409
+series:co2 0 LEAN YES eps 0.0034 seen 0.0008 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.1117 of 0.160
+law:2026122804:1 0 LEAN YES eps 0.0066 seen 0.0018 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0239 of 0.353
+law:2026122804:0 0 LEAN YES eps 0.0032 seen 0.0008 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0082 of 0.377
+law:2026122804:2 2 LEAN YES eps 0.0037 seen 0.0009 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0015 of 0.410
+law:2026122804:0 2 LEAN YES eps 0.0019 seen 0.0003 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0100 of 0.377
+law:2026122804:2 1 LEAN YES eps 0.0061 seen 0.0012 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0172 of 0.410
+series:co2 1 LEAN YES eps 0.0029 seen 0.0003 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.1608 of 0.160
+law:2026122804:3 1 LEAN YES eps 0.0064 seen 0.0013 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0121 of 0.445
+law:2026122804:0 1 LEAN YES eps 0.0027 seen 0.0006 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0123 of 0.377
+law:2026122804:3 2 LEAN YES eps 0.0294 seen 0.0020 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0707 of 0.445
+law:2026122804:3 0 LEAN YES eps 0.0418 seen 0.0177 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0185 of 0.446
+law:2026122804:4 0 no | test 0.0351 of 0.247
+law:2026122804:6 1 LEAN YES eps 0.0049 seen 0.0011 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0423 of 0.259
+law:2026122804:7 0 LEAN YES eps 0.0022 seen 0.0003 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0143 of 0.357
+law:2026122804:4 1 LEAN YES eps 0.0127 seen 0.0015 | wrong accepted 0 of 8 | units [2, 2] terms [14, 14] | 0.07s | test 0.0200 of 0.246
+law:2026122804:7 1 LEAN YES eps 0.0191 seen 0.0157 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0107 of 0.358
+law:2026122804:4 2 LEAN YES eps 0.0069 seen 0.0011 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0813 of 0.247
+law:2026122804:5 0 LEAN YES eps 0.0045 seen 0.0008 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0070 of 0.279
+law:2026122804:6 2 LEAN YES eps 0.0033 seen 0.0010 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0334 of 0.260
+law:2026122804:5 2 LEAN YES eps 0.0183 seen 0.0091 | wrong accepted 0 of 8 | units [3, 3] terms [14, 12] | 0.06s | test 0.0164 of 0.279
+law:2026122804:6 0 LEAN YES eps 0.0047 seen 0.0004 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0417 of 0.259
+law:2026122804:7 2 LEAN YES eps 0.0032 seen 0.0011 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0209 of 0.358
+law:2026122804:5 1 LEAN YES eps 0.0175 seen 0.0003 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0059 of 0.279
+law:2026122804:8 0 LEAN YES eps 0.0077 seen 0.0011 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.06s | test 0.0476 of 0.395
+law:2026122804:8 2 LEAN YES eps 0.0054 seen 0.0016 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0215 of 0.396
+law:2026122804:8 1 LEAN YES eps 0.0081 seen 0.0016 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0521 of 0.395
+law:2026122804:9 0 LEAN YES eps 0.0127 seen 0.0058 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.06s | test 0.0161 of 0.455
+law:2026122804:9 1 LEAN YES eps 0.0227 seen 0.0187 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0181 of 0.456
+law:2026122804:10 0 LEAN YES eps 0.0353 seen 0.0144 | wrong accepted 0 of 8 | units [3, 3] terms [14, 12] | 0.07s | test 0.0095 of 0.688
+law:2026122804:10 1 LEAN YES eps 0.0568 seen 0.0271 | wrong accepted 0 of 8 | units [3, 3] terms [14, 11] | 0.06s | test 0.0060 of 0.687
+law:2026122804:11 1 LEAN YES eps 0.0245 seen 0.0199 | wrong accepted 0 of 8 | units [3, 3] terms [14, 13] | 0.07s | test 0.0761 of 0.341
+law:2026122804:11 0 LEAN YES eps 0.0052 seen 0.0018 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0788 of 0.342
+law:2026122804:11 2 LEAN YES eps 0.0053 seen 0.0009 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0733 of 0.342
+law:2026122804:9 2 LEAN YES eps 0.0047 seen 0.0021 | wrong accepted 0 of 8 | units [3, 3] terms [14, 14] | 0.07s | test 0.0183 of 0.456
+law:2026122804:10 2 LEAN YES eps 0.0327 seen 0.0292 | wrong accepted 0 of 8 | units [3, 3] terms [14, 12] | 0.07s | test 0.0092 of 0.688

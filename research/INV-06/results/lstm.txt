@@ -1,0 +1,18 @@
+47712 numbers
+0 train 4.564 loop 0 1s
+500 train 2.543 loop 0 18s
+1000 train 2.190 loop 0 35s
+1500 train 2.144 loop 0 51s
+2000 train 2.036 loop 0 68s
+2500 train 1.831 loop 0 85s
+{'out': '/home/User/ndl/research/INV-06/results/lstm.json', 'kind': 'lstm', 'n': 64, 'steps': 3000, 'threads': 1, 'numbers': 47712, 'seconds': 102.1337206363678, 'test': 3.0056078889863342}
+as PyTorch within 8.881784197001252e-16
+{"name": "1 letters", "operations": 1312, "terms": 22912, "digits": 3, "eps": 0.07414900091414227, "lean": true, "seconds": 0.545109748840332, "said": "memory 0 operations 1312 eps 74150 / 1000000 : yes", "bits": 8.772603491587681, "seen": 0.002167203923175265, "wrong_accepted": 0, "wrong": 0}
+as PyTorch within 1.7763568394002505e-15
+{"name": "2 letters", "operations": 2496, "terms": 45824, "digits": 5, "eps": 0.022433298220369983, "lean": true, "seconds": 1.2108938694000244, "said": "memory 0 operations 2496 eps 22434 / 1000000 : yes", "bits": 15.384545684423466, "seen": 4.7004192436528314e-05, "wrong_accepted": 0, "wrong": 0}
+as PyTorch within 2.6645352591003757e-15
+{"name": "4 letters", "operations": 4864, "terms": 91648, "digits": 7, "eps": 0.06937538969458976, "lean": true, "seconds": 2.4732580184936523, "said": "memory 0 operations 4864 eps 69376 / 1000000 : yes", "bits": 22.029121712744438, "seen": 1.250378763834048e-06, "wrong_accepted": 0, "wrong": 0}
+as PyTorch within 3.552713678800501e-15
+{"name": "8 letters", "operations": 9600, "terms": 183296, "digits": null}
+{"name": "every length", "operations": 928, "terms": 22784, "digits": null}
+exit 0

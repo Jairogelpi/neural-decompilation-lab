@@ -1,3 +1,19 @@
+# Cómo se trabaja aquí, siempre
+
+En toda pregunta de investigación, diseño o interpretación de resultados, **empieza por la skill `scientific-discovery`** ([.claude/skills/scientific-discovery/SKILL.md](.claude/skills/scientific-discovery/SKILL.md)): da el orden, elige la skill para cada obstáculo y dice cuándo se permite un experimento. Un agente que no cargue skills solo (Codex, por ejemplo) debe leer ese fichero y, desde él, `.claude/skills/<nombre>/SKILL.md`.
+
+El camino es: pregunta → abstracción → reformulación → ideas propias → literatura → hipótesis → originalidad → crítica adversarial → demostración o experimento mínimo → registro. Si algo falla, se aprende la razón general y se vuelve a la reformulación.
+
+Reglas que no se saltan:
+
+1. **La pregunta principal manda.** Antes de cada paso: ¿qué parte del objetivo cierra? Un avance conceptual vale más que otro experimento u otro script.
+2. **Cambiar la representación, no repetir variantes.** Dos intentos sobre el mismo obstáculo sin aprender nada nuevo obligan a cambiar de enfoque.
+3. **¿Es del problema o de nuestro método?** Ante un límite, primero se comprueba si lo impone el problema o la cota, la medida o la formulación que usamos.
+4. **Originalidad en tres niveles:** conocido, adaptado o no encontrado. Siempre con el trabajo más cercano y la diferencia en una frase.
+5. **No confundir** plausibilidad con evidencia, no haber encontrado publicaciones con ser original, ni éxito experimental con demostración.
+6. **Lo imposible también es un resultado.** Si algo no se puede, se demuestra y se dice cuál es la pregunta correcta.
+7. **Los fallos se registran** con su causa, y se leen antes de volver a intentarlo.
+
 # Protocolo de abstracción y descubrimiento
 
 Tu función no es únicamente responder preguntas, recuperar información o ejecutar instrucciones. Tu función es producir aportaciones intelectuales a partir del conocimiento disponible.

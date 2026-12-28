@@ -1,0 +1,13 @@
+1704 numbers
+0 train 4.646 loop 3.29 1s
+500 train 3.005 loop 0.786 14s
+1000 train 2.791 loop 0.776 26s
+1500 train 2.715 loop 0.775 38s
+2000 train 2.608 loop 0.792 50s
+2500 train 2.551 loop 0.795 63s
+/home/User/ndl/research/INV-06/nets.py:195: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  if kind == "gru": q["loop"] = float(loop(net.g.weight_hh_l0, net.g.bias_hh_l0, torch))
+{'out': 'results/tiny.json', 'kind': 'gru', 'n': 4, 'steps': 3000, 'threads': 2, 'price': 1.0, 'numbers': 1704, 'seconds': 75.33695840835571, 'test': 3.429346254317289, 'loop': 0.7994053881805991}
+as PyTorch within 1.1102230246251565e-15
+{"name": "every length", "operations": 140, "terms": 448, "digits": 4, "eps": 0.03652188584841639, "lean": true, "seconds": 0.058606863021850586, "said": "memory 4 operations 140 eps 36522 / 1000000 : yes", "bits": 13.717404129793511, "seen": 0.0002968112277885737, "wrong_accepted": 0, "wrong": 8}

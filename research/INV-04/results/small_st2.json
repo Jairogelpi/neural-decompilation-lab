@@ -1,0 +1,158 @@
+[
+{
+"task": "law:1:2",
+"seed": 0,
+"ok": true,
+"eps": 0.03854446169258622,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u5 = a\u00b7u5\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.369\u00b7x), b = clip(+1.01\u00b7x); u15 = a\u00b7u15\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.36\u00b7x -0.006\u00b7x\u00b2), b = clip(-1.02\u00b7x) | answer +1.99\u00b7u5 +1.95\u00b7u15 +0.011",
+"law": "a next = -0.08 a + 0.92 x; b next = 1 x; output = -1.0 b*x"
+},
+{
+"task": "law:1:1",
+"seed": 1,
+"ok": true,
+"eps": 0.004682643646707913,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u15 = a\u00b7u15\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.053 +0.303\u00b7x), b = clip(-0.161 +0.987\u00b7x +0.174\u00b7x\u00b2); u26 = a\u00b7u26\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.302\u00b7x -0.241\u00b7x\u00b2), b = clip(-1\u00b7x) | answer +0.823\u00b7u15 +0.771\u00b7u26 +0.119",
+"law": "a next = 0.18 a*x + 0.82 x; b next = -0.41 b + 0.59 x; output = 0.46 a*a + 0.6 b*x"
+},
+{
+"task": "law:1:3",
+"seed": 1,
+"ok": true,
+"eps": 0.0029063399854222863,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u13 = a\u00b7u13\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.503), b = clip(+0.099 -0.942\u00b7x -0.168\u00b7x\u00b2); u20 = a\u00b7u20\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.507), b = clip(+0.757\u00b7x -0.188\u00b7x\u00b2) | answer +0.638\u00b7u13 -0.542\u00b7u20 -0.061",
+"law": "a next = 1 x; b next = 0.49 b + 0.51 x; output = -1.01 b"
+},
+{
+"task": "law:1:0",
+"seed": 2,
+"ok": true,
+"eps": 0.0025186044337225594,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u7 = a\u00b7u7\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(0), b = clip(+0.13 -0.26\u00b7x -0.768\u00b7x\u00b2); u12 = a\u00b7u12\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(0), b = clip(+0.081 -1.02\u00b7x\u00b2) | answer -0.449\u00b7u7 -0.444\u00b7u12 +0.094",
+"law": "a next = 0.54 a + 0.46 x; b next = 0.2 b*x + 0.8 x*x; output = 1.0 b"
+},
+{
+"task": "law:1:3",
+"seed": 2,
+"ok": true,
+"eps": 0.03645830950909971,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u7 = a\u00b7u7\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.539), b = clip(+0.879\u00b7x +0.0832\u00b7x\u00b2); u27 = a\u00b7u27\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.476), b = clip(-0.909\u00b7x +0.073\u00b7x\u00b2) | answer -0.544\u00b7u7 +0.586\u00b7u27 +0.013",
+"law": "a next = 1 x; b next = 0.49 b + 0.51 x; output = -1.01 b"
+},
+{
+"task": "law:1:1",
+"seed": 0,
+"ok": true,
+"eps": 0.004874252571625738,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u9 = a\u00b7u9\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.276\u00b7x), b = clip(-0.122 +0.897\u00b7x +0.225\u00b7x\u00b2); u26 = a\u00b7u26\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.295\u00b7x -0.196\u00b7x\u00b2), b = clip(-0.989\u00b7x) | answer +0.933\u00b7u9 +0.838\u00b7u26 +0.112",
+"law": "a next = 0.18 a*x + 0.82 x; b next = -0.41 b + 0.59 x; output = 0.46 a*a + 0.6 b*x"
+},
+{
+"task": "law:1:3",
+"seed": 0,
+"ok": true,
+"eps": 0.0025297576782464734,
+"wrong": 0,
+"units": [
+3,
+3
+],
+"text": "u2 = a\u00b7u2\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(0), b = clip(0); u20 = a\u00b7u20\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.49), b = clip(+0.148 -0.998\u00b7x +0.209\u00b7u2*x -0.15\u00b7x\u00b2); u38 = a\u00b7u38\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.523), b = clip(+0.847\u00b7x -0.157\u00b7x\u00b2) | answer +0.552\u00b7u20 -0.543\u00b7u38 -0.082",
+"law": "a next = 1 x; b next = 0.49 b + 0.51 x; output = -1.01 b"
+},
+{
+"task": "law:1:0",
+"seed": 0,
+"ok": true,
+"eps": 0.0043776787156246675,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u1 = a\u00b7u1\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.283\u00b7x), b = clip(-0.819\u00b7x\u00b2); u4 = a\u00b7u4\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.187\u00b7x), b = clip(-0.241 +1.24\u00b7x\u00b2) | answer -0.499\u00b7u1 +0.491\u00b7u4 +0.095",
+"law": "a next = 0.54 a + 0.46 x; b next = 0.2 b*x + 0.8 x*x; output = 1.0 b"
+},
+{
+"task": "series:sea",
+"seed": 2,
+"ok": true,
+"eps": 0.008036452740985262,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u10 = a\u00b7u10\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.488 +0.316\u00b7x\u00b2), b = clip(-0.091 -1.52\u00b7x); u29 = a\u00b7u29\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.531 -0.253\u00b7x), b = clip(+0.606 -1.05\u00b7x) | answer -0.795\u00b7u10 -0.778\u00b7u29 +0.113",
+"law": ""
+},
+{
+"task": "law:1:2",
+"seed": 1,
+"ok": true,
+"eps": 0.011771278916457436,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u2 = a\u00b7u2\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.36\u00b7x -0.0205\u00b7x\u00b2), b = clip(-1.05\u00b7x); u15 = a\u00b7u15\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.36\u00b7x -0.021\u00b7x\u00b2), b = clip(-0.038 +1.04\u00b7x) | answer +1.96\u00b7u2 +1.95\u00b7u15 +0.08",
+"law": "a next = -0.08 a + 0.92 x; b next = 1 x; output = -1.0 b*x"
+},
+{
+"task": "law:1:0",
+"seed": 1,
+"ok": true,
+"eps": 0.0033572944885536895,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u14 = a\u00b7u14\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.06 +0.212\u00b7x), b = clip(+0.91\u00b7x\u00b2); u20 = a\u00b7u20\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.078 +0.198\u00b7x), b = clip(-0.933\u00b7x\u00b2) | answer +0.589\u00b7u14 -0.504\u00b7u20 -0.018",
+"law": "a next = 0.54 a + 0.46 x; b next = 0.2 b*x + 0.8 x*x; output = 1.0 b"
+},
+{
+"task": "law:1:1",
+"seed": 2,
+"ok": true,
+"eps": 0.01040110788884783,
+"wrong": 0,
+"units": [
+2,
+2
+],
+"text": "u2 = a\u00b7u2\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(-0.36), b = clip(+0.136 +0.625\u00b7x); u27 = a\u00b7u27\u00b0 + (1 - |a|)\u00b7b, a = 0.97\u00b7clip(+0.334\u00b7u2\u00b0 -0.334\u00b7u2\u00b0*x), b = clip(-0.122 +1.17\u00b7u2\u00b0*x +0.368\u00b7x\u00b2) | answer -0.163\u00b7u2 +0.894\u00b7u27 +0.11",
+"law": "a next = 0.18 a*x + 0.82 x; b next = -0.41 b + 0.59 x; output = 0.46 a*a + 0.6 b*x"
+}
+]

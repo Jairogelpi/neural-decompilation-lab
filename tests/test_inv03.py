@@ -925,3 +925,38 @@ def test_no_real_step_goes_to_a_cell_without_mark():
         assert seen.any() and seen.mean() < .01                               # it does not mark everything
         checked += 1
     assert checked >= 4
+
+
+def test_the_program_of_a_moved_network_stays_inside_the_proved_distance_and_a_wrong_one_does_not():
+    pytest.importorskip("torch")
+    folder = Path(__file__).resolve().parents[1] / "research" / "INV-03"
+    sys.path.insert(0, str(folder / "moved"))
+    import evaluate
+    q = next(q for q in json.loads((folder / "results" / "moved_main.json").read_text(encoding="utf8")) if q["id"] == "sealed_eval_3_3")
+    assert evaluate.along(q["data"], runs=200, long=60) < q["eps"] < .01
+    assert all(evaluate.along(q["data"], p, 200, 60, False) > q["eps"] for p in q["wrong"])
+
+
+def test_an_ordinary_network_with_16_numbers_stays_near_its_program_of_one_or_two_numbers():
+    """BALL.md: the distance seen is under the one that was proved, also after an exchange of the memory with that of another past. A wrong program is not."""
+    folder = Path(__file__).resolve().parents[1] / "research" / "INV-03"
+    for q in [q for f in ("ball_dev", "ball_proved") for q in json.loads((folder / "results" / f"{f}.json").read_text(encoding="utf8"))]:
+        W, X, b, V, o, c, off, h0 = (np.array(v) for v in q["net"][:8])
+        N, C, F, m, R = (np.array(q[k]) for k in ("next", "out", "axes", "middle", "read"))
+        read = lambda h: np.stack([np.prod(((h - m) @ F.T)[:, t], 1) for t in q["terms"]], 1) @ R.T
+        x = np.random.default_rng(1).uniform(-1, 1, (3000, 40))
+        x[::3] = np.sign(x[::3])
+
+        def far(C):
+            h, z, top = np.tile(h0, (3000, 1)), np.tile(q["z0"], (3000, 1)), 0.
+            for t in range(40):
+                if t in (12, 25):                                              # the memory of another past, and the program is told
+                    h = h[::-1].copy()
+                    z = read(h)
+                p, one = x[:, t, None] ** np.arange(4), np.c_[np.ones(3000), z]
+                h = np.maximum(h @ W.T + x[:, t, None] * X + b, 0) @ V.T + o
+                top = max(top, abs(h @ c + off - np.einsum("ra,ab,rb->r", p, C, one)).max())
+                z = np.einsum("ra,jab,rb->rj", p, N, one)
+            return top
+        assert len(h0) == 16 and far(C) < q["eps"] < .15
+        assert far(C + 3 * q["eps"] * (abs(C) == abs(C).max())) > q["eps"]
