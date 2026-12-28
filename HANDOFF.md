@@ -1,6 +1,6 @@
 # Handoff: where the work is and what comes next
 
-For a new session that has only this repository. Written on 2026-12-26 and put up to date on 2026-12-28. Everything is in `main`, but for `inv-03-two-numbers`, set aside. **The Lean files of `inv-01.07` and of `inv-03-wide-night` were built apart, and not yet together.** Read [AGENTS.md](AGENTS.md) first: it says how to reason here and what the project is for, and to begin with the skill `scientific-discovery`.
+For a new session that has only this repository. Written on 2026-12-26 and put up to date on 2026-12-28. Everything is in `main`, but for `inv-03-two-numbers`, set aside. The Lean files of `inv-01.07` and of `inv-03-wide-night` build together (2026-12-28, 9,050 jobs, no `sorry`, usual axioms). Read [AGENTS.md](AGENTS.md) first: it says how to reason here and what the project is for, and to begin with the skill `scientific-discovery`.
 
 **The question of the project:** can we extract automatically the mechanisms that a neural network has learned, and turn them into programs that are independent, readable and verified?
 

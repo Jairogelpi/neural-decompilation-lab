@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research" / "INV-01.07"))
+sys.path.append(str(Path(__file__).resolve().parents[1] / "research" / "INV-02"))  # verifier
 import common as C  # noqa: E402
 import directions as D  # noqa: E402
 import method as M  # noqa: E402
